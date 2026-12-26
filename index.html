@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORLD ALIVE - THE ORIGIN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#071426;color:white;font-family:Arial}
+#game{position:fixed;inset:0}
+#panel{
+position:fixed;top:12px;left:12px;right:12px;
+display:flex;justify-content:space-between;align-items:center;
+background:#071426cc;padding:12px;border-radius:14px;
+z-index:5;gap:8px
+}
+#panel strong{color:#55d9ff;font-size:17px}
+#stats{font-size:13px}
+#message{
+position:fixed;top:75px;left:50%;transform:translateX(-50%);
+background:#102d48dd;padding:10px 18px;border-radius:20px;
+z-index:5;white-space:nowrap;font-size:13px
+}
+#controls{
+position:fixed;bottom:20px;left:15px;right:15px;
+display:flex;justify-content:space-between;align-items:end;
+z-index:6;pointer-events:none
+}
+.pad{display:grid;grid-template-columns:repeat(3,55px);gap:5px}
+.control{
+width:55px;height:55px;border:1px solid #65dfff88;
+border-radius:15px;background:#123d61cc;color:white;
+font-size:23px;touch-action:none;pointer-events:auto
+}
+#jump{width:65px;height:65px;border-radius:50%;
+background:#087da9dd;font-size:15px}
+#footer{
+position:fixed;bottom:5px;left:0;right:0;
+text-align:center;font-size:10px;color:#a8c9dc;pointer-events:none
+}
+</style>
+</head>
+<body>
+
+<div id="game"></div>
+
+<div id="panel">
+<strong>🌍 WORLD ALIVE</strong>
+<div id="stats">
+💎 الأحجار: <span id="score">0</span>
+</div>
+</div>
+
+<div id="message">مرحباً بك في THE ORIGIN</div>
+
+<div id="controls">
+<div class="pad">
+<div></div><button class="control" data-key="forward">▲</button><div></div>
+<button class="control" data-key="left">◀</button>
+<button class="control" data-key="back">▼</button>
+<button class="control" data-key="right">▶</button>
+</div>
+<button class="control" id="jump">قفز</button>
+</div>
+
+<div id="footer">WORLD ALIVE • THE ORIGIN • الإصدار الأول</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+if(!window.THREE){
+document.getElementById("message").textContent="تعذر تحميل محرك اللعبة. تحقق من الإنترنت.";
+throw new Error("Three.js not loaded");
+}
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x82c9ee);
+scene.fog=new THREE.Fog(0x82c9ee,35,100);
+
+const camera=new THREE.PerspectiveCamera(
+70,window.innerWidth/window.innerHeight,0.1,200
+);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+document.getElementById("game").appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x34506b,2));
+
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(15,30,10);
+sun.castShadow=true;
+scene.add(sun);
+
+// العالم
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(200,200),
+new THREE.MeshStandardMaterial({color:0x39945b})
+);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
+
+// الماء حول العالم
+const water=new THREE.Mesh(
+new THREE.PlaneGeometry(200,200),
+new THREE.MeshStandardMaterial({color:0x1689c0,roughness:0.3})
+);
+water.rotation.x=-Math.PI/2;
+water.position.y=-0.12;
+scene.add(water);
+
+// الأشجار
+function tree(x,z){
+const group=new THREE.Group();
+const trunk=new THREE.Mesh(
+new THREE.CylinderGeometry(.18,.25,1.4,8),
+new THREE.MeshStandardMaterial({color:0x79502c})
+);
+trunk.position.y=.7;
+group.add(trunk);
+
+const leaves=new THREE.Mesh(
+new THREE.SphereGeometry(1,10,8),
+new THREE.MeshStandardMaterial({color:0x168447})
+);
+leaves.position.y=1.8;
+leaves.scale.set(1.05,1.2,1.05);
+group.add(leaves);
+group.position.set(x,0,z);
+scene.add(group);
+}
+
+// الأشجار حول الجزيرة
+for(let i=0;i<45;i++){
+const a=Math.random()*Math.PI*2;
+const r=8+Math.random()*22;
+tree(Math.cos(a)*r,Math.sin(a)*r);
+}
+
+// الشخصية
+const player=new THREE.Group();
+
+const body=new THREE.Mesh(
+new THREE.CylinderGeometry(.38,.48,1.2,12),
+new THREE.MeshStandardMaterial({color:0x168cff})
+);
+body.position.y=1;
+body.castShadow=true;
+player.add(body);
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(.38,16,16),
+new THREE.MeshStandardMaterial({color:0xffd0a1})
+);
+head.position.y=1.85;
+player.add(head);
+
+const legs=[];
+for(let i=0;i<2;i++){
+const leg=new THREE.Mesh(
+new THREE.BoxGeometry(.22,.65,.25),
+new THREE.MeshStandardMaterial({color:0x25334d})
+);
+leg.position.set(i===0?-.2:.2,.32,0);
+player.add(leg);
+legs.push(leg);
+}
+player.position.set(0,0,0);
+scene.add(player);
+
+// أحجار الطاقة
+const crystals=[];
+const crystalMaterial=new THREE.MeshStandardMaterial({
+color:0x39e8ff,emissive:0x087dff,emissiveIntensity:1
+});
+
+for(let i=0;i<18;i++){
+const crystal=new THREE.Mesh(
+new THREE.OctahedronGeometry(.55),
+crystalMaterial
+);
+const a=Math.random()*Math.PI*2;
+const r=5+Math.random()*25;
+crystal.position.set(Math.cos(a)*r,.8,Math.sin(a)*r);
+scene.add(crystal);
+crystals.push(crystal);
+}
+
+// جزر صغيرة بعيدة
+for(let i=0;i<6;i++){
+const island=new THREE.Group();
+const rock=new THREE.Mesh(
+new THREE.CylinderGeometry(3,1.8,2,8),
+new THREE.MeshStandardMaterial({color:0x806c54})
+);
+island.add(rock);
+const top=new THREE.Mesh(
+new THREE.CylinderGeometry(3,3,0.35,8),
+new THREE.MeshStandardMaterial({color:0x4ca65c})
+);
+top.position.y=1;
+island.add(top);
+const a=i*Math.PI/3;
+island.position.set(Math.cos(a)*42,3+Math.random()*5,Math.sin(a)*42);
+scene.add(island);
+}
+
+// التحكم
+const keys={};
+const pressed={
+forward:false,back:false,left:false,right:false
+};
+
+window.addEventListener("keydown",e=>{
+keys[e.key.toLowerCase()]=true;
+});
+window.addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()]=false;
+});
+
+document.querySelectorAll("[data-key]").forEach(btn=>{
+const k=btn.dataset.key;
+btn.addEventListener("pointerdown",e=>{
+e.preventDefault();pressed[k]=true;
+});
+["pointerup","pointercancel","pointerleave"].forEach(event=>{
+btn.addEventListener(event,()=>pressed[k]=false);
+});
+});
+
+let velocityY=0;
+let onGround=true;
+
+function jump(){
+if(onGround){
+velocityY=.22;
+onGround=false;
+}
+}
+document.getElementById("jump").addEventListener("pointerdown",jump);
+
+// الكاميرا
+camera.position.set(0,6,9);
+
+let score=0;
+let lastMessage=0;
+
+function animate(){
+requestAnimationFrame(animate);
+
+const forward=pressed.forward||keys["w"]||keys["arrowup"];
+const back=pressed.back||keys["s"]||keys["arrowdown"];
+const left=pressed.left||keys["a"]||keys["arrowleft"];
+const right=pressed.right||keys["d"]||keys["arrowright"];
+
+let moving=false;
+
+const speed=.13;
+
+if(forward){player.position.z-=speed;moving=true}
+if(back){player.position.z+=speed;moving=true}
+if(left){player.position.x-=speed;moving=true}
+if(right){player.position.x+=speed;moving=true}
+
+player.position.x=THREE.MathUtils.clamp(player.position.x,-45,45);
+player.position.z=THREE.MathUtils.clamp(player.position.z,-45,45);
+
+if(moving){
+const dx=player.position.x-camera.position.x;
+const dz=player.position.z-camera.position.z;
+player.rotation.y=Math.atan2(dx,-dz);
+}
+
+velocityY-=.009;
+player.position.y+=velocityY;
+
+if(player.position.y<=0){
+player.position.y=0;
+velocityY=0;
+onGround=true;
+}
+
+legs[0].rotation.x=moving?Math.sin(Date.now()*.012)*.5:0;
+legs[1].rotation.x=moving?-Math.sin(Date.now()*.012)*.5:0;
+
+// جمع الأحجار
+for(let i=crystals.length-1;i>=0;i--){
+const c=crystals[i];
+c.rotation.y+=.025;
+c.rotation.x+=.012;
+
+if(c.position.distanceTo(
+new THREE.Vector3(player.position.x,player.position.y+.8,player.position.z)
+)<1.5){
+scene.remove(c);
+crystals.splice(i,1);
+score++;
+document.getElementById("score").textContent=score;
+document.getElementById("message").textContent="💎 أحسنت! جمعت حجر طاقة";
+}
+}
+
+// تتبع الكاميرا
+const target=new THREE.Vector3(
+player.position.x,
+player.position.y+5,
+player.position.z+8
+);
+camera.position.lerp(target,.09);
+camera.lookAt(player.position.x,player.position.y+1,player.position.z);
+
+renderer.render(scene,camera);
+}
+
+window.addEventListener("resize",()=>{
+camera.aspect=window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+animate();
+</script>
+</body>
+</html>
