@@ -4,32 +4,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WORLD ALIVE - THE ORIGIN 3D</title>
+<title>WORLD ALIVE - THE ORIGIN</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
-header{background:#102a45;padding:15px;text-align:center;border-bottom:2px solid #d6a84b}
-header h1{margin:0;color:#f5ce70}
-nav{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:12px;background:#0b1c30}
-button{background:#17436a;color:white;border:1px solid #477ba5;padding:11px 14px;border-radius:9px;cursor:pointer}
-button:active{background:#d6a84b;color:#111}
-main{padding:12px;max-width:1100px;margin:auto}
-.panel,.stat{background:#10243b;border:1px solid #294c6c;padding:14px;border-radius:12px;margin-bottom:12px}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+header{background:#102a45;text-align:center;padding:17px;border-bottom:2px solid #d6a84b}
+header h1{color:#f5ce70;margin:0;font-size:27px}
+header p{margin:7px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;background:#0b1c30;padding:12px}
+button,select{background:#17436a;color:white;border:1px solid #477ba5;padding:11px;border-radius:8px;cursor:pointer}
+button:hover{background:#d6a84b;color:#111}
+main{max-width:1150px;margin:auto;padding:12px}
+section{margin-bottom:15px}
+.panel,.stat{background:#10243b;border:1px solid #294c6c;padding:15px;border-radius:12px;margin-bottom:12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat strong{display:block;color:#f5ce70;font-size:21px;margin-top:5px}
+.stat strong{display:block;color:#f5ce70;font-size:22px;margin-top:8px}
 h2{color:#f5ce70}
 h3{color:#8bc9ff}
 .hidden{display:none!important}
-.item{padding:12px;background:#142e48;border-radius:9px;margin:8px 0;border-right:3px solid #d6a84b}
-#map{height:300px;position:relative;overflow:hidden;border:2px solid #b18b48;border-radius:12px;background:linear-gradient(135deg,#345b42,#172d31)}
-.city{position:absolute;background:#f5ce70;color:#17202b;padding:7px 10px;border-radius:8px;font-size:12px}
-#log{height:130px;overflow:auto;background:#06111f;padding:10px;border-radius:8px;line-height:1.9}
-#world3d{height:430px;overflow:hidden;background:#101b27;border:2px solid #b18b48;border-radius:12px;position:relative;touch-action:none}
-#world3d canvas{display:block;width:100%;height:100%}
+.item{background:#142e48;padding:13px;border-radius:9px;margin:9px 0;border-right:3px solid #d6a84b;line-height:1.8}
+#world3d{height:410px;border:2px solid #b18b48;border-radius:12px;overflow:hidden;background:#142b3c;position:relative;touch-action:none}
+#world3d canvas{width:100%;height:100%;display:block}
 .world-label{position:absolute;top:10px;right:10px;background:#071426cc;padding:8px;border-radius:8px;pointer-events:none}
-.world-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.world-help{color:#b6c8d8;font-size:13px;line-height:1.8}
+.controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#map{height:330px;position:relative;overflow:hidden;border:2px solid #b18b48;border-radius:12px;background:linear-gradient(140deg,#47694c,#243e3a)}
+.city{position:absolute;background:#f5ce70;color:#17202b;padding:7px;border-radius:7px;font-size:12px}
+input{padding:10px;border-radius:7px;background:#071426;color:white;border:1px solid #477ba5;max-width:100%}
+.bar{height:12px;background:#263d51;border-radius:10px;overflow:hidden}
+.bar span{display:block;height:100%;background:#d6a84b}
+#log{height:150px;overflow:auto;background:#06111f;padding:10px;border-radius:8px;line-height:1.9}
 footer{text-align:center;padding:20px;color:#8da7bd}
+.small{color:#b6c8d8;font-size:13px;line-height:1.8}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 </style>
 </head>
 <body>
@@ -37,39 +43,68 @@ footer{text-align:center;padding:20px;color:#8da7bd}
 <header>
 <h1>🌍 WORLD ALIVE</h1>
 <p>THE ORIGIN — عالم حي</p>
-<small>عالم افتراضي ثلاثي الأبعاد</small>
+<small>محاكاة بناء الدولة ومستقبل سوريا</small>
+<div style="margin-top:12px">
+<select id="language" onchange="changeLanguage(this.value)">
+<option value="ar">العربية</option>
+<option value="ku">Kurdî - کوردی</option>
+<option value="en">English</option>
+<option value="ru">Русский</option>
+<option value="tr">Türkçe</option>
+<option value="fr">Français</option>
+<option value="de">Deutsch</option>
+<option value="es">Español</option>
+</select>
+</div>
 </header>
 
 <nav>
-<button onclick="show('home')">الرئيسية</button>
-<button onclick="show('world')">🌍 العالم 3D</button>
-<button onclick="show('government')">الحكومة</button>
-<button onclick="show('cities')">المدن</button>
-<button onclick="show('economy')">الاقتصاد</button>
-<button onclick="show('events')">الأحداث</button>
-<button onclick="show('missions')">المهمات</button>
+<button onclick="show('home')" data-ar="الرئيسية" data-en="Home">الرئيسية</button>
+<button onclick="show('world')" data-ar="العالم 3D" data-en="3D World">🌍 العالم 3D</button>
+<button onclick="show('government')" data-ar="الحكومة" data-en="Government">الحكومة</button>
+<button onclick="show('cities')" data-ar="المدن" data-en="Cities">المدن</button>
+<button onclick="show('history')" data-ar="التاريخ" data-en="History">التاريخ</button>
+<button onclick="show('economy')" data-ar="الاقتصاد" data-en="Economy">الاقتصاد</button>
+<button onclick="show('events')" data-ar="الأحداث" data-en="Events">الأحداث</button>
+<button onclick="show('missions')" data-ar="المهمات" data-en="Missions">المهمات</button>
+<button onclick="show('vehicles')" data-ar="المركبات" data-en="Vehicles">المركبات</button>
 </nav>
 
 <main>
 
+<!-- الرئيسية -->
 <section id="home">
+<div class="panel">
+<h2>🌟 أهلاً بك في WORLD ALIVE</h2>
+<p>أنت مسؤول عن بناء مستقبل دولة. اتخذ القرارات، وطوّر المدن، وادعم السكان، واكتب فصلاً جديداً من تاريخ سوريا.</p>
+</div>
+
 <div class="stats">
-<div class="stat">السكان<strong id="population">25,000,000</strong></div>
-<div class="stat">الخزينة<strong id="money">1,000,000</strong></div>
-<div class="stat">الاستقرار<strong id="stability">55%</strong></div>
-<div class="stat">التنمية<strong id="development">20%</strong></div>
+<div class="stat">👥 السكان<strong id="population">25,000,000</strong></div>
+<div class="stat">💰 الخزينة<strong id="money">1,000,000</strong></div>
+<div class="stat">🕊️ الاستقرار<strong id="stability">55%</strong></div>
+<div class="stat">🏗️ التنمية<strong id="development">20%</strong></div>
 </div>
 
 <div class="panel">
 <h2>🗺️ خريطة سوريا الافتراضية</h2>
 <div id="map">
-<span class="city" style="top:15%;left:45%">حلب</span>
-<span class="city" style="top:42%;left:52%">الرقة</span>
-<span class="city" style="top:68%;left:45%">دمشق</span>
-<span class="city" style="top:35%;left:15%">اللاذقية</span>
-<span class="city" style="top:20%;left:75%">الحسكة</span>
-<span class="city" style="top:75%;left:75%">دير الزور</span>
+<span class="city" style="top:13%;left:44%">حلب</span>
+<span class="city" style="top:38%;left:55%">الرقة</span>
+<span class="city" style="top:65%;left:45%">دمشق</span>
+<span class="city" style="top:32%;left:12%">اللاذقية</span>
+<span class="city" style="top:17%;left:75%">الحسكة</span>
+<span class="city" style="top:73%;left:76%">دير الزور</span>
+<span class="city" style="top:24%;left:59%">كوباني</span>
+<span class="city" style="top:48%;left:22%">حمص</span>
 </div>
+<p class="small">خريطة توضيحية داخل اللعبة وليست خريطة جغرافية دقيقة.</p>
+</div>
+
+<div class="panel">
+<h2>📊 مؤشرات الدولة</h2>
+<p>الاستقرار</p><div class="bar"><span id="stabilityBar" style="width:55%"></span></div>
+<p>التنمية</p><div class="bar"><span id="developmentBar" style="width:20%"></span></div>
 </div>
 
 <div class="panel">
@@ -78,106 +113,176 @@ footer{text-align:center;padding:20px;color:#8da7bd}
 </div>
 </section>
 
+<!-- العالم ثلاثي الأبعاد -->
 <section id="world" class="hidden">
 <div class="panel">
-<h2>🌍 العالم الحي ثلاثي الأبعاد</h2>
-<p>استكشف المدينة الافتراضية وشاهد المباني والشخصيات.</p>
+<h2>🌍 العالم ثلاثي الأبعاد</h2>
+<p>استكشف الساحة الحكومية والشوارع والمباني والشخصيات.</p>
 <div id="world3d">
 <div class="world-label">WORLD ALIVE 3D</div>
 </div>
-<div class="world-controls">
-<button onclick="moveCamera(0,-3)">⬆️ تقدم</button>
-<button onclick="moveCamera(0,3)">⬇️ تراجع</button>
-<button onclick="moveCamera(-3,0)">⬅️ يسار</button>
-<button onclick="moveCamera(3,0)">➡️ يمين</button>
+<div class="controls">
+<button onclick="moveCamera(0,-2)">⬆️ تقدم</button>
+<button onclick="moveCamera(0,2)">⬇️ تراجع</button>
+<button onclick="moveCamera(-2,0)">⬅️ يسار</button>
+<button onclick="moveCamera(2,0)">➡️ يمين</button>
 <button onclick="resetCamera()">إعادة الكاميرا</button>
 </div>
-<p class="world-help">
-اسحب إصبعك على المشهد لتدوير الكاميرا. استخدم الأزرار للتحرك.
-</p>
-<div id="worldMessage" class="item">أهلاً بك في عالمك الافتراضي.</div>
-</div>
-
-<div class="panel">
-<h2>🏛️ مباني المدينة</h2>
-<div class="item">🏢 القصر الحكومي الافتراضي</div>
-<div class="item">🏥 المستشفى المركزي</div>
-<div class="item">🏫 الجامعة</div>
-<div class="item">🏙️ مركز المدينة</div>
+<p class="small">اسحب إصبعك أو الماوس لتدوير المشهد.</p>
+<div class="item" id="worldMessage">مرحباً بك في المدينة الافتراضية.</div>
 </div>
 </section>
 
+<!-- الحكومة -->
 <section id="government" class="hidden">
 <div class="panel">
 <h2>🏛️ الحكومة والمستشارون</h2>
-<p>شخصيات خيالية في المحاكاة.</p>
-<div class="item">👑 رئيس الدولة — أنت</div>
+<p>الشخصيات الوزارية التالية خيالية ومخصصة للعبة.</p>
+<div class="cardgrid">
+<div class="item">👑 رئيس الدولة الافتراضي — أنت</div>
 <div class="item">📊 وزير الاقتصاد — سامر العلي</div>
 <div class="item">🏥 وزير الصحة — ياسر منصور</div>
 <div class="item">🎓 وزيرة التعليم — ليلى الحسن</div>
 <div class="item">🏗️ وزير الإعمار — كريم أحمد</div>
 <div class="item">🌾 وزير الزراعة — فادي عمر</div>
 <div class="item">🤝 وزير العلاقات — نور الدين</div>
+<div class="item">💧 وزير المياه — أحمد يوسف</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>👥 الشخصيات السياسية والتاريخية</h2>
+<div class="item">
+<h3>مظلوم عبدي</h3>
+<small>شخصية سياسية وعسكرية كردية سورية مرتبطة بقيادة قوات سوريا الديمقراطية. تظهر في اللعبة ضمن السياق السياسي والتاريخي والحوار المدني.</small>
+</div>
+<div class="item">
+<h3>أحمد الشرع</h3>
+<small>شخصية سياسية سورية ورئيس سوريا في الإطار السياسي المعاصر الذي تتناوله المحاكاة.</small>
+</div>
+<p class="small">الشخصيات الحقيقية ليست شخصيات خيالية، والحوار الذي تعرضه اللعبة ليس اقتباساً حقيقياً منها.</p>
 </div>
 </section>
 
+<!-- المدن -->
 <section id="cities" class="hidden">
 <div class="panel">
-<h2>🏙️ إدارة المدن</h2>
+<h2>🏙️ مدن سوريا</h2>
 <div id="cityList"></div>
 </div>
 </section>
 
+<!-- التاريخ -->
+<section id="history" class="hidden">
+<div class="panel">
+<h2>📚 التاريخ السوري 2011–2026</h2>
+<p>خط زمني تعليمي مبسط للأحداث. يمكن فتح كل مرحلة لقراءة ملخصها.</p>
+<div id="timeline"></div>
+</div>
+
+<div class="panel">
+<h2>🏙️ كوباني — 2014</h2>
+<AsyncImage query="Kobani Syria city 2014 historical documentary photograph" aspectRatio="16:9"/>
+<div class="item">
+<h3>معركة كوباني</h3>
+شهدت كوباني عام 2014 مواجهة تاريخية مع تنظيم داعش، وأصبحت رمزاً للمقاومة المجتمعية وصمود السكان.
+</div>
+<div class="item">🤝 التحالف الدولي: جانب من الأحداث التاريخية المتعلقة بالدعم الدولي ضد داعش.</div>
+<div class="item">🏥 المدنيون: حماية السكان والنازحين وتقديم المساعدة الإنسانية.</div>
+<div class="item">🏗️ التعافي: إعادة بناء المنازل والمدارس والمستشفيات.</div>
+</div>
+</section>
+
+<!-- الاقتصاد -->
 <section id="economy" class="hidden">
 <div class="panel">
-<h2>💰 الاقتصاد</h2>
-<p>استخدم الميزانية لتطوير المشاريع المدنية.</p>
-<button onclick="build('مستشفى',150000)">مستشفى (150 ألف)</button>
-<button onclick="build('مدرسة',100000)">مدرسة (100 ألف)</button>
-<button onclick="build('طريق',80000)">طريق (80 ألف)</button>
-<button onclick="build('مشروع زراعي',120000)">مشروع زراعي (120 ألف)</button>
+<h2>💰 اقتصاد الدولة</h2>
+<p>الخزينة الحالية: <strong id="economyMoney">1,000,000</strong></p>
+<p>استثمر الميزانية في المشاريع المدنية.</p>
+<div class="cardgrid">
+<button onclick="build('مستشفى',150000)">🏥 مستشفى — 150 ألف</button>
+<button onclick="build('مدرسة',100000)">🏫 مدرسة — 100 ألف</button>
+<button onclick="build('طريق',80000)">🛣️ طريق — 80 ألف</button>
+<button onclick="build('مشروع زراعي',120000)">🌾 زراعة — 120 ألف</button>
+<button onclick="build('محطة مياه',90000)">💧 محطة مياه — 90 ألف</button>
+<button onclick="build('محطة كهرباء',200000)">⚡ كهرباء — 200 ألف</button>
+</div>
 </div>
 </section>
 
+<!-- الأحداث -->
 <section id="events" class="hidden">
 <div class="panel">
-<h2>📰 الأحداث</h2>
+<h2>📰 أخبار الدولة</h2>
 <div id="eventList">
-<div class="item">🌱 بداية خطة إعادة الإعمار.</div>
-<div class="item">🏫 الحاجة إلى تطوير المدارس.</div>
+<div class="item">🌱 بدأت خطة إعادة الإعمار.</div>
+<div class="item">🏫 هناك حاجة إلى تطوير المدارس.</div>
 <div class="item">💧 تحسين خدمات المياه.</div>
 </div>
-<button onclick="newEvent()">حدث جديد</button>
+<button onclick="newEvent()">إضافة حدث جديد</button>
 </div>
 </section>
 
+<!-- المهمات -->
 <section id="missions" class="hidden">
 <div class="panel">
 <h2>🎯 المهمات الوطنية</h2>
 <div class="item">
-<h3>إعادة الإعمار</h3>
-<p>ابدأ بتطوير البنية التحتية.</p>
-<button onclick="mission(5,'بدأت مهمة إعادة الإعمار')">تنفيذ</button>
+<h3>🏗️ إعادة الإعمار</h3>
+<p>إعادة بناء المنازل والمدارس والمرافق العامة.</p>
+<button onclick="mission(5,'بدأت مهمة إعادة الإعمار')">تنفيذ المهمة</button>
 </div>
 <div class="item">
-<h3>التعليم</h3>
-<p>تحسين مستوى التعليم.</p>
-<button onclick="mission(5,'بدأت مهمة تطوير التعليم')">تنفيذ</button>
+<h3>🎓 تطوير التعليم</h3>
+<p>تطوير الجامعات والمدارس وتوفير فرص التعليم.</p>
+<button onclick="mission(5,'بدأت مهمة التعليم')">تنفيذ المهمة</button>
 </div>
 <div class="item">
-<h3>الاستقرار والمصالحة</h3>
-<p>تعزيز الخدمات المدنية والتعاون المجتمعي ومكافحة التطرف.</p>
-<button onclick="mission(8,'بدأت مهمة الاستقرار')">تنفيذ</button>
+<h3>🕊️ المصالحة والاستقرار</h3>
+<p>تعزيز الحوار والتعاون بين المجتمعات.</p>
+<button onclick="mission(8,'بدأت مهمة المصالحة')">تنفيذ المهمة</button>
 </div>
+<div class="item">
+<h3>🏥 حماية المدنيين</h3>
+<p>دعم المستشفيات والإغاثة والنازحين.</p>
+<button onclick="mission(7,'بدأت مهمة حماية المدنيين')">تنفيذ المهمة</button>
+</div>
+<div class="item">
+<h3>🌾 الأمن الغذائي</h3>
+<p>دعم المزارعين وتطوير الزراعة.</p>
+<button onclick="mission(4,'بدأت مهمة الأمن الغذائي')">تنفيذ المهمة</button>
+</div>
+</div>
+</section>
+
+<!-- المركبات -->
+<section id="vehicles" class="hidden">
+<div class="panel">
+<h2>🚗 المركبات والمدينة</h2>
+<p>مركبات مدنية داخل العالم الافتراضي.</p>
+<div class="cardgrid">
+<div class="item">🚗 سيارة مدنية</div>
+<div class="item">🚕 سيارة أجرة</div>
+<div class="item">🚙 سيارة عائلية</div>
+<div class="item">🏍️ دراجة نارية</div>
+<div class="item">🚌 حافلة نقل</div>
+<div class="item">🚑 سيارة إسعاف</div>
+<div class="item">🚒 سيارة إطفاء</div>
+<div class="item">🚚 شاحنة خدمات</div>
+</div>
+<p class="small">المركبات جزء من الحياة المدنية والنقل والخدمات في اللعبة.</p>
 </div>
 </section>
 
 </main>
 
-<footer>WORLD ALIVE — THE ORIGIN 3D<br>نسخة تجريبية قابلة للتطوير</footer>
+<footer>
+WORLD ALIVE — THE ORIGIN<br>
+محاكاة افتراضية — نسخة تجريبية
+</footer>
 
 <script>
-let state={
+const state={
  money:1000000,
  population:25000000,
  stability:55,
@@ -185,42 +290,67 @@ let state={
 };
 
 const cities=[
- {name:"دمشق",level:35},
- {name:"حلب",level:30},
- {name:"كوباني",level:20},
- {name:"الرقة",level:20},
- {name:"الحسكة",level:25},
- {name:"دير الزور",level:20},
- {name:"اللاذقية",level:30}
+{name:"دمشق",level:35},
+{name:"حلب",level:30},
+{name:"كوباني",level:20},
+{name:"الرقة",level:20},
+{name:"الحسكة",level:25},
+{name:"دير الزور",level:20},
+{name:"اللاذقية",level:30},
+{name:"حمص",level:28},
+{name:"إدلب",level:22}
+];
+
+const history=[
+["2011","بداية الاحتجاجات والحراك الشعبي في سوريا."],
+["2012","اتساع النزاع وتفاقم الأزمة الإنسانية."],
+["2013","تصاعد الأزمة والنزوح والاحتياجات الإنسانية."],
+["2014","أحداث كوباني ومواجهة تنظيم داعش."],
+["2015","استمرار الحرب وتوسع جهود التحالف الدولي ضد داعش."],
+["2016","تغيرات ميدانية وسياسية واستمرار جهود حماية المدنيين."],
+["2017","تطورات عسكرية وسياسية في مناطق سورية متعددة."],
+["2018","تغيرات في السيطرة على مناطق سورية وأزمات النزوح."],
+["2019","تطورات شمال وشرق سوريا وملف مكافحة داعش."],
+["2020","أزمة اقتصادية وصحية وإنسانية."],
+["2021","استمرار تحديات إعادة الإعمار والخدمات."],
+["2022","أزمة معيشية وحاجة إلى التعافي الاقتصادي."],
+["2023","زلزال سوريا وتركيا وجهود الإغاثة."],
+["2024","تغيرات سياسية كبرى في سوريا."],
+["2025","مرحلة انتقالية وتحديات بناء المؤسسات."],
+["2026","مرحلة مستقبلية في المحاكاة: بناء دولة مستقرة."]
 ];
 
 function show(id){
  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
  document.getElementById(id).classList.remove("hidden");
- if(id==="world") startWorld();
+ if(id==="world")startWorld();
 }
 
 function update(){
  document.getElementById("money").textContent=state.money.toLocaleString("en-US");
+ document.getElementById("economyMoney").textContent=state.money.toLocaleString("en-US");
  document.getElementById("population").textContent=state.population.toLocaleString("en-US");
  document.getElementById("stability").textContent=state.stability+"%";
  document.getElementById("development").textContent=state.development+"%";
+ document.getElementById("stabilityBar").style.width=state.stability+"%";
+ document.getElementById("developmentBar").style.width=state.development+"%";
 }
 
 function log(message){
- let el=document.getElementById("log");
- let line=document.createElement("div");
+ const el=document.getElementById("log");
+ const line=document.createElement("div");
  line.textContent="• "+message;
  el.appendChild(line);
  el.scrollTop=el.scrollHeight;
 }
 
 function build(name,cost){
- if(state.money<cost){alert("الميزانية غير كافية!");return;}
+ if(state.money<cost){alert("الميزانية غير كافية");return}
  state.money-=cost;
  state.development=Math.min(100,state.development+3);
  log("تم إطلاق مشروع "+name);
  update();
+ save();
 }
 
 function mission(points,message){
@@ -228,19 +358,22 @@ function mission(points,message){
  state.development=Math.min(100,state.development+2);
  log(message);
  update();
- alert("تم تسجيل المهمة!");
+ save();
+ alert("تم تسجيل المهمة بنجاح");
 }
 
 function newEvent(){
  const events=[
  "اجتماع لمناقشة تطوير المدن.",
- "خطة جديدة لدعم المزارعين.",
+ "خطة لدعم المزارعين.",
  "مبادرة لتحسين الخدمات الصحية.",
  "اجتماع للمصالحة المجتمعية.",
- "مشروع جديد لدعم الشباب."
+ "مشروع جديد لدعم الشباب.",
+ "افتتاح مركز تعليمي جديد.",
+ "تطوير شبكة المياه."
  ];
- let e=events[Math.floor(Math.random()*events.length)];
- let div=document.createElement("div");
+ const e=events[Math.floor(Math.random()*events.length)];
+ const div=document.createElement("div");
  div.className="item";
  div.textContent="📢 "+e;
  document.getElementById("eventList").prepend(div);
@@ -248,30 +381,94 @@ function newEvent(){
 }
 
 function renderCities(){
- let box=document.getElementById("cityList");
+ const box=document.getElementById("cityList");
+ box.innerHTML="";
  cities.forEach(city=>{
- let div=document.createElement("div");
- div.className="item";
- let name=document.createElement("h3");
- name.textContent="🏙️ "+city.name;
- let level=document.createElement("p");
- level.textContent="مستوى التنمية: "+city.level+"%";
- let btn=document.createElement("button");
- btn.textContent="تطوير المدينة";
- btn.onclick=()=>{
- if(state.money<50000){alert("لا توجد ميزانية كافية");return;}
- state.money-=50000;
- city.level=Math.min(100,city.level+5);
- level.textContent="مستوى التنمية: "+city.level+"%";
- log("تم تطوير مدينة "+city.name);
- update();
- };
- div.append(name,level,btn);
- box.appendChild(div);
+  const div=document.createElement("div");
+  div.className="item";
+  const name=document.createElement("h3");
+  name.textContent="🏙️ "+city.name;
+  const level=document.createElement("p");
+  level.textContent="مستوى التنمية: "+city.level+"%";
+  const btn=document.createElement("button");
+  btn.textContent="تطوير المدينة — 50 ألف";
+  btn.onclick=()=>{
+   if(state.money<50000){alert("لا توجد ميزانية كافية");return}
+   state.money-=50000;
+   city.level=Math.min(100,city.level+5);
+   level.textContent="مستوى التنمية: "+city.level+"%";
+   state.development=Math.min(100,state.development+1);
+   log("تم تطوير مدينة "+city.name);
+   update();
+   save();
+  };
+  div.append(name,level,btn);
+  box.appendChild(div);
  });
 }
 
+function renderHistory(){
+ const box=document.getElementById("timeline");
+ history.forEach(([year,description])=>{
+  const div=document.createElement("div");
+  div.className="item";
+  const h=document.createElement("h3");
+  h.textContent=year;
+  const p=document.createElement("p");
+  p.textContent=description;
+  div.append(h,p);
+  box.appendChild(div);
+ });
+}
+
+function save(){
+ const data={state,cities};
+ try{localStorage.setItem("worldAliveSave",JSON.stringify(data))}
+ catch(e){}
+}
+
+function load(){
+ try{
+  const data=JSON.parse(localStorage.getItem("worldAliveSave"));
+  if(!data)return;
+  Object.assign(state,data.state||{});
+  if(data.cities){
+   data.cities.forEach((saved,i)=>{
+    if(cities[i])cities[i].level=saved.level;
+   });
+  }
+ }catch(e){}
+}
+
+const translations={
+ en:["Home","3D World","Government","Cities","History","Economy","Events","Missions","Vehicles"],
+ fr:["Accueil","Monde 3D","Gouvernement","Villes","Histoire","Économie","Événements","Missions","Véhicules"],
+ de:["Startseite","3D-Welt","Regierung","Städte","Geschichte","Wirtschaft","Ereignisse","Missionen","Fahrzeuge"],
+ es:["Inicio","Mundo 3D","Gobierno","Ciudades","Historia","Economía","Eventos","Misiones","Vehículos"],
+ tr:["Ana Sayfa","3D Dünya","Hükümet","Şehirler","Tarih","Ekonomi","Olaylar","Görevler","Araçlar"],
+ ru:["Главная","3D Мир","Правительство","Города","История","Экономика","События","Миссии","Транспорт"],
+ ku:["سەرەکی","جیهانی 3D","حکومەت","شارەکان","مێژوو","ئابووری","ڕووداوەکان","ئەرکەکان","ئۆتۆمبێلەکان"]
+};
+
+function changeLanguage(lang){
+ const buttons=document.querySelectorAll("nav button");
+ if(lang==="ar"){
+  document.documentElement.lang="ar";
+  document.documentElement.dir="rtl";
+  buttons.forEach(b=>b.textContent=b.dataset.ar);
+  return;
+ }
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ku"?"rtl":"ltr";
+ buttons.forEach((b,i)=>{
+  b.textContent=translations[lang]?.[i]||b.dataset.en;
+ });
+}
+
+// تشغيل أولي
+load();
 renderCities();
+renderHistory();
 update();
 </script>
 
@@ -281,100 +478,65 @@ import * as THREE from
 
 const holder=document.getElementById("world3d");
 const message=document.getElementById("worldMessage");
-
 let scene,camera,renderer,started=false;
+let angle=0,dragging=false,lastX=0,lastY=0;
 let people=[];
-let angle=0;
-let dragging=false,lastX=0,lastY=0;
 
-function material(color,roughness=0.85){
- return new THREE.MeshStandardMaterial({color,roughness});
+function mat(color){
+ return new THREE.MeshStandardMaterial({color,roughness:.85});
 }
 
 function box(w,h,d,color,x,y,z){
- let mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),material(color)
- );
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- scene.add(mesh);
- return mesh;
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ scene.add(m);
+ return m;
 }
 
-function cylinder(radius,height,color,x,y,z){
- let mesh=new THREE.Mesh(
-  new THREE.CylinderGeometry(radius,radius,height,12),
-  material(color)
- );
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- scene.add(mesh);
- return mesh;
+function cylinder(r,h,color,x,y,z){
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),mat(color));
+ m.position.set(x,y,z);
+ scene.add(m);
+ return m;
 }
 
-function sphere(radius,color,x,y,z){
- let mesh=new THREE.Mesh(
-  new THREE.SphereGeometry(radius,16,12),
-  material(color)
- );
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- scene.add(mesh);
- return mesh;
+function sphere(r,color,x,y,z){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat(color));
+ m.position.set(x,y,z);
+ scene.add(m);
+ return m;
 }
 
-function createPerson(x,z,coat,skin){
- let group=new THREE.Group();
+function person(x,z,coat,skin){
+ const group=new THREE.Group();
  group.position.set(x,0,z);
-
- let clothes=material(coat);
- let skinMat=material(skin);
- let dark=material(0x30251e);
-
- let torso=new THREE.Mesh(
-  new THREE.CylinderGeometry(0.23,0.30,0.8,12),clothes
- );
- torso.position.y=1.15;
- group.add(torso);
-
- let head=new THREE.Mesh(
-  new THREE.SphereGeometry(0.19,16,16),skinMat
- );
+ const body= new THREE.Mesh(
+  new THREE.CylinderGeometry(.23,.3,.8,12),mat(coat));
+ body.position.y=1.15;
+ group.add(body);
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(.19,16,12),mat(skin));
  head.position.y=1.82;
  group.add(head);
-
- let hair=new THREE.Mesh(
-  new THREE.SphereGeometry(0.195,16,10,0,Math.PI*2,0,Math.PI/2),
-  dark
- );
- hair.position.y=1.91;
- group.add(hair);
-
- for(let side of [-1,1]){
-  let arm=new THREE.Mesh(
-   new THREE.CylinderGeometry(0.075,0.09,0.65,10),clothes
-  );
-  arm.position.set(side*0.30,1.20,0);
-  arm.rotation.z=side*0.12;
+ for(const side of [-1,1]){
+  const arm=new THREE.Mesh(
+   new THREE.CylinderGeometry(.07,.09,.65,10),mat(coat));
+  arm.position.set(side*.3,1.2,0);
   group.add(arm);
-
-  let leg=new THREE.Mesh(
-   new THREE.CylinderGeometry(0.09,0.10,0.75,10),dark
-  );
-  leg.position.set(side*0.12,0.38,0);
+  const leg=new THREE.Mesh(
+   new THREE.CylinderGeometry(.09,.1,.75,10),mat(0x302b28));
+  leg.position.set(side*.12,.38,0);
   group.add(leg);
  }
-
  scene.add(group);
- people.push({group,baseY:0,phase:Math.random()*6});
- return group;
+ people.push({group,phase:Math.random()*6});
 }
 
-function makeTree(x,z){
- cylinder(0.12,1.2,0x75502e,x,0.6,z);
- sphere(0.65,0x286b3d,x,1.5,z);
- sphere(0.42,0x397d42,x+0.25,1.75,z);
+function tree(x,z){
+ cylinder(.12,1.2,0x75502e,x,.6,z);
+ sphere(.65,0x286b3d,x,1.5,z);
 }
 
 function createWorld(){
@@ -383,8 +545,7 @@ function createWorld(){
  scene.fog=new THREE.Fog(0x9dc4df,25,65);
 
  camera=new THREE.PerspectiveCamera(
-  55,holder.clientWidth/holder.clientHeight,0.1,100
- );
+  55,holder.clientWidth/holder.clientHeight,.1,100);
  camera.position.set(0,7,17);
  camera.lookAt(0,1,0);
 
@@ -394,79 +555,90 @@ function createWorld(){
  renderer.shadowMap.enabled=true;
  holder.appendChild(renderer.domElement);
 
- let sun=new THREE.DirectionalLight(0xffedce,2.1);
+ const sun=new THREE.DirectionalLight(0xffedce,2);
  sun.position.set(-8,15,10);
  sun.castShadow=true;
  scene.add(sun);
  scene.add(new THREE.HemisphereLight(0xd9ecff,0x53634b,1.5));
 
- // أرض المدينة
- let ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(100,100),
-  material(0x78866b)
- );
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(100,100),mat(0x78866b));
  ground.rotation.x=-Math.PI/2;
  ground.receiveShadow=true;
  scene.add(ground);
 
- // الساحة والطرق
- box(17,0.08,5,0x454a4e,0,0.05,5);
- box(5,0.09,25,0x454a4e,0,0.06,0);
+ // شوارع وساحة
+ box(17,.08,5,0x454a4e,0,.05,5);
+ box(5,.09,25,0x454a4e,0,.06,0);
 
- // مبنى القصر الحكومي
+ // مبنى حكومي
  box(8,3.8,5,0xe0d5bd,0,1.9,-8);
- box(8.5,0.3,5.5,0x8e704c,0,3.9,-8);
- box(3.2,2,0.3,0x806344,0,1.1,-5.35);
- for(let x of [-2.7,-1.4,1.4,2.7]){
-  box(0.8,1.4,0.12,0x79a9c5,x,2,-5.38);
+ box(8.5,.3,5.5,0x8e704c,0,3.9,-8);
+ box(3.2,2,.3,0x806344,0,1.1,-5.35);
+ for(const x of [-2.7,-1.4,1.4,2.7]){
+  box(.8,1.4,.12,0x79a9c5,x,2,-5.38);
  }
- box(1.3,0.5,0.5,0xd4b26b,0,4.35,-8);
 
- // مبانٍ حول الساحة
+ // مبانٍ سكنية
  for(let i=0;i<5;i++){
-  let x=-15+i*7;
+  const x=-15+i*7;
   box(4,3+Math.random()*2,4,0xc3b69b,x,2,-17);
-  for(let wx of [-1,0,1]){
-   box(0.5,0.7,0.08,0x7295a8,x+wx,2,-14.94);
-  }
  }
-
- // مباني إضافية
  box(5,4,5,0xd0c3a9,-12,2,-5);
  box(5,5,5,0xc9b89d,12,2.5,-8);
  box(5,3,5,0xd7c9ae,12,1.5,3);
 
+ // مستشفى ومدرسة
+ box(6,3,5,0xe7e5df,-12,1.5,10);
+ box(5,3,5,0xd8c69f,12,1.5,11);
+
  // أشجار
- for(let x of [-14,-10,10,14]){
-  makeTree(x,5);
-  makeTree(x,-12);
+ for(const x of [-14,-10,10,14]){
+  tree(x,5);
+  tree(x,-12);
  }
- makeTree(-7,1);
- makeTree(7,1);
+ tree(-7,1);
+ tree(7,1);
 
- // شخصيات بشرية خيالية
- createPerson(-2,1,0x253f65,0xc58b67);
- createPerson(1,2,0x4b5148,0xd6a47e);
- createPerson(3,-1,0x693e37,0xb87954);
- createPerson(-4,-2,0x343b48,0xd2a17b);
- createPerson(0,-4,0x65705c,0xc58a65);
+ // شخصيات خيالية
+ person(-2,1,0x253f65,0xc58b67);
+ person(1,2,0x4b5148,0xd6a47e);
+ person(3,-1,0x693e37,0xb87954);
+ person(-4,-2,0x343b48,0xd2a17b);
+ person(0,-4,0x65705c,0xc58a65);
 
- // مقاعد الساحة
- box(2,0.2,0.5,0x805b39,-5,0.55,3);
- box(2,0.2,0.5,0x805b39,5,0.55,3);
+ // مقاعد
+ box(2,.2,.5,0x805b39,-5,.55,3);
+ box(2,.2,.5,0x805b39,5,.55,3);
 
- // سماء وأجواء
- let sunBall=sphere(1.4,0xffd77d,-18,18,-22);
- sunBall.material.emissive=new THREE.Color(0x664422);
+ // سيارات مدنية
+ function car(x,z,color){
+  box(2,.65,3,color,x,.65,z);
+  box(1.6,.65,1.5,0x83a8bc,x,1.15,z);
+  for(const a of [-.8,.8]){
+   for(const b of [-.9,.9]){
+    const wheel=new THREE.Mesh(
+     new THREE.CylinderGeometry(.3,.3,.2,12),
+     mat(0x202020));
+    wheel.rotation.z=Math.PI/2;
+    wheel.position.set(x+a,.35,z+b);
+    scene.add(wheel);
+   }
+  }
+ }
+ car(-6,8,0x294e83);
+ car(6,8,0x8b3830);
+
+ sphere(1.4,0xffd77d,-18,18,-22);
 }
 
 function animate(){
  requestAnimationFrame(animate);
  if(!renderer)return;
- let t=performance.now()*0.001;
- people.forEach((p,i)=>{
-  p.group.position.y=Math.sin(t*1.5+p.phase)*0.035;
-  p.group.rotation.y=Math.sin(t*0.5+p.phase)*0.12;
+ const t=performance.now()*.001;
+ people.forEach(p=>{
+  p.group.position.y=Math.sin(t*1.5+p.phase)*.035;
+  p.group.rotation.y=Math.sin(t*.5+p.phase)*.12;
  });
  renderer.render(scene,camera);
 }
@@ -477,45 +649,14 @@ function startWorld(){
  try{
   createWorld();
   animate();
-  message.textContent="تم إنشاء العالم الافتراضي. استكشف الساحة والمباني والشخصيات.";
+  message.textContent="تم إنشاء العالم الافتراضي. استكشف المدينة.";
  }catch(e){
-  message.textContent="تعذر تشغيل المشهد. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.";
+  message.textContent="تعذر تشغيل العالم. تحقق من الإنترنت والمتصفح.";
   console.error(e);
  }
 }
 
-function resize(){
- if(!renderer||!camera)return;
- camera.aspect=holder.clientWidth/holder.clientHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(holder.clientWidth,holder.clientHeight);
-}
-
-window.addEventListener("resize",resize);
-
-holder.addEventListener("pointerdown",e=>{
- dragging=true;
- lastX=e.clientX;
- lastY=e.clientY;
- holder.setPointerCapture(e.pointerId);
-});
-
-holder.addEventListener("pointermove",e=>{
- if(!dragging||!camera)return;
- let dx=e.clientX-lastX;
- let dy=e.clientY-lastY;
- lastX=e.clientX;
- lastY=e.clientY;
- angle-=dx*0.006;
- let distance=camera.position.distanceTo(new THREE.Vector3(0,0,0));
- camera.position.x=Math.sin(angle)*distance;
- camera.position.z=Math.cos(angle)*distance;
- camera.position.y=Math.max(3,Math.min(16,camera.position.y+dy*0.025));
- camera.lookAt(0,1,0);
-});
-
-holder.addEventListener("pointerup",()=>dragging=false);
-holder.addEventListener("pointercancel",()=>dragging=false);
+window.startWorld=startWorld;
 
 window.moveCamera=function(x,z){
  if(!camera)return;
@@ -531,6 +672,46 @@ window.resetCamera=function(){
  camera.lookAt(0,1,0);
 };
 
+function resize(){
+ if(!renderer||!camera)return;
+ camera.aspect=holder.clientWidth/holder.clientHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(holder.clientWidth,holder.clientHeight);
+}
+window.addEventListener("resize",resize);
+
+holder.addEventListener("pointerdown",e=>{
+ dragging=true;
+ lastX=e.clientX;
+ lastY=e.clientY;
+ holder.setPointerCapture(e.pointerId);
+});
+
+holder.addEventListener("pointermove",e=>{
+ if(!dragging||!camera)return;
+ const dx=e.clientX-lastX;
+ const dy=e.clientY-lastY;
+ lastX=e.clientX;
+ lastY=e.clientY;
+ angle-=dx*.006;
+ const distance=camera.position.distanceTo(new THREE.Vector3(0,0,0));
+ camera.position.x=Math.sin(angle)*distance;
+ camera.position.z=Math.cos(angle)*distance;
+ camera.position.y=Math.max(3,Math.min(16,camera.position.y+dy*.025));
+ camera.lookAt(0,1,0);
+});
+
+holder.addEventListener("pointerup",()=>dragging=false);
+holder.addEventListener("pointercancel",()=>dragging=false);
 </script>
+
+<script>
+const originalShow=show;
+show=function(id){
+ originalShow(id);
+ if(id==="world"&&window.startWorld)window.startWorld();
+};
+</script>
+
 </body>
 </html>
