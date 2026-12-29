@@ -3,34 +3,33 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WORLD ALIVE — THE ORIGIN</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD ALIVE — KOBANI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:15px;background:#102a45}
-h1{margin:0;font-size:25px}
-.screen{padding:18px;text-align:center}
-.characters{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-.character{background:#17334d;border:2px solid #31516b;border-radius:14px;padding:14px;width:145px;color:white;font-size:16px}
-.character.selected{border-color:#f5ca66;background:#244b68}
-.character .face{font-size:45px;display:block;margin-bottom:8px}
-button{cursor:pointer}
-#enter{margin:22px auto;background:#e4b94f;color:#172638;border:0;border-radius:12px;padding:15px 35px;font-size:19px;font-weight:bold}
-#game{display:none;position:relative;width:100%;height:calc(100vh - 65px);min-height:500px;background:#101d2a}
-#view{display:block;width:100%;height:100%}
+body{margin:0;background:#071426;color:white;font-family:Arial;overflow:hidden}
+header{text-align:center;background:#102a45;padding:12px}
+h1{margin:0;font-size:24px}
+#choose{text-align:center;padding:15px}
+.characters{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.character{width:140px;padding:14px 5px;background:#193b55;color:white;border:2px solid #45627a;border-radius:12px;font-size:15px}
+.character.selected{border-color:#f5ca66;background:#285474}
+.face{display:block;font-size:42px;margin-bottom:8px}
+#enter{background:#e5bd53;color:#182b3d;border:0;border-radius:12px;padding:15px 35px;font-size:19px;margin:20px}
+#game{display:none;position:relative;width:100vw;height:calc(100dvh - 55px)}
+canvas{width:100%;height:100%;display:block;touch-action:none}
 #hud{position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;pointer-events:none}
-#hud span{background:#071426cc;padding:9px;border-radius:8px}
-#controls{position:absolute;bottom:18px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}
-.pad button,.action{background:#102a45dd;color:white;border:1px solid #7893a8;border-radius:10px;font-size:22px;touch-action:none}
+#hud span{background:#071426dd;padding:8px;border-radius:8px;font-size:13px}
+#controls{position:absolute;bottom:18px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;direction:ltr}
+.pad{display:grid;grid-template-columns:repeat(3,55px);grid-template-rows:repeat(2,55px);gap:5px}
+.pad button,.action{background:#102a45eF;color:white;border:2px solid #7893a8;border-radius:13px;font-size:24px;touch-action:none;user-select:none;-webkit-user-select:none}
 .pad button:nth-child(1){grid-column:2}
 .pad button:nth-child(2){grid-column:1;grid-row:2}
 .pad button:nth-child(3){grid-column:2;grid-row:2}
 .pad button:nth-child(4){grid-column:3;grid-row:2}
-.action{padding:15px;font-size:16px}
-#message{position:absolute;top:50%;left:10px;right:10px;transform:translateY(-50%);background:#071426ee;padding:18px;border-radius:12px;text-align:center;display:none}
-#back{position:absolute;top:10px;left:10px;background:#102a45;color:white;border:1px solid #7893a8;border-radius:8px;padding:9px}
+.action{padding:18px 14px;font-size:17px}
+#back{position:absolute;top:55px;left:10px;padding:9px;background:#102a45;color:white;border:1px solid white;border-radius:8px}
+#notice{position:absolute;top:45%;left:10px;right:10px;text-align:center;background:#071426dd;padding:15px;border-radius:10px;display:none}
 </style>
 </head>
 <body>
@@ -39,43 +38,40 @@ button{cursor:pointer}
 <div>THE ORIGIN — KOBANI</div>
 </header>
 
-<section id="choose" class="screen">
+<section id="choose">
 <h2>اختر شخصيتك</h2>
 <div class="characters">
 <button class="character selected" data-person="girl">
-<span class="face">👩🏻</span>
-<strong>بنت كردية</strong><br>زي كردي تقليدي
+<span class="face">👩🏻</span><b>بنت بالزي الكردي</b><br>زي تقليدي
 </button>
 <button class="character" data-person="man">
-<span class="face">🧑🏻</span>
-<strong>شاب من كوباني</strong><br>ملابس يومية
+<span class="face">🧑🏻</span><b>شاب من كوباني</b><br>ملابس يومية
 </button>
 <button class="character" data-person="woman">
-<span class="face">👩🏻</span>
-<strong>امرأة من كوباني</strong><br>ملابس عصرية
+<span class="face">👩🏽</span><b>امرأة من كوباني</b><br>ملابس عصرية
 </button>
 </div>
-<button id="enter">دخول المدينة</button>
-<p id="status">اختر شخصيتك ثم ادخل المدينة</p>
+<button id="enter">ابدأ اللعبة</button>
+<p id="status">اختر شخصيتك وابدأ استكشاف المدينة</p>
 </section>
 
 <section id="game">
 <canvas id="view"></canvas>
 <button id="back">رجوع</button>
 <div id="hud">
-<span>WORLD ALIVE — KOBANI</span>
-<span id="location">وسط المدينة</span>
+<span>WORLD ALIVE</span>
+<span>استكشف المدينة</span>
 </div>
 <div id="controls">
 <div class="pad">
-<button data-key="ArrowUp">▲</button>
-<button data-key="ArrowLeft">◀</button>
-<button data-key="ArrowDown">▼</button>
-<button data-key="ArrowRight">▶</button>
+<button data-key="up">▲</button>
+<button data-key="left">◀</button>
+<button data-key="down">▼</button>
+<button data-key="right">▶</button>
 </div>
-<button class="action" data-key="Shift">ركض</button>
+<button class="action" data-key="run">ركض</button>
 </div>
-<div id="message"></div>
+<div id="notice"></div>
 </section>
 
 <script type="module">
@@ -83,9 +79,11 @@ const choose=document.getElementById('choose');
 const game=document.getElementById('game');
 const canvas=document.getElementById('view');
 const statusText=document.getElementById('status');
+
 let selected='girl';
-let started=false;
-let keys={};
+let keys={up:false,down:false,left:false,right:false,run:false};
+let gameStarted=false;
+
 document.querySelectorAll('.character').forEach(button=>{
  button.addEventListener('click',()=>{
   document.querySelectorAll('.character').forEach(b=>b.classList.remove('selected'));
@@ -93,60 +91,87 @@ document.querySelectorAll('.character').forEach(button=>{
   selected=button.dataset.person;
  });
 });
+
+// تحكم الهاتف: الضغط المستمر والسحب
+document.querySelectorAll('[data-key]').forEach(button=>{
+ const key=button.dataset.key;
+ function press(e){
+  e.preventDefault();
+  keys[key]=true;
+  try{button.setPointerCapture(e.pointerId)}catch(err){}
+ }
+ function release(e){
+  e.preventDefault();
+  keys[key]=false;
+ }
+ button.addEventListener('pointerdown',press);
+ button.addEventListener('pointerup',release);
+ button.addEventListener('pointercancel',release);
+ button.addEventListener('lostpointercapture',()=>keys[key]=false);
+});
+
+window.addEventListener('keydown',e=>{
+ if(e.key==='ArrowUp'||e.key==='w')keys.up=true;
+ if(e.key==='ArrowDown'||e.key==='s')keys.down=true;
+ if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
+ if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
+ if(e.key==='Shift')keys.run=true;
+});
+window.addEventListener('keyup',e=>{
+ if(e.key==='ArrowUp'||e.key==='w')keys.up=false;
+ if(e.key==='ArrowDown'||e.key==='s')keys.down=false;
+ if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
+ if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
+ if(e.key==='Shift')keys.run=false;
+});
+window.addEventListener('blur',()=>{
+ Object.keys(keys).forEach(k=>keys[k]=false);
+});
+
 document.getElementById('back').onclick=()=>{
  game.style.display='none';
  choose.style.display='block';
+ Object.keys(keys).forEach(k=>keys[k]=false);
 };
-document.querySelectorAll('[data-key]').forEach(button=>{
- const key=button.dataset.key;
- button.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});
- ['pointerup','pointerleave','pointercancel'].forEach(event=>{
-  button.addEventListener(event,()=>keys[key]=false);
- });
-});
-window.addEventListener('keydown',e=>{keys[e.key]=true});
-window.addEventListener('keyup',e=>{keys[e.key]=false});
 
 document.getElementById('enter').onclick=async()=>{
- if(started)return;
- started=true;
+ if(gameStarted)return;
  statusText.textContent='جارٍ تحميل المدينة...';
  try{
   const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
   choose.style.display='none';
   game.style.display='block';
   startWorld(THREE);
+  gameStarted=true;
  }catch(error){
-  started=false;
-  statusText.textContent='تعذر تحميل محرك 3D. تأكد من اتصال الإنترنت ثم أعد المحاولة.';
+  statusText.textContent='لم يتم تحميل محرك اللعبة. تأكد من الإنترنت ثم أعد المحاولة.';
   console.error(error);
  }
 };
 
 function startWorld(THREE){
  const scene=new THREE.Scene();
- scene.background=new THREE.Color(0x9cc8df);
- scene.fog=new THREE.Fog(0x9cc8df,45,150);
+ scene.background=new THREE.Color(0x9bc7df);
+ scene.fog=new THREE.Fog(0x9bc7df,45,160);
 
  const camera=new THREE.PerspectiveCamera(65,1,0.1,300);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
  renderer.shadowMap.enabled=false;
 
  scene.add(new THREE.HemisphereLight(0xffffff,0x596b51,2));
  const sun=new THREE.DirectionalLight(0xffffff,2);
- sun.position.set(30,60,20);
+ sun.position.set(25,50,20);
  scene.add(sun);
 
  const ground=new THREE.Mesh(
   new THREE.PlaneGeometry(220,220),
-  new THREE.MeshStandardMaterial({color:0xb7ad91})
+  new THREE.MeshStandardMaterial({color:0xb8ad94})
  );
  ground.rotation.x=-Math.PI/2;
- ground.position.y=-0.08;
  scene.add(ground);
 
- function box(w,h,d,x,y,z,color){
+ function makeBox(w,h,d,x,y,z,color){
   const mesh=new THREE.Mesh(
    new THREE.BoxGeometry(w,h,d),
    new THREE.MeshStandardMaterial({color})
@@ -156,34 +181,32 @@ function startWorld(THREE){
   return mesh;
  }
 
- // شوارع المدينة
- box(14,0.12,180,0,0,-10,0x45484a);
- box(180,0.12,12,0,0,-10,0x45484a);
- for(let i=-85;i<90;i+=12){
-  box(0.18,0.04,3,i,0.09,-10,0xe8dfb8);
+ // الطرق
+ makeBox(14,.12,200,0,.02,0,0x44484a);
+ makeBox(200,.12,12,0,.03,0,0x44484a);
+ for(let i=-90;i<100;i+=12){
+  makeBox(.16,.04,3,i,.1,0,0xe9dfbd);
  }
 
- // مبانٍ تجريبية على جانبي الشوارع
- const colors=[0xd5c4a4,0xc9b79c,0xe0d4bd,0xbcae98,0xd8c9b0];
+ // مباني المدينة التجريبية
+ const colors=[0xd5c4a4,0xc9b79c,0xe0d4bd,0xbcae98];
  for(let x=-75;x<=75;x+=15){
   for(let z=-75;z<=75;z+=17){
-   if(Math.abs(x)<11 || Math.abs(z+10)<10)continue;
-   const w=8+Math.random()*3;
-   const d=8+Math.random()*3;
-   const h=5+Math.random()*7;
-   box(w,h,d,x,h/2,z,colors[Math.floor(Math.random()*colors.length)]);
-   box(w+0.2,0.35,d+0.2,x,h+0.15,z,0x9b8064);
-   box(1.2,1.5,0.12,x,h*0.55,z+d/2+0.07,0x567c91);
+   if(Math.abs(x)<11||Math.abs(z)<10)continue;
+   const w=8,d=9,h=5+Math.random()*6;
+   makeBox(w,h,d,x,h/2,z,colors[Math.floor(Math.random()*colors.length)]);
+   makeBox(w+.2,.3,d+.2,x,h+.15,z,0x927c65);
+   makeBox(1.2,1.5,.15,x,h*.55,z+d/2+.1,0x527b91);
   }
  }
 
- // أشجار بسيطة
+ // أشجار
  for(let x=-65;x<=65;x+=18){
-  for(let z=-65;z<=65;z+=23){
-   if(Math.abs(x)<12 || Math.abs(z+10)<10)continue;
-   box(0.5,2,0.5,x,1,z,0x755238);
+  for(let z=-65;z<=65;z+=22){
+   if(Math.abs(x)<12||Math.abs(z)<10)continue;
+   makeBox(.5,2,.5,x,1,z,0x725039);
    const tree=new THREE.Mesh(
-    new THREE.SphereGeometry(1.7,8,7),
+    new THREE.SphereGeometry(1.6,9,8),
     new THREE.MeshStandardMaterial({color:0x47754c})
    );
    tree.position.set(x,2.7,z);
@@ -191,20 +214,22 @@ function startWorld(THREE){
   }
  }
 
- // شخصية اللاعب التجريبية
+ // اللاعب
  const player=new THREE.Group();
  scene.add(player);
+
  const skin=0xd6a47e;
  const cloth=selected==='girl'?0x9b2850:selected==='man'?0x344f76:0x477b72;
+
  const body=new THREE.Mesh(
-  new THREE.BoxGeometry(0.85,1.15,0.48),
+  new THREE.BoxGeometry(.85,1.15,.48),
   new THREE.MeshStandardMaterial({color:cloth})
  );
  body.position.y=1.35;
  player.add(body);
 
  const head=new THREE.Mesh(
-  new THREE.SphereGeometry(0.36,16,12),
+  new THREE.SphereGeometry(.36,16,12),
   new THREE.MeshStandardMaterial({color:skin})
  );
  head.position.y=2.2;
@@ -212,55 +237,64 @@ function startWorld(THREE){
 
  if(selected!=='man'){
   const hair=new THREE.Mesh(
-   new THREE.SphereGeometry(0.39,16,12),
+   new THREE.SphereGeometry(.39,16,12),
    new THREE.MeshStandardMaterial({color:0x241a17})
   );
-  hair.scale.set(1,0.65,1);
+  hair.scale.set(1,.65,1);
   hair.position.y=2.36;
   player.add(hair);
  }
- for(let side of [-1,1]){
+
+ for(const side of [-1,1]){
   const leg=new THREE.Mesh(
-   new THREE.BoxGeometry(0.28,0.85,0.3),
+   new THREE.BoxGeometry(.28,.85,.3),
    new THREE.MeshStandardMaterial({color:0x303b48})
   );
-  leg.position.set(side*0.23,0.48,0);
+  leg.position.set(side*.23,.48,0);
   player.add(leg);
+
   const arm=new THREE.Mesh(
-   new THREE.BoxGeometry(0.23,0.85,0.25),
+   new THREE.BoxGeometry(.23,.85,.25),
    new THREE.MeshStandardMaterial({color:skin})
   );
-  arm.position.set(side*0.57,1.38,0);
+  arm.position.set(side*.57,1.38,0);
   player.add(arm);
  }
+
  player.position.set(0,0,12);
 
  function resize(){
-  const w=game.clientWidth,h=game.clientHeight;
-  camera.aspect=w/h;
+  const width=game.clientWidth;
+  const height=game.clientHeight;
+  camera.aspect=width/height;
   camera.updateProjectionMatrix();
-  renderer.setSize(w,h,false);
+  renderer.setSize(width,height,false);
  }
  window.addEventListener('resize',resize);
  resize();
 
  const clock=new THREE.Clock();
+
  function animate(){
   requestAnimationFrame(animate);
-  const delta=Math.min(clock.getDelta(),0.05);
-  let speed=keys.Shift?10:5;
+  const delta=Math.min(clock.getDelta(),.05);
+
   let dx=0,dz=0;
-  if(keys.ArrowUp||keys.w)dz-=1;
-  if(keys.ArrowDown||keys.s)dz+=1;
-  if(keys.ArrowLeft||keys.a)dx-=1;
-  if(keys.ArrowRight||keys.d)dx+=1;
-  const length=Math.hypot(dx,dz);
-  if(length>0){
-   dx/=length;dz/=length;
+  if(keys.up)dz-=1;
+  if(keys.down)dz+=1;
+  if(keys.left)dx-=1;
+  if(keys.right)dx+=1;
+
+  const distance=Math.hypot(dx,dz);
+  if(distance>0){
+   dx/=distance;
+   dz/=distance;
+   const speed=keys.run?11:5;
    player.position.x+=dx*speed*delta;
    player.position.z+=dz*speed*delta;
    player.rotation.y=Math.atan2(dx,dz);
   }
+
   player.position.x=Math.max(-90,Math.min(90,player.position.x));
   player.position.z=Math.max(-90,Math.min(90,player.position.z));
 
@@ -271,12 +305,12 @@ function startWorld(THREE){
    player.position.y+behind.y,
    player.position.z+behind.z
   );
-  camera.position.lerp(target,0.12);
+
+  camera.position.lerp(target,.15);
   camera.lookAt(player.position.x,1.5,player.position.z);
   renderer.render(scene,camera);
  }
  animate();
- document.getElementById('location').textContent='استكشف كوباني';
 }
 </script>
 </body>
