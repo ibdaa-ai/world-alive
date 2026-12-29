@@ -3,72 +3,312 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WORLD ALIVE — THE ORIGIN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>WORLD ALIVE - THE ORIGIN</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#081525;color:white;font-family:Arial}
-button{border:0;border-radius:12px;padding:13px;background:#174b70;color:white;font-weight:bold}
-#menu{position:fixed;inset:0;z-index:10;background:#091b30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15px}
-h1{color:#e8c477;text-align:center}
-#cards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px}
-.card{width:140px;background:#17334b;border:2px solid #41627a;border-radius:15px;padding:12px;text-align:center}
-.figure{font-size:65px;height:95px}
-#start{font-size:18px;background:#9a6a29;padding:15px 40px}
-#hud{position:fixed;top:10px;right:10px;z-index:3;background:#071b2ddd;padding:12px;border-radius:12px}
-#controls{position:fixed;bottom:15px;left:15px;z-index:3;display:grid;grid-template-columns:repeat(3,55px);gap:5px}
-#controls button{font-size:22px}
-#up{grid-column:2}#left{grid-column:1}#down{grid-column:2}#right{grid-column:3}
-#run{position:fixed;bottom:35px;right:20px;z-index:3}
+body{margin:0;overflow:hidden;background:#071426;color:white;font-family:Arial,sans-serif}
+#game{position:fixed;inset:0}
+#menu{position:fixed;inset:0;z-index:5;background:linear-gradient(#071426ee,#102d48ee);display:flex;align-items:center;justify-content:center;text-align:center;padding:18px}
+.panel{width:min(650px,100%);background:#10243a;border:1px solid #45617b;border-radius:20px;padding:22px}
+h1{font-size:27px;margin:5px;color:#f5d58b}
+h2{font-size:20px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.card{background:#193b58;border:2px solid #52718d;border-radius:14px;padding:14px;width:155px;cursor:pointer}
+.card.selected{border-color:#f5d58b;background:#28506b}
+.avatar{font-size:52px;padding:10px}
+button{border:0;border-radius:12px;padding:12px 20px;font-size:17px;font-weight:bold;background:#e0b65f;color:#17283a;cursor:pointer}
+#start{margin-top:18px;width:100%}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:none;justify-content:space-between;align-items:center;pointer-events:none}
+#hud span{background:#10243ad9;padding:9px 13px;border-radius:10px}
+#controls{position:fixed;bottom:20px;left:0;right:0;display:none;justify-content:space-between;padding:0 20px;pointer-events:none}
+.pad{display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:55px 55px 55px;gap:5px;pointer-events:auto}
+.control{background:#173d5cdd;color:white;border:1px solid #8ca9bd;border-radius:13px;font-size:23px;touch-action:none;padding:0}
+.up{grid-column:2;grid-row:1}
+.left{grid-column:1;grid-row:2}
+.down{grid-column:2;grid-row:2}
+.right{grid-column:3;grid-row:2}
+#note{position:fixed;bottom:5px;left:0;right:0;text-align:center;color:#d7e5ef;font-size:11px;pointer-events:none}
 </style>
 </head>
 <body>
+<div id="game"></div>
+
 <div id="menu">
-<h1>WORLD ALIVE</h1>
-<div>THE ORIGIN — KOBANI</div>
-<h2>اختر شخصيتك</h2>
-<div id="cards">
-<div class="card" onclick="choose(0)">
-<div class="figure">👩🏻</div>
-<b>بنت كردية</b><p>زي كردي تقليدي</p>
-</div>
-<div class="card" onclick="choose(1)">
-<div class="figure">🧑🏻</div>
-<b>شاب من كوباني</b><p>ملابس يومية</p>
-</div>
-<div class="card" onclick="choose(2)">
-<div class="figure">👩🏻</div>
-<b>امرأة من كوباني</b><p>ملابس عصرية</p>
-</div>
-</div>
-<div id="selected">الشخصية المختارة: بنت كردية</div>
-<button id="start" onclick="startGame()">دخول المدينة</button>
+ <div class="panel">
+  <h1>WORLD ALIVE</h1>
+  <h2>THE ORIGIN — KOBANI</h2>
+  <p>اختر شخصيتك وابدأ استكشاف المدينة</p>
+  <div class="cards">
+   <div class="card selected" data-type="girl">
+    <div class="avatar">👩🏻</div>
+    <b>بنت بالزي الكردي</b>
+    <p>زي تقليدي</p>
+   </div>
+   <div class="card" data-type="man">
+    <div class="avatar">🧑🏻</div>
+    <b>شاب من كوباني</b>
+    <p>ملابس يومية</p>
+   </div>
+   <div class="card" data-type="woman">
+    <div class="avatar">👩🏽</div>
+    <b>امرأة من كوباني</b>
+    <p>ملابس عصرية</p>
+   </div>
+  </div>
+  <button id="start">ابدأ اللعبة</button>
+ </div>
 </div>
 
 <div id="hud">
-<b>WORLD ALIVE</b><br>
-<small>THE ORIGIN — KOBANI</small><br>
-<small>استكشف المدينة</small>
+ <span>🌍 WORLD ALIVE</span>
+ <span>📍 كوباني — المدينة التجريبية</span>
 </div>
+
 <div id="controls">
-<button id="up">▲</button>
-<button id="left">◀</button>
-<button id="down">▼</button>
-<button id="right">▶</button>
+ <div class="pad">
+  <button class="control up" data-key="forward">▲</button>
+  <button class="control left" data-key="left">◀</button>
+  <button class="control down" data-key="back">▼</button>
+  <button class="control right" data-key="right">▶</button>
+ </div>
+ <button class="control" id="jump" style="width:65px;height:65px">⬆</button>
 </div>
-<button id="run">ركض</button>
+<div id="note">استخدم الأسهم أو أزرار الشاشة للحركة</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-let scene,camera,renderer,player,clock;
-let keys={},selected=0,running=false,started=false;
-let legs=[];
-function choose(n){
-selected=n;
-let names=['بنت كردية','شاب من كوباني','امرأة من كوباني'];
-document.getElementById('selected').textContent='الشخصية المختارة: '+names[n];
+(function(){
+"use strict";
+
+const game=document.getElementById("game");
+const menu=document.getElementById("menu");
+const hud=document.getElementById("hud");
+const controls=document.getElementById("controls");
+
+if(!window.THREE){
+ document.querySelector(".panel").innerHTML=
+ "<h2>تعذر تحميل محرك اللعبة</h2><p>تأكد من اتصال الإنترنت ثم أعد فتح الصفحة.</p>";
+ return;
 }
-function mat(c){return new THREE.MeshStandardMaterial({color:c})}
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bc4dc);
+scene.fog=new THREE.Fog(0x9bc4dc,45,145);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+camera.position.set(0,6,10);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+game.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x596879,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-30,60,30);
+sun.castShadow=true;
+scene.add(sun);
+
+const mat=(color)=>new THREE.MeshStandardMaterial({color});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x829b72));
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
+
+function cube(w,h,d,color,x,y,z,parent=scene){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+
+// طرق تجريبية
+const roadMat=mat(0x343b43);
+function road(w,d,x,z){
+ const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadMat);
+ r.rotation.x=-Math.PI/2;
+ r.position.set(x,.025,z);
+ scene.add(r);
+}
+road(220,13,0,0);
+road(13,220,0,0);
+road(220,9,0,35);
+road(9,220,40,0);
+road(9,220,-40,0);
+
+// مبانٍ تجريبية
+function building(x,z,w,d,h,color){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ cube(w,h,d,color,0,h/2,0,g);
+ cube(w+.3,.25,d+.3,0x777777,0,h+.12,0,g);
+ for(let xx=-w/2+.8;xx<w/2-.3;xx+=1.8){
+  for(let yy=1.5;yy<h-0.4;yy+=1.7){
+   cube(.65,.8,.08,0x9bc8d9,xx,yy,d/2+.05,g);
+  }
+ }
+ cube(1.1,2,.12,0x543b2b,0,1,d/2+.08,g);
+ scene.add(g);
+}
+
+for(let x=-70;x<=70;x+=20){
+ for(let z=-70;z<=70;z+=20){
+  if(Math.abs(x)<13||Math.abs(z)<13||Math.abs(z-35)<7||Math.abs(x-40)<7)continue;
+  const colors=[0xc9b89c,0xd5c7ad,0xb7aa96,0xd8d0bd];
+  building(x,z,10,10,5+Math.random()*3,colors[Math.floor(Math.random()*colors.length)]);
+ }
+}
+
+// أشجار بسيطة
+function tree(x,z){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2),mat(0x765034));
+ trunk.position.set(x,1,z);scene.add(trunk);
+ const top=new THREE.Mesh(new THREE.SphereGeometry(1.25,10,8),mat(0x477b43));
+ top.position.set(x,2.7,z);scene.add(top);
+}
+for(let i=0;i<35;i++)tree(-75+Math.random()*150,-80+Math.random()*160);
+
+// الشخصية المؤقتة
+let player=null;
+let selected="girl";
+let moving={forward:false,back:false,left:false,right:false};
+let jump=false;
+let velocityY=0;
+let onGround=true;
+
+function makeCharacter(type){
+ const group=new THREE.Group();
+ const skin=mat(0xc88f68);
+ let shirt=0x304d78,legs=0x293443;
+ if(type==="girl"){shirt=0x702d48;legs=0x54283a;}
+ if(type==="woman"){shirt=0x6a8a9b;legs=0x353c50;}
+
+ const torso=cube(0.9,1.25,.48,shirt,0,1.65,0,group);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);
+ head.position.y=2.55;group.add(head);
+
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.39,16,10),mat(0x30231e));
+ hair.scale.set(1,1,.95);hair.position.set(0,2.72,-.04);group.add(hair);
+
+ if(type==="girl"){
+  cube(1.12,.13,.65,0xe0b65f,0,1.65,0,group);
+  cube(.12,.65,.12,0xf1d18d,0,2.1,.27,group);
+ }
+ const limbs=[];
+ for(let side of [-1,1]){
+  const arm=new THREE.Group();
+  arm.position.set(side*.58,2.05,0);
+  const a=cube(.22,.85,.23,shirt,0,-.4,0,arm);
+  group.add(arm);limbs.push(arm);
+
+  const leg=new THREE.Group();
+  leg.position.set(side*.24,1.05,0);
+  cube(.29,.9,.32,legs,0,-.4,0,leg);
+  group.add(leg);limbs.push(leg);
+ }
+ const foot1=cube(.3,.15,.48,0x292929,-.24,.12,.08,group);
+ const foot2=cube(.3,.15,.48,0x292929,.24,.12,.08,group);
+ group.userData.limbs=limbs;
+ group.userData.feet=[foot1,foot2];
+ return group;
+}
+
+document.querySelectorAll(".card").forEach(card=>{
+ card.addEventListener("click",()=>{
+  document.querySelectorAll(".card").forEach(c=>c.classList.remove("selected"));
+  card.classList.add("selected");
+  selected=card.dataset.type;
+ });
+});
+
+document.getElementById("start").addEventListener("click",()=>{
+ if(player)scene.remove(player);
+ player=makeCharacter(selected);
+ scene.add(player);
+ menu.style.display="none";
+ hud.style.display="flex";
+ controls.style.display="flex";
+});
+
+function setMove(key,value){moving[key]=value;}
+document.querySelectorAll("[data-key]").forEach(btn=>{
+ const key=btn.dataset.key;
+ btn.addEventListener("pointerdown",e=>{e.preventDefault();setMove(key,true);});
+ ["pointerup","pointercancel","pointerleave"].forEach(event=>{
+  btn.addEventListener(event,()=>setMove(key,false));
+ });
+});
+
+document.getElementById("jump").addEventListener("pointerdown",()=>{
+ if(onGround){velocityY=7;onGround=false;}
+});
+
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")moving.forward=true;
+ if(e.key==="ArrowDown"||e.key==="s")moving.back=true;
+ if(e.key==="ArrowLeft"||e.key==="a")moving.left=true;
+ if(e.key==="ArrowRight"||e.key==="d")moving.right=true;
+ if(e.key===" "&&onGround){velocityY=7;onGround=false;}
+});
+window.addEventListener("keyup",e=>{
+ if(["ArrowUp","w"].includes(e.key))moving.forward=false;
+ if(["ArrowDown","s"].includes(e.key))moving.back=false;
+ if(["ArrowLeft","a"].includes(e.key))moving.left=false;
+ if(["ArrowRight","d"].includes(e.key))moving.right=false;
+});
+
+let clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+
+ if(player){
+  let dx=0,dz=0;
+  if(moving.forward)dz-=1;
+  if(moving.back)dz+=1;
+  if(moving.left)dx-=1;
+  if(moving.right)dx+=1;
+
+  const movingNow=dx!==0||dz!==0;
+  if(movingNow){
+   const len=Math.hypot(dx,dz);
+   dx/=len;dz/=len;
+   player.position.x+=dx*7*dt;
+   player.position.z+=dz*7*dt;
+   player.rotation.y=Math.atan2(dx,dz);
+  }
+
+  velocityY-=18*dt;
+  player.position.y+=velocityY*dt;
+  if(player.position.y<0){player.position.y=0;velocityY=0;onGround=true;}
+
+  const swing=movingNow?Math.sin(Date.now()*.012)*.45:0;
+  player.userData.limbs.forEach((limb,i)=>{
+   limb.rotation.x=(i%2===0?swing:-swing);
+  });
+
+  const target=new THREE.Vector3(
+   player.position.x,
+   player.position.y+3,
+   player.position.z+7
+  );
+  camera.position.lerp(target,.09);
+  camera.lookAt(player.position.x,player.position.y+1.5,player.position.z);
+ }
+ renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+})();
 </script>
 </body>
 </html>
