@@ -3,286 +3,302 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WORLD ALIVE - KOBANI V2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORLD ALIVE - KOBANI V3</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101b28;color:white;font-family:Arial}
-header{text-align:center;padding:12px;background:#102b46}
-h2{margin:4px}
-#game{width:100%;height:calc(100vh - 65px);position:relative;overflow:hidden}
-#controls{position:absolute;bottom:20px;left:15px;z-index:5;
-display:grid;grid-template-columns:repeat(3,55px);gap:7px;direction:ltr}
-button{height:52px;border:1px solid #ffffff66;border-radius:12px;
-background:#173c60;color:white;font-size:23px;touch-action:none}
-#run{position:absolute;right:18px;bottom:30px;width:75px;font-size:15px}
-#info{position:absolute;top:10px;left:10px;background:#102b46cc;
-padding:9px;border-radius:8px;font-size:13px}
+body{margin:0;overflow:hidden;background:#9fc5dc;font-family:Arial}
+#info{
+ position:absolute;top:10px;left:10px;z-index:5;
+ color:white;background:#142536dd;padding:10px;
+ border-radius:10px;font-size:14px
+}
+#controls{
+ position:absolute;bottom:20px;left:0;right:0;
+ display:flex;justify-content:space-between;
+ padding:0 20px;z-index:10;pointer-events:none
+}
+.pad{display:grid;grid-template-columns:55px 55px 55px;
+ grid-template-rows:55px 55px 55px;gap:5px;pointer-events:auto}
+button{
+ border:1px solid #ffffff88;border-radius:14px;
+ background:#172b40cc;color:white;font-size:23px;
+ touch-action:none
+}
+button:active{background:#4385aa}
+#up{grid-column:2;grid-row:1}
+#left{grid-column:1;grid-row:2}
+#down{grid-column:2;grid-row:2}
+#right{grid-column:3;grid-row:2}
+#run{width:75px;height:60px;font-size:15px;pointer-events:auto}
 </style>
 </head>
 <body>
-<header>
-<h2>WORLD ALIVE</h2>
-THE ORIGIN — KOBANI
-</header>
-
-<div id="game">
-<div id="info">مدينة كوباني | استكشف المدينة</div>
+<div id="info">WORLD ALIVE<br>KOBANI V3</div>
 
 <div id="controls">
-<div></div><button data-key="up">▲</button><div></div>
-<button data-key="left">◀</button>
-<button data-key="down">▼</button>
-<button data-key="right">▶</button>
-</div>
-<button id="run">ركض</button>
+ <div class="pad">
+  <button id="up">▲</button>
+  <button id="left">◀</button>
+  <button id="down">▼</button>
+  <button id="right">▶</button>
+ </div>
+ <button id="run">ركض</button>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/128/three.min.js"></script>
 <script>
-const game=document.getElementById("game");
+let scene,camera,renderer,player;
+let yaw=0;
+let moving={up:false,down:false,left:false,right:false,run:false};
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bc7df);
-scene.fog=new THREE.Fog(0x9bc7df,70,180);
+scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fc5dc);
+scene.fog=new THREE.Fog(0x9fc5dc,100,260);
 
-const camera=new THREE.PerspectiveCamera(
-60,game.clientWidth/game.clientHeight,.1,500
+camera=new THREE.PerspectiveCamera(
+ 65,window.innerWidth/window.innerHeight,0.1,500
 );
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(game.clientWidth,game.clientHeight);
-game.appendChild(renderer.domElement);
+renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x59634c,2));
-
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(30,60,20);
+scene.add(new THREE.HemisphereLight(0xffffff,0x64745b,2));
+const sun=new THREE.DirectionalLight(0xffffff,1.5);
+sun.position.set(50,100,30);
 scene.add(sun);
 
 // الأرض
 const ground=new THREE.Mesh(
-new THREE.PlaneGeometry(200,200),
-new THREE.MeshStandardMaterial({color:0xb5a98b})
+ new THREE.PlaneGeometry(300,300),
+ new THREE.MeshStandardMaterial({color:0xb6b39a})
 );
 ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.08;
 scene.add(ground);
 
-// الطرق
+// إنشاء الطرق
 function road(x,z,w,d){
-const r=new THREE.Mesh(
-new THREE.BoxGeometry(w,.08,d),
-new THREE.MeshStandardMaterial({color:0x45494c})
-);
-r.position.set(x,.05,z);
-scene.add(r);
-}
-road(0,.1,200,12);
-road(0,0,12,200);
-
-// مباني المدينة
-function building(x,z,w,h,d,color){
-const b=new THREE.Mesh(
-new THREE.BoxGeometry(w,h,d),
-new THREE.MeshStandardMaterial({color:color})
-);
-b.position.set(x,h/2,z);
-scene.add(b);
-
-const roof=new THREE.Mesh(
-new THREE.BoxGeometry(w+.2,.3,d+.2),
-new THREE.MeshStandardMaterial({color:0x9b8067})
-);
-roof.position.set(x,h+.1,z);
-scene.add(roof);
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,0.12,d),
+  new THREE.MeshStandardMaterial({color:0x34383b})
+ );
+ m.position.set(x,0,z);
+ scene.add(m);
 }
 
-for(let x=-70;x<=70;x+=25){
-for(let z=-70;z<=70;z+=25){
-if(Math.abs(x)<12||Math.abs(z)<12)continue;
-building(x,z,12,6+(Math.abs(x+z)%5),12,
-[0xd8c6a6,0xc5b69d,0xe1d1b5][Math.floor(Math.abs(x+z))%3]);
-}
+// الطرق الرئيسية مع ترك مساحة للدوار
+road(0,0,12,300);
+road(0,0,300,12);
+
+// جزيرة الدوار
+const island=new THREE.Mesh(
+ new THREE.CylinderGeometry(8,8,0.5,64),
+ new THREE.MeshStandardMaterial({color:0x64864c})
+);
+island.position.y=0.25;
+scene.add(island);
+
+// طريق دائري حول الجزيرة
+const ring=new THREE.Mesh(
+ new THREE.RingGeometry(8.5,13,64),
+ new THREE.MeshStandardMaterial({
+  color:0x34383b,side:THREE.DoubleSide
+ })
+);
+ring.rotation.x=-Math.PI/2;
+ring.position.y=0.08;
+scene.add(ring);
+
+// حواف الجزيرة
+const border=new THREE.Mesh(
+ new THREE.TorusGeometry(8,0.25,8,64),
+ new THREE.MeshStandardMaterial({color:0xe8e5d7})
+);
+border.rotation.x=Math.PI/2;
+border.position.y=0.5;
+scene.add(border);
+
+// أعمدة صغيرة حول الدوار
+for(let i=0;i<12;i++){
+ const a=i*Math.PI*2/12;
+ const tree=new THREE.Group();
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.18,.25,1.4,8),
+  new THREE.MeshStandardMaterial({color:0x725033})
+ );
+ trunk.position.y=.7;
+ tree.add(trunk);
+ const leaves=new THREE.Mesh(
+  new THREE.SphereGeometry(.9,10,10),
+  new THREE.MeshStandardMaterial({color:0x367b3d})
+ );
+ leaves.position.y=1.8;
+ tree.add(leaves);
+ tree.position.set(Math.cos(a)*5,0,Math.sin(a)*5);
+ scene.add(tree);
 }
 
-// أشجار
-function tree(x,z){
-const trunk=new THREE.Mesh(
-new THREE.CylinderGeometry(.3,.4,2),
-new THREE.MeshStandardMaterial({color:0x79502c})
-);
-trunk.position.set(x,1,z);
-scene.add(trunk);
+// مبانٍ تجريبية
+const colors=[0xd6c6a9,0xc5b49b,0xe0d5c1,0xbcae9a];
 
-const leaves=new THREE.Mesh(
-new THREE.SphereGeometry(1.7,12,10),
-new THREE.MeshStandardMaterial({color:0x397a43})
-);
-leaves.position.set(x,3,z);
-scene.add(leaves);
+function building(x,z,w,d,h,index){
+ const b=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshStandardMaterial({color:colors[index%colors.length]})
+ );
+ b.position.set(x,h/2,z);
+ scene.add(b);
+
+ // نوافذ
+ for(let side=-1;side<=1;side+=2){
+  for(let floor=1;floor<h/3;floor++){
+   const win=new THREE.Mesh(
+    new THREE.BoxGeometry(.8,1,.08),
+    new THREE.MeshStandardMaterial({color:0x527b91})
+   );
+   win.position.set(x-w/4,h-floor*2,z+side*(d/2+.05));
+   scene.add(win);
+
+   const win2=win.clone();
+   win2.position.x=x+w/4;
+   scene.add(win2);
+  }
+ }
 }
-for(let i=0;i<35;i++)tree(
-Math.sin(i*12)*75,
-Math.cos(i*8)*75
-);
+
+// توزيع المباني بعيداً عن الطرق والدوار
+let index=0;
+for(let x=-110;x<=110;x+=24){
+ for(let z=-110;z<=110;z+=24){
+  if(Math.abs(x)<20 || Math.abs(z)<20)continue;
+  const w=12+(index%3)*2;
+  const d=12+(index%2)*3;
+  const h=7+(index%4)*2;
+  building(x,z,w,d,h,index);
+  index++;
+ }
+}
 
 // الشخصية
-const player=new THREE.Group();
-scene.add(player);
+player=new THREE.Group();
 
-const skin=0xe0b28b;
-const clothes=0x315b48;
+const skin=new THREE.MeshStandardMaterial({color:0xd9a77d});
+const clothes=new THREE.MeshStandardMaterial({color:0x263e62});
+const dark=new THREE.MeshStandardMaterial({color:0x252525});
 
 const body=new THREE.Mesh(
-new THREE.BoxGeometry(.85,1.1,.45),
-new THREE.MeshStandardMaterial({color:clothes})
+ new THREE.BoxGeometry(.9,1.1,.45),clothes
 );
 body.position.y=1.35;
 player.add(body);
 
 const head=new THREE.Mesh(
-new THREE.SphereGeometry(.32,16,16),
-new THREE.MeshStandardMaterial({color:skin})
+ new THREE.SphereGeometry(.32,16,16),skin
 );
 head.position.y=2.15;
 player.add(head);
 
 const legs=[];
-const arms=[];
+for(let i=0;i<2;i++){
+ const leg=new THREE.Mesh(
+  new THREE.BoxGeometry(.3,.85,.35),dark
+ );
+ leg.position.set(i===0?-.23:.23,.48,0);
+ player.add(leg);
+ legs.push(leg);
+}
+player.position.set(0,0,22);
+scene.add(player);
 
-for(let side of [-1,1]){
-const leg=new THREE.Mesh(
-new THREE.BoxGeometry(.3,.85,.35),
-new THREE.MeshStandardMaterial({color:0x252b35})
-);
-leg.position.set(side*.23,.45,0);
-player.add(leg);
-legs.push(leg);
+// كاميرا خلف الشخصية
+function updateCamera(){
+ const distance=9;
+ const height=5;
+ const targetX=player.position.x-Math.sin(yaw)*distance;
+ const targetZ=player.position.z-Math.cos(yaw)*distance;
 
-const arm=new THREE.Mesh(
-new THREE.BoxGeometry(.23,.85,.25),
-new THREE.MeshStandardMaterial({color:skin})
-);
-arm.position.set(side*.57,1.38,0);
-player.add(arm);
-arms.push(arm);
+ camera.position.lerp(
+  new THREE.Vector3(targetX,player.position.y+height,targetZ),
+  0.12
+ );
+ camera.lookAt(
+  player.position.x,player.position.y+1.4,player.position.z
+ );
 }
 
-player.position.set(0,0,12);
+// أزرار الهاتف
+function bindButton(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  moving[key]=true;
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(event=>{
+  el.addEventListener(event,e=>{
+   moving[key]=false;
+  });
+ });
+}
+bindButton("up","up");
+bindButton("down","down");
+bindButton("left","left");
+bindButton("right","right");
+bindButton("run","run");
 
-// التحكم
-const keys={up:false,down:false,left:false,right:false,run:false};
-
-document.querySelectorAll("[data-key]").forEach(button=>{
-const key=button.dataset.key;
-
-button.addEventListener("pointerdown",e=>{
-e.preventDefault();
-keys[key]=true;
-button.setPointerCapture(e.pointerId);
-});
-
-["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
-button.addEventListener(event,()=>keys[key]=false);
-});
-});
-
-const runButton=document.getElementById("run");
-runButton.addEventListener("pointerdown",e=>{
-e.preventDefault();
-keys.run=true;
-runButton.setPointerCapture(e.pointerId);
-});
-["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
-runButton.addEventListener(event,()=>keys.run=false);
-});
-
+// لوحة المفاتيح
 window.addEventListener("keydown",e=>{
-const map={ArrowUp:"up",ArrowDown:"down",
-ArrowLeft:"left",ArrowRight:"right",
-w:"up",s:"down",a:"left",d:"right",
-Shift:"run"};
-if(map[e.key])keys[map[e.key]]=true;
+ if(e.key==="ArrowUp"||e.key==="w")moving.up=true;
+ if(e.key==="ArrowDown"||e.key==="s")moving.down=true;
+ if(e.key==="ArrowLeft"||e.key==="a")moving.left=true;
+ if(e.key==="ArrowRight"||e.key==="d")moving.right=true;
+ if(e.key==="Shift")moving.run=true;
 });
-
 window.addEventListener("keyup",e=>{
-const map={ArrowUp:"up",ArrowDown:"down",
-ArrowLeft:"left",ArrowRight:"right",
-w:"up",s:"down",a:"left",d:"right",
-Shift:"run"};
-if(map[e.key])keys[map[e.key]]=false;
+ if(e.key==="ArrowUp"||e.key==="w")moving.up=false;
+ if(e.key==="ArrowDown"||e.key==="s")moving.down=false;
+ if(e.key==="ArrowLeft"||e.key==="a")moving.left=false;
+ if(e.key==="ArrowRight"||e.key==="d")moving.right=false;
+ if(e.key==="Shift")moving.run=false;
 });
 
-// الكاميرا والحركة
-camera.position.set(0,5,21);
-
-const clock=new THREE.Clock();
-let walkingTime=0;
-
+// حركة اللاعب
 function animate(){
-requestAnimationFrame(animate);
+ requestAnimationFrame(animate);
 
-const delta=Math.min(clock.getDelta(),.05);
-let dx=0,dz=0;
+ const speed=moving.run?.22:.12;
 
-if(keys.up)dz-=1;
-if(keys.down)dz+=1;
-if(keys.left)dx-=1;
-if(keys.right)dx+=1;
+ if(moving.left)yaw+=.045;
+ if(moving.right)yaw-=.045;
 
-const moving=dx!==0||dz!==0;
+ let forward=0;
+ if(moving.up)forward=1;
+ if(moving.down)forward=-1;
 
-if(moving){
-const length=Math.hypot(dx,dz);
-dx/=length;
-dz/=length;
+ if(forward!==0){
+  player.position.x-=Math.sin(yaw)*speed*forward;
+  player.position.z-=Math.cos(yaw)*speed*forward;
+ }
 
-const speed=keys.run?11:5;
+ player.rotation.y=yaw;
 
-player.position.x+=dx*speed*delta;
-player.position.z+=dz*speed*delta;
+ legs.forEach((leg,i)=>{
+  leg.rotation.x=forward!==0?
+   Math.sin(Date.now()*.012+i*Math.PI)*.45:0;
+ });
 
-player.rotation.y=Math.atan2(dx,dz);
-
-walkingTime+=delta*8;
-legs[0].rotation.x=Math.sin(walkingTime)*.65;
-legs[1].rotation.x=-Math.sin(walkingTime)*.65;
-arms[0].rotation.x=-Math.sin(walkingTime)*.4;
-arms[1].rotation.x=Math.sin(walkingTime)*.4;
-}else{
-legs.forEach(l=>l.rotation.x=0);
-arms.forEach(a=>a.rotation.x=0);
+ updateCamera();
+ renderer.render(scene,camera);
 }
-
-player.position.x=Math.max(-90,Math.min(90,player.position.x));
-player.position.z=Math.max(-90,Math.min(90,player.position.z));
-
-const behind=new THREE.Vector3(0,5,9);
-behind.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
-
-const target=new THREE.Vector3(
-player.position.x+behind.x,
-player.position.y+behind.y,
-player.position.z+behind.z
-);
-
-camera.position.lerp(target,.12);
-camera.lookAt(player.position.x,1.5,player.position.z);
-
-renderer.render(scene,camera);
-}
-
-function resize(){
-const w=game.clientWidth;
-const h=game.clientHeight;
-camera.aspect=w/h;
-camera.updateProjectionMatrix();
-renderer.setSize(w,h);
-}
-window.addEventListener("resize",resize);
-
 animate();
+
+window.addEventListener("resize",()=>{
+ camera.aspect=window.innerWidth/window.innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth,window.innerHeight);
+});
 </script>
 </body>
 </html>
