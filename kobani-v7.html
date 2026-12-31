@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD ALIVE - KOBANI V7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;font-family:Arial;background:#9fc4d5}
+#top{position:fixed;top:10px;right:10px;z-index:5;background:#10243ddd;color:white;padding:12px;border-radius:12px}
+#langs{position:fixed;top:10px;left:8px;z-index:5;display:flex;gap:4px}
+button{border:0;border-radius:10px;background:#183c60;color:white;padding:9px;font-weight:bold;touch-action:none}
+#langs button{font-size:12px}
+#pad{position:fixed;bottom:15px;left:15px;z-index:5;display:grid;grid-template-columns:58px 58px 58px;gap:6px;direction:ltr}
+#pad button{height:55px;font-size:22px}
+#up{grid-column:2}
+#left{grid-column:1}
+#down{grid-column:2}
+#right{grid-column:3}
+#run{grid-column:1/4;font-size:16px;background:#a35b19;height:42px}
+#msg{position:fixed;bottom:10px;right:10px;z-index:5;background:#10243dcc;color:white;padding:9px;border-radius:9px;font-size:12px}
+</style>
+</head>
+<body>
+<div id="top">🌍 WORLD ALIVE<br>KOBANI V7</div>
+<div id="langs">
+<button onclick="setLang('ar')">عربي</button>
+<button onclick="setLang('ku')">Kurdî</button>
+<button onclick="setLang('en')">English</button>
+</div>
+<div id="pad">
+<button id="up" data-key="up">▲</button>
+<button id="left" data-key="left">◀</button>
+<button id="down" data-key="down">▼</button>
+<button id="right" data-key="right">▶</button>
+<button id="run">ركض</button>
+</div>
+<div id="msg">جارٍ تحميل المدينة...</div>
+
+<script>
+const msg=document.getElementById('msg');
+
+function setLang(v){
+const t={
+ar:'مدينة كوباني التجريبية',
+ku:'Bajarê Kobanê',
+en:'Kobani city demo'
+};
+msg.textContent=t[v];
+}
+
+function loadEngine(urls,i){
+if(i>=urls.length){
+msg.textContent='تعذر تحميل محرك 3D. تحقق من الإنترنت.';
+return;
+}
+const s=document.createElement('script');
+s.src=urls[i];
+s.onload=()=>window.THREE?startGame():loadEngine(urls,i+1);
+s.onerror=()=>{s.remove();loadEngine(urls,i+1)};
+document.head.appendChild(s);
+}
+
+loadEngine([
+'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js',
+'https://unpkg.com/three@0.128.0/build/three.min.js'
+],0);
+
+function startGame(){
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xa6c8d8);
+scene.fog=new THREE.Fog(0xa6c8d8,80,240);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x68734f,2));
+const sun=new THREE.DirectionalLight(0xffffff,1.4);
+sun.position.set(40,70,30);
+scene.add(sun);
+
+function mat(c){return new THREE.MeshStandardMaterial({color:c})}
+function box(w,h,d,x,y,z,c){
+const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
+o.position.set(x,y,z);scene.add(o);return o;
+}
+function floor(w,d,x,z,c){
+const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(c));
+o.rotation.x=-Math.PI/2;o.position.set(x,0,z);scene.add(o);
+}
+
+// أرض المدينة
+floor(300,300,0,0,0x9ca77c);
+
+// شارع 48: نموذج تخطيطي باتجاهين
+floor(18,300,0,0,0x45494b);
+floor(1,.05,0,.04,0,0xe6dfc2);
+for(let z=-145;z<150;z+=12){
+box(.2,.04,5,0,.05,z,0xf5e7ae);
+}
+for(let side of [-1,1]){
+for(let z=-130;z<140;z+=20){
+box(.15,.06,8,side*4,.05,z,0xffffff);
+}
+}
+
+// طرق جانبية
+floor(220,10,0,-35,0x55595a);
+floor(220,10,0,35,0x55595a);
+
+// دوار آرين ميركان - شكل تخطيطي قابل للتطوير
+const roadCircle=new THREE.Mesh(
+new THREE.RingGeometry(7,11,64),
+mat(0x45494b)
+);
+roadCircle.rotation.x=-Math.PI/2;
+roadCircle.position.set(0,.06,0);
+scene.add(roadCircle);
+
+const island=new THREE.Mesh(
+new THREE.CylinderGeometry(6.8,6.8,.35,48),
+mat(0x6e8952)
+);
+island.position.y=.17;
+scene.add(island);
+
+// جزيرة وسطية وأشجار
+function tree(x,z){
+box(.35,2,.35,x,1,z,0x765034);
+const top=new THREE.Mesh(new THREE.SphereGeometry(1.35,12,10),mat(0x477447));
+top.position.set(x,3,z);scene.add(top);
+}
+tree(-2,0);tree(2,0);
+
+// مبانٍ سكنية
+const colors=[0xc9b99d,0xb9a88e,0xd3c6aa,0xa99a83];
+for(let x=-55;x<=55;x+=14){
+for(let z=-125;z<=125;z+=19){
+if(Math.abs(x)<20 && Math.abs(z)<18)continue;
+const h=5+Math.random()*5;
+const c=colors[Math.floor(Math.random()*colors.length)];
+box(9,h,11,x,h/2,z,c);
+box(1.5,1.2,.12,x,h*.55,z+5.56,0x526d83);
+}
+}
+
+// أشجار على أطراف الطرق
+for(let z=-120;z<=120;z+=24){
+tree(-13,z);tree(13,z);
+}
+
+// سيارات مدنية
+function car(x,z,color){
+const group=new THREE.Group();
+const base=new THREE.Mesh(new THREE.BoxGeometry(2.2,.8,4),mat(color));
+base.position.y=.65;group.add(base);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.7,1.8),mat(0x9bb7c5));
+cabin.position.set(0,1.35,-.2);group.add(cabin);
+group.position.set(x,0,z);scene.add(group);
+return group;
+}
+car(-7,-22,0xe6e6e6);
+car(7,25,0x283e59);
+car(-25,55,0x777777);
+
+// هايلوكس مبسطة
+const hilux=car(6,-55,0x777c80);
+
+// اللاعب
+const player=new THREE.Group();
+const body=new THREE.Mesh(new THREE.BoxGeometry(.8,1.25,.5),mat(0x245a83));
+body.position.y=1.1;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xd5a47f));
+head.position.y=1.95;player.add(head);
+scene.add(player);
+player.position.set(3,0,16);
+
+// التحكم
+const keys={up:false,down:false,left:false,right:false,run:false};
+
+document.querySelectorAll('[data-key]').forEach(b=>{
+const k=b.dataset.key;
+b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>{
+b.addEventListener(ev,()=>keys[k]=false);
+});
+});
+
+const runButton=document.getElementById('run');
+runButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.run=true});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>{
+runButton.addEventListener(ev,()=>keys.run=false);
+});
+
+const keyMap={
+ArrowUp:'up',ArrowDown:'down',
+ArrowLeft:'left',ArrowRight:'right',
+w:'up',s:'down',a:'left',d:'right',
+Shift:'run'
+};
+window.addEventListener('keydown',e=>{
+const k=keyMap[e.key];
+if(k){keys[k]=true;e.preventDefault()}
+});
+window.addEventListener('keyup',e=>{
+const k=keyMap[e.key];if(k)keys[k]=false;
+});
+
+// حركة مباشرة بأربعة اتجاهات
+const clock=new THREE.Clock();
+function animate(){
+requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),.05);
+let dx=0,dz=0;
+if(keys.left)dx-=1;
+if(keys.right)dx+=1;
+if(keys.up)dz-=1;
+if(keys.down)dz+=1;
+
+if(dx||dz){
+const len=Math.hypot(dx,dz);
+dx/=len;dz/=len;
+const speed=keys.run?12:5;
+player.position.x+=dx*speed*dt;
+player.position.z+=dz*speed*dt;
+player.rotation.y=Math.atan2(dx,dz);
+}
+
+const desired=new THREE.Vector3(
+player.position.x,
+player.position.y+5,
+player.position.z+9
+);
+camera.position.lerp(desired,.08);
+camera.lookAt(player.position.x,1,player.position.z);
+renderer.render(scene,camera);
+}
+camera.position.set(3,7,25);
+animate();
+msg.textContent='أهلاً بك في مدينة كوباني';
+
+window.addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+}
+</script>
+</body>
+</html>
