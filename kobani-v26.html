@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD ALIVE - KOBANI V26</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b32;color:white;font-family:Arial;touch-action:none}
+header{height:48px;background:#172b4d;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+h3{font-size:14px;margin:0}
+select{background:#263e63;color:white;border:1px solid #7186a8;padding:6px;border-radius:7px}
+#scene{display:block;width:100%;height:calc(100dvh - 132px);background:#a4ad8b}
+#status{height:30px;text-align:center;font-size:12px;padding:7px;color:#dce8f8;background:#101b32}
+#controls{height:54px;display:flex;justify-content:center;align-items:center;gap:8px;background:#172b4d}
+button{width:53px;height:46px;border:0;border-radius:12px;background:#315b91;color:white;font-size:23px;touch-action:none}
+button:active{background:#638ac0}
+#run{background:#a56b31;font-size:14px;width:65px}
+</style>
+</head>
+<body>
+<header>
+<h3 id="title">WORLD ALIVE - KOBANI V26</h3>
+<select id="language">
+<option value="ar">عربي</option>
+<option value="ku">Kurdî</option>
+<option value="en">English</option>
+</select>
+</header>
+
+<canvas id="scene"></canvas>
+<div id="status">كوباني | دوار آرين ميركان | شارع 48</div>
+
+<div id="controls">
+<button id="up">▲</button>
+<button id="left">◀</button>
+<button id="down">▼</button>
+<button id="right">▶</button>
+<button id="run">ركض</button>
+</div>
+
+<script>
+"use strict";
+
+const canvas=document.getElementById("scene");
+const ctx=canvas.getContext("2d");
+const statusBox=document.getElementById("status");
+const language=document.getElementById("language");
+
+let W=0,H=0;
+let tick=0;
+let lastTime=0;
+let camera={x:0,y:0};
+let keys={up:false,down:false,left:false,right:false,run:false};
+
+const player={x:0,y:0,speed:2.4,dir:0};
+const world={width:2400,height:1800};
+
+function resize(){
+ const d=Math.min(window.devicePixelRatio||1,2);
+ W=canvas.clientWidth;
+ H=canvas.clientHeight;
+ canvas.width=Math.round(W*d);
+ canvas.height=Math.round(H*d);
+ ctx.setTransform(d,0,0,d,0,0);
+}
+window.addEventListener("resize",resize);
+resize();
+
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,w,h);
+}
+function circle(x,y,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.arc(x,y,r,0,Math.PI*2);
+ ctx.fill();
+}
+function line(x,y,x2,y2,color,width=2){
+ ctx.strokeStyle=color;
+ ctx.lineWidth=width;
+ ctx.beginPath();
+ ctx.moveTo(x,y);
+ ctx.lineTo(x2,y2);
+ ctx.stroke();
+}
+function rounded(x,y,w,h,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.roundRect(x,y,w,h,r);
+ ctx.fill();
+}
+
+// أرض المدينة
+function drawGround(){
+ rect(0,0,world.width,world.height,"#a5ad8b");
+ // قطع الأراضي
+ for(let y=0;y<world.height;y+=180){
+  for(let x=0;x<world.width;x+=210){
+   rect(x+4,y+4,190,155,"#abb392");
+  }
+ }
+}
+
+// الطرق الرئيسية
+function drawRoads(){
+ // شارع 48 باتجاهين
+ rect(0,760,world.width,180,"#55585a");
+ rect(0,846,world.width,7,"#e8dfb5");
+ // خطوط متقطعة
+ for(let x=0;x<world.width;x+=90){
+  rect(x,842,42,4,"#e8e1c7");
+ }
+ // طرق جانبية
+ rect(390,0,105,world.height,"#626365");
+ rect(1550,0,100,world.height,"#626365");
+ rect(0,350,world.width,80,"#626365");
+ rect(0,1300,world.width,85,"#626365");
+ // أرصفة
+ rect(0,748,world.width,12,"#c6c0a9");
+ rect(0,940,world.width,12,"#c6c0a9");
+ rect(380,0,10,world.height,"#c6c0a9");
+ rect(495,0,10,world.height,"#c6c0a9");
+}
+
+// دوار آرين ميركان
+function drawArenMirkan(){
+ const x=820,y=850;
+ // مداخل الدوار
+ rect(x-30,y-190,60,115,"#55585a");
+ rect(x-30,y+75,60,115,"#55585a");
+ rect(x-190,y-30,115,60,"#55585a");
+ rect(x+75,y-30,115,60,"#55585a");
+
+ // الدائرة الخارجية
+ circle(x,y,83,"#d1c9b0");
+ circle(x,y,72,"#55585a");
+ circle(x,y,57,"#a8b28e");
+
+ // الجزيرة الوسطية
+ circle(x,y,42,"#668052");
+ circle(x,y,34,"#78935d");
+ circle(x,y,8,"#d8c9a4");
+
+ // أشجار صغيرة حول الجزيرة
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  circle(x+Math.cos(a)*25,y+Math.sin(a)*25,5,"#365c36");
+ }
+ // علامات الطريق
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6;
+  circle(x+Math.cos(a)*66,y+Math.sin(a)*66,3,"#f1e7c7");
+ }
+}
+
+// مباني
+function building(x,y,w,h,color){
+ rect(x+5,y+6,w,h,"#777568");
+ rect(x,y,w,h,color);
+ rect(x,y,w,8,"#d1c3a7");
+ for(let a=12;a<w-8;a+=27){
+  rect(x+a,y+18,13,17,"#668b9a");
+  rect(x+a+2,y+20,9,13,"#a9c2c2");
+ }
+ rect(x+w*.42,y+h-28,19,28,"#775b45");
+ rect(x+w*.42-2,y+h-30,23,4,"#e0cba6");
+}
+
+function drawBuildings(){
+ const colors=["#c9b99c","#bca98d","#c8c0a9","#b5a68c","#d0c2a5"];
+ for(let y=35;y<world.height-120;y+=220){
+  for(let x=35;x<world.width-100;x+=230){
+   if((x>650&&x<1020&&y>650&&y<1050) ||
+      (y>730&&y<960) ||
+      (x>360&&x<520)) continue;
+   const w=100+(Math.floor(x/230)%3)*25;
+   const h=85+(Math.floor(y/220)%3)*20;
+   building(x,y,w,h,colors[(x+y)%colors.length|0]);
+  }
+ }
+}
+
+// أشجار
+function tree(x,y){
+ circle(x+3,y+5,12,"#6d6651");
+ circle(x,y,12,"#3d663b");
+ circle(x-5,y-4,7,"#527c43");
+}
+function drawTrees(){
+ for(let x=30;x<world.width;x+=90){
+  if(x<700||x>1000){
+   tree(x,720);
+   tree(x,975);
+  }
+ }
+ for(let y=50;y<world.height;y+=100){
+  tree(365,y);
+  tree(530,y);
+ }
+}
+
+// سيارات
+const cars=[];
+function makeCars(){
+ cars.length=0;
+ for(let i=0;i<9;i++){
+  cars.push({
+   x:100+i*240,
+   y:790,
+   speed:0.7+(i%3)*0.3,
+   color:["#d8d8d1","#b7bdc0","#a94d3c","#d0b15f"][i%4],
+   type:i===3?"pickup":"car"
+  });
+ }
+ for(let i=0;i<5;i++){
+  cars.push({
+   x:800,
+   y:100+i*280,
+   speed:0.6+(i%2)*0.25,
+   color:"#c5c7c2",
+   type:"car",
+   vertical:true
+  });
+ }
+}
+makeCars();
+
+function drawCar(car){
+ ctx.save();
+ ctx.translate(car.x,car.y);
+ if(car.vertical)ctx.rotate(Math.PI/2);
+ // جسم السيارة
+ rounded(-19,-10,38,20,5,car.color);
+ rect(-9,-7,17,14,"#7f9ba1");
+ rect(-16,-8,5,5,"#252525");
+ rect(11,-8,5,5,"#252525");
+ rect(-16,5,5,5,"#252525");
+ rect(11,5,5,5,"#252525");
+ rect(17,-6,2,4,"#f6e8b3");
+ rect(17,3,2,4,"#f6e8b3");
+ ctx.restore();
+}
+function updateCars(dt){
+ for(const car of cars){
+  if(car.vertical){
+   car.y+=car.speed*dt;
+   if(car.y>world.height+50)car.y=-50;
+  }else{
+   car.x+=car.speed*dt;
+   if(car.x>world.width+60)car.x=-60;
+  }
+ }
+}
+function drawCars(){
+ for(const car of cars)drawCar(car);
+}
+
+// أشخاص في الشارع
+const people=[];
+for(let i=0;i<18;i++){
+ people.push({
+  x:120+(i*137)%2100,
+  y:680+(i%4)*100,
+  color:["#344c6b","#8a493b","#d5c7a6","#41413e"][i%4],
+  phase:i
+ });
+}
+function drawPeople(){
+ for(const p of people){
+  const bob=Math.sin(tick/300+p.phase)*2;
+  circle(p.x,p.y-8+bob,5,"#d2a27d");
+  line(p.x,p.y-3,p.x,p.y+10,p.color,5);
+  line(p.x,p.y+8,p.x-4,p.y+15,"#30333a",3);
+  line(p.x,p.y+8,p.x+4,p.y+15,"#30333a",3);
+ }
+}
+
+// اللاعب
+function drawPlayer(){
+ const x=player.x,y=player.y;
+ // ظل
+ circle(x,y+5,10,"#6b705e");
+ // الجسم
+ circle(x,y-10,6,"#d7a47f");
+ rect(x-5,y-5,10,14,"#315b91");
+ line(x-3,y+8,x-5,y+16,"#242b35",3);
+ line(x+3,y+8,x+5,y+16,"#242b35",3);
+ line(x-5,y-2,x-11,y+4,"#d7a47f",3);
+ line(x+5,y-2,x+11,y+4,"#d7a47f",3);
+}
+
+// حركة اللاعب
+function updatePlayer(dt){
+ let dx=0,dy=0;
+ if(keys.left)dx-=1;
+ if(keys.right)dx+=1;
+ if(keys.up)dy-=1;
+ if(keys.down)dy+=1;
+ if(dx!==0||dy!==0){
+  const length=Math.hypot(dx,dy);
+  dx/=length;dy/=length;
+  const speed=keys.run?4.8:2.5;
+  player.x+=dx*speed*dt;
+  player.y+=dy*speed*dt;
+  player.dir=Math.atan2(dy,dx);
+ }
+ player.x=Math.max(15,Math.min(world.width-15,player.x));
+ player.y=Math.max(15,Math.min(world.height-15,player.y));
+}
+
+// الكاميرا
+function updateCamera(){
+ camera.x=player.x-W/2;
+ camera.y=player.y-H/2;
+ camera.x=Math.max(0,Math.min(world.width-W,camera.x));
+ camera.y=Math.max(0,Math.min(world.height-H,camera.y));
+}
+
+// رسم العالم
+function drawScene(){
+ ctx.clearRect(0,0,W,H);
+ updateCamera();
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
+ drawGround();
+ drawRoads();
+ drawBuildings();
+ drawTrees();
+ drawArenMirkan();
+ drawCars();
+ drawPeople();
+ drawPlayer();
+ ctx.restore();
+}
+
+// اللغات
+const words={
+ ar:{status:"كوباني | دوار آرين ميركان | شارع 48",run:"ركض"},
+ ku:{status:"Kobanê | Çerxa Arîn Mîrkan | Kolana 48",run:"Bez"},
+ en:{status:"Kobani | Aren Mirkan Roundabout | Street 48",run:"RUN"}
+};
+language.addEventListener("change",()=>{
+ const lang=language.value;
+ statusBox.textContent=words[lang].status;
+ document.getElementById("run").textContent=words[lang].run;
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+});
+
+// أزرار اللمس
+function bindButton(id,key){
+ const btn=document.getElementById(id);
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys[key]=true;
+  btn.setPointerCapture(e.pointerId);
+ });
+ function release(e){
+  keys[key]=false;
+ }
+ btn.addEventListener("pointerup",release);
+ btn.addEventListener("pointercancel",release);
+ btn.addEventListener("lostpointercapture",release);
+}
+bindButton("up","up");
+bindButton("down","down");
+bindButton("left","left");
+bindButton("right","right");
+bindButton("run","run");
+
+// لوحة المفاتيح
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=true;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=true;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+ if(e.key==="Shift")keys.run=true;
+});
+window.addEventListener("keyup",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=false;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=false;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+ if(e.key==="Shift")keys.run=false;
+});
+function releaseAll(){
+ for(const k in keys)keys[k]=false;
+}
+window.addEventListener("blur",releaseAll);
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)releaseAll();
+});
+
+// حلقة اللعبة
+function gameLoop(time){
+ const dt=Math.min((time-lastTime)/16.67||1,2);
+ lastTime=time;
+ tick=time;
+ updatePlayer(dt);
+ updateCars(dt);
+ drawScene();
+ requestAnimationFrame(gameLoop);
+}
+
+// نقطة بداية اللاعب
+player.x=650;
+player.y=1050;
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
