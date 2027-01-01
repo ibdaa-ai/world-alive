@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,16 +8,39 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#07182c;color:white;font-family:Arial;overflow:hidden}
-header{height:55px;background:#102b49;display:flex;align-items:center;justify-content:space-around}
-#city{display:block;width:100%;height:calc(100dvh - 125px);touch-action:none}
-footer{height:70px;background:#102b49;display:flex;align-items:center;justify-content:space-around}
-button{background:#1764a5;color:white;border:1px solid #65baff;border-radius:12px;padding:12px;font-size:17px;touch-action:none;user-select:none}
-#controls{position:fixed;bottom:85px;left:12px;display:grid;grid-template-columns:55px 55px 55px;gap:5px}
+header{
+height:55px;background:#102b49;
+display:flex;align-items:center;justify-content:space-around;
+font-weight:bold
+}
+#city{
+display:block;width:100%;height:calc(100dvh - 125px);
+background:#c5b99c;touch-action:none
+}
+footer{
+height:70px;background:#102b49;
+display:flex;align-items:center;justify-content:center
+}
+button{
+background:#1764a5;color:white;border:1px solid #65baff;
+border-radius:12px;padding:12px;font-size:19px;
+touch-action:none;user-select:none
+}
+#controls{
+position:fixed;bottom:85px;left:12px;
+display:grid;grid-template-columns:55px 55px 55px;gap:5px
+}
 #controls button{height:48px;padding:5px}
-#status{position:fixed;top:62px;right:10px;background:#07182ccc;padding:8px;border-radius:8px}
+#run{grid-column:2}
+#status{
+position:fixed;top:62px;right:10px;
+background:#07182ccc;padding:8px;border-radius:8px
+}
+select{padding:7px;border-radius:8px}
 </style>
 </head>
 <body>
+
 <header>
 <span>🌍 WORLD ALIVE</span>
 <strong>KOBANI V18</strong>
@@ -26,8 +50,10 @@ button{background:#1764a5;color:white;border:1px solid #65baff;border-radius:12p
 <option value="en">English</option>
 </select>
 </header>
+
 <canvas id="city"></canvas>
 <div id="status">كوباني | شارع 48</div>
+
 <div id="controls">
 <button data-dir="up">▲</button>
 <button data-dir="left">◀</button>
@@ -35,28 +61,278 @@ button{background:#1764a5;color:white;border:1px solid #65baff;border-radius:12p
 <button data-dir="down">▼</button>
 <button id="run">🏃 ركض</button>
 </div>
+
 <footer>
 <span>اضغط باستمرار للتحرك والركض</span>
 </footer>
+
 <script>
 const canvas=document.getElementById("city");
 const ctx=canvas.getContext("2d");
-let W,H;
+
+let W=0,H=0;
+let player={x:innerWidth/2,y:(innerHeight-125)/2};
+let keys={up:false,down:false,left:false,right:false,run:false};
+
+let cars=[];
+let buildings=[];
+let trees=[];
+
 function resize(){
 const d=devicePixelRatio||1;
-W=innerWidth;H=innerHeight-125;
-canvas.width=W*d;canvas.height=H*d;
+W=innerWidth;
+H=innerHeight-125;
+canvas.width=W*d;
+canvas.height=H*d;
 ctx.setTransform(d,0,0,d,0,0);
+player.x=Math.min(player.x,W-15);
+player.y=Math.min(player.y,H-15);
 }
-addEventListener("resize",resize);resize();
+addEventListener("resize",resize);
+resize();
 
-let player={x:W/2,y:H/2};
-let keys={up:false,down:false,left:false,right:false,run:false};
-let cars=[],buildings=[],trees=[];
-
+// مباني المدينة
 for(let i=0;i<18;i++){
-buildings.push({x:80+(i%6)*180,y:100+Math.floor(i/6)*500,w:110,h:85});
+buildings.push({
+x:70+(i%6)*180,
+y:90+Math.floor(i/6)*450,
+w:110,
+h:85
+});
 }
-for(let i=0;i<30;i++){
-trees.push({x:50+i*65,y:160+(i%4)*120});
+
+// أشجار عادية
+for(let i=0;i<25;i++){
+trees.push({
+x:40+i*90,
+y:130+(i%4)*140
+});
 }
+
+// سيارات باتجاهين
+for(let i=0;i<8;i++){
+cars.push({
+x:100+i*170,
+y:H/2+(i%2===0?-38:38),
+direction:i%2===0?1:-1,
+speed:1.5+Math.random(),
+color:["white","#d9d9d9","#b52c2c","#27649b"][i%4],
+hilux:i===0
+});
+}
+
+// الطريق
+function drawRoad(){
+const y=H/2;
+
+ctx.fillStyle="#55575b";
+ctx.fillRect(0,y-75,W,150);
+
+ctx.fillStyle="#e8dfc7";
+ctx.fillRect(0,y-3,W,6);
+
+ctx.strokeStyle="#f5f0d9";
+ctx.lineWidth=3;
+ctx.setLineDash([25,20]);
+
+ctx.beginPath();
+ctx.moveTo(0,y-38);
+ctx.lineTo(W,y-38);
+ctx.moveTo(0,y+38);
+ctx.lineTo(W,y+38);
+ctx.stroke();
+
+ctx.setLineDash([]);
+}
+
+// المباني
+function drawBuildings(){
+buildings.forEach(b=>{
+ctx.fillStyle="#b9a58b";
+ctx.fillRect(b.x,b.y,b.w,b.h);
+
+ctx.fillStyle="#806e5b";
+ctx.fillRect(b.x+8,b.y+8,b.w-16,b.h-16);
+
+ctx.fillStyle="#d8c6a9";
+for(let x=b.x+15;x<b.x+b.w-10;x+=35){
+ctx.fillRect(x,b.y+18,18,24);
+}
+});
+}
+
+// الأشجار
+function drawTrees(){
+trees.forEach(t=>{
+ctx.fillStyle="#765438";
+ctx.fillRect(t.x-4,t.y,8,18);
+
+ctx.fillStyle="#38784b";
+ctx.beginPath();
+ctx.arc(t.x,t.y,15,0,Math.PI*2);
+ctx.fill();
+});
+}
+
+// رسم السيارات
+function drawCars(){
+cars.forEach(c=>{
+ctx.save();
+ctx.translate(c.x,c.y);
+
+if(c.direction<0)ctx.scale(-1,1);
+
+ctx.fillStyle="#222";
+ctx.fillRect(-24,-13,48,26);
+
+ctx.fillStyle=c.color;
+ctx.fillRect(-22,-12,44,21);
+
+if(c.hilux){
+ctx.fillStyle="#aaa";
+ctx.fillRect(-22,-10,20,17);
+ctx.fillStyle="#333";
+ctx.fillRect(2,-10,20,17);
+}else{
+ctx.fillStyle="#9dd8ed";
+ctx.fillRect(-10,-9,18,13);
+}
+
+ctx.fillStyle="#111";
+ctx.fillRect(-15,-16,10,5);
+ctx.fillRect(10,-16,10,5);
+ctx.fillRect(-15,11,10,5);
+ctx.fillRect(10,11,10,5);
+
+ctx.restore();
+});
+}
+
+// حركة السيارات
+function updateCars(){
+cars.forEach(c=>{
+c.x+=c.speed*c.direction;
+
+if(c.direction>0&&c.x>W+60)c.x=-60;
+if(c.direction<0&&c.x<-60)c.x=W+60;
+});
+}
+
+// الشخصية
+function drawPlayer(){
+ctx.fillStyle="#182c47";
+ctx.beginPath();
+ctx.arc(player.x,player.y-10,9,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle="#e1b58d";
+ctx.fillRect(player.x-7,player.y,14,18);
+
+ctx.fillStyle="#172b42";
+ctx.fillRect(player.x-9,player.y+16,7,10);
+ctx.fillRect(player.x+2,player.y+16,7,10);
+}
+
+// تحديث حركة اللاعب
+function updatePlayer(){
+let dx=0,dy=0;
+
+if(keys.left)dx--;
+if(keys.right)dx++;
+if(keys.up)dy--;
+if(keys.down)dy++;
+
+if(dx!==0||dy!==0){
+const speed=keys.run?5.5:2.7;
+const length=Math.sqrt(dx*dx+dy*dy);
+
+player.x+=(dx/length)*speed;
+player.y+=(dy/length)*speed;
+}
+
+player.x=Math.max(12,Math.min(W-12,player.x));
+player.y=Math.max(15,Math.min(H-15,player.y));
+}
+
+// ربط الأزرار بالضغط المستمر
+function bindButton(button,key){
+button.addEventListener("pointerdown",e=>{
+e.preventDefault();
+keys[key]=true;
+button.setPointerCapture(e.pointerId);
+});
+
+function release(e){
+keys[key]=false;
+}
+
+button.addEventListener("pointerup",release);
+button.addEventListener("pointercancel",release);
+button.addEventListener("lostpointercapture",release);
+}
+
+document.querySelectorAll("[data-dir]").forEach(button=>{
+bindButton(button,button.dataset.dir);
+});
+
+bindButton(document.getElementById("run"),"run");
+
+// دعم لوحة المفاتيح
+const keyMap={
+ArrowUp:"up",
+ArrowDown:"down",
+ArrowLeft:"left",
+ArrowRight:"right",
+Shift:"run"
+};
+
+addEventListener("keydown",e=>{
+const k=keyMap[e.key];
+if(k){
+e.preventDefault();
+keys[k]=true;
+}
+});
+
+addEventListener("keyup",e=>{
+const k=keyMap[e.key];
+if(k){
+e.preventDefault();
+keys[k]=false;
+}
+});
+
+// اللغات
+function changeLang(){
+const lang=document.getElementById("lang").value;
+const status=document.getElementById("status");
+
+if(lang==="ar")status.textContent="كوباني | شارع 48";
+if(lang==="ku")status.textContent="Kobanê | Şeqama 48";
+if(lang==="en")status.textContent="Kobani | Street 48";
+}
+
+// حلقة اللعبة
+function loop(){
+ctx.clearRect(0,0,W,H);
+
+ctx.fillStyle="#c7b99b";
+ctx.fillRect(0,0,W,H);
+
+drawRoad();
+drawBuildings();
+drawTrees();
+
+updateCars();
+drawCars();
+
+updatePlayer();
+drawPlayer();
+
+requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
