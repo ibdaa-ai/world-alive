@@ -1,114 +1,75 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V8.7</title>
+<title>WORLD ALIVE KOBANI V8.8</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;font-family:Arial;background:#a5ae91}
-#scene{width:100vw;height:100dvh;overflow:hidden;position:relative}
+#scene{position:relative;width:100vw;height:100dvh;overflow:hidden}
 #world{position:absolute;width:2400px;height:1800px;background:#a5ae91}
 .road{position:absolute;background:#45494b;border:5px solid #777;z-index:1}
-.horizontal{left:100px;top:850px;width:2200px;height:150px}
-.vertical{left:1120px;top:100px;width:150px;height:1600px}
-.line{position:absolute;border-top:4px dashed white}
-.horizontal .line{left:0;right:0;top:70px}
-.vertical .line{top:0;bottom:0;left:70px;border:0;border-left:4px dashed white}
-.sidewalk{position:absolute;background:#c4c0aa;border:2px solid #918c7a;z-index:1}
+.hroad{left:100px;top:850px;width:2200px;height:150px}
+.vroad{left:1120px;top:100px;width:150px;height:1600px}
+.hroad:after{content:"";position:absolute;top:70px;left:0;right:0;border-top:4px dashed white}
+.vroad:after{content:"";position:absolute;left:70px;top:0;bottom:0;border-left:4px dashed white}
+.side{position:absolute;background:#c4c0aa;z-index:1}
 .s1{left:100px;top:825px;width:2200px;height:25px}
 .s2{left:100px;top:1000px;width:2200px;height:25px}
-.s3{left:1095px;top:100px;width:25px;height:1600px}
-.s4{left:1270px;top:100px;width:25px;height:1600px}
-.roadlabel{position:absolute;left:250px;top:860px;color:white;font-size:23px;z-index:2}
-.roundabout{position:absolute;left:1030px;top:755px;width:330px;height:330px;border-radius:50%;background:#555;border:9px solid #777;z-index:4}
+.circle{position:absolute;left:1030px;top:755px;width:330px;height:330px;border:9px solid #777;border-radius:50%;background:#555;z-index:4}
 .island{position:absolute;inset:35px;border-radius:50%;background:#81936b;border:5px solid #c4c6a9}
-.monument{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:65px}
+.monument{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:65px}
 .roundlabel{position:absolute;top:280px;width:100%;text-align:center;color:white;font-weight:bold}
+.roadlabel{position:absolute;left:250px;top:860px;color:white;font-size:23px;z-index:2}
 .building{position:absolute;width:155px;height:145px;background:#c9b99b;border:5px solid #806f5a;z-index:3;box-shadow:3px 4px 2px #777}
 .roof{position:absolute;top:-15px;left:-5px;width:155px;height:17px;background:#806d59}
-.window{position:absolute;top:22px;width:28px;height:30px;background:#82b5c5;border:4px solid white}
-.window.left{left:15px}.window.right{right:15px}
-.door{position:absolute;bottom:0;left:58px;width:30px;height:48px;background:#684c37}
+.upper{position:absolute;top:0;left:0;right:0;height:65px;background:#b9a98e;border-bottom:4px solid #806f5a}
+.win{position:absolute;top:15px;width:25px;height:30px;background:#82b5c5;border:4px solid white}
+.w1{left:15px}.w2{right:15px}
 .shopname{position:absolute;top:65px;width:100%;text-align:center;font-size:13px;color:#382d20;font-weight:bold;background:#e6d3a4}
-.balcony{position:absolute;top:95px;left:8px;right:8px;height:20px;border:4px solid #eee;border-bottom:5px solid #eee}
-.upper{position:absolute;left:0;right:0;top:0;height:65px;background:#b9a98e;border-bottom:4px solid #806f5a}
-.upper:before,.upper:after{content:"";position:absolute;top:12px;width:25px;height:30px;background:#82b5c5;border:4px solid white}
-.upper:before{left:18px}.upper:after{right:18px}
-.street-sign{position:absolute;z-index:5;background:#176d52;color:white;padding:7px 13px;border:2px solid white;border-radius:5px;font-weight:bold}
+.door{position:absolute;bottom:0;left:58px;width:30px;height:48px;background:#684c37}
+.balcony{position:absolute;top:95px;left:8px;right:8px;height:20px;border:4px solid #eee}
+.sign{position:absolute;top:-34px;left:5px;right:5px;text-align:center;background:#176d52;color:white;padding:5px;font-weight:bold}
 .tree{position:absolute;font-size:32px;z-index:3}
+.car,.person{position:absolute;font-size:32px;z-index:6;transform:translate(-50%,-50%)}
 #player{position:absolute;font-size:43px;z-index:10;transform:translate(-50%,-50%)}
-.car,.person{position:absolute;z-index:6;font-size:32px;transform:translate(-50%,-50%)}
-.signal{position:absolute;width:22px;height:75px;background:#222;border:3px solid #555;border-radius:8px;z-index:7}
-.lamp{width:12px;height:12px;border-radius:50%;margin:4px auto;background:#555}
-.red{background:#e33}.yellow{background:#edc832}.green{background:#39c65b}
-.parking{position:absolute;width:170px;height:100px;background:#777;border:3px solid #eee;z-index:2}
-.slot{display:inline-block;width:42px;height:88px;border-left:2px solid white;text-align:center;font-size:25px;padding-top:25px}
-#hud{position:fixed;top:8px;left:8px;right:8px;z-index:30;display:flex;justify-content:space-between;align-items:center}
+#hud{position:fixed;top:8px;left:8px;right:8px;z-index:30;display:flex;justify-content:space-between}
 .panel{background:#142238dd;color:white;padding:9px;border-radius:10px}
+button{cursor:pointer}
 #langs button{background:#263c58;color:white;border:0;border-radius:6px;padding:7px}
 #controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:40;display:grid;grid-template-columns:55px 55px 55px;gap:6px;direction:ltr}
 #controls button{height:52px;border:1px solid white;border-radius:12px;background:#152b47dd;color:white;font-size:25px;touch-action:none}
-#controls .empty{visibility:hidden}
+.empty{visibility:hidden}
 #run{position:fixed;bottom:32px;right:15px;z-index:40;background:#a45b20;color:white;border:0;border-radius:12px;padding:15px;font-size:17px;touch-action:none}
 #hint{position:fixed;bottom:5px;left:5px;color:white;font-size:12px;z-index:20}
 </style>
 </head>
 <body>
-<div id="scene">
-<div id="world">
-<div class="sidewalk s1"></div><div class="sidewalk s2"></div>
-<div class="sidewalk s3"></div><div class="sidewalk s4"></div>
-<div class="road horizontal"><div class="line"></div></div>
-<div class="road vertical"><div class="line"></div></div>
+<div id="scene"><div id="world">
+<div class="side s1"></div><div class="side s2"></div>
+<div class="road hroad"></div><div class="road vroad"></div>
 <div class="roadlabel">شارع 48 — ذهاب وإياب</div>
-
-<div class="roundabout">
-<div class="island"><div class="monument">🗿</div></div>
-<div class="roundlabel">دوار آرين ميركان</div>
-</div>
-
-<div class="street-sign" style="left:600px;top:810px">شارع 48</div>
-<div class="street-sign" style="left:1300px;top:300px">كوباني</div>
-
-<div class="parking" style="left:350px;top:1040px">
-<div class="slot">🚗</div><div class="slot">🚙</div><div class="slot">🛻</div>
-</div>
-<div class="parking" style="left:1750px;top:1040px">
-<div class="slot">🚗</div><div class="slot">🚕</div><div class="slot">🏍️</div>
-</div>
-
-<div class="signal" style="left:950px;top:760px">
-<div class="lamp red"></div><div class="lamp yellow"></div><div class="lamp green"></div>
-</div>
-<div class="signal" style="left:1370px;top:1010px">
-<div class="lamp red"></div><div class="lamp yellow"></div><div class="lamp green"></div>
-</div>
-
-<div id="buildings"></div>
-<div id="trees"></div>
-<div id="traffic"></div>
-<div id="walkers"></div>
+<div class="circle"><div class="island"><div class="monument">🗿</div></div><div class="roundlabel">دوار آرين ميركان</div></div>
+<div id="buildings"></div><div id="trees"></div>
+<div id="traffic"></div><div id="walkers"></div>
 <div id="player">🧍</div>
-</div>
-</div>
-
+</div></div>
 <div id="hud">
-<div class="panel"><b>🌍 WORLD ALIVE</b><br>KOBANI V8.7</div>
+<div class="panel">🌍 WORLD ALIVE<br>KOBANI V8.8</div>
 <div class="panel" id="langs">
 <button onclick="setLang('ar')">عربي</button>
 <button onclick="setLang('ku')">Kurdî</button>
 <button onclick="setLang('en')">English</button>
 </div>
 </div>
-
 <div id="controls">
 <button class="empty"></button><button data-dir="up">▲</button><button class="empty"></button>
 <button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
 </div>
 <button id="run">🏃 ركض</button>
 <div id="hint">استكشف مدينة كوباني</div>
-
 <script>
 const world=document.getElementById("world");
 const player=document.getElementById("player");
@@ -117,102 +78,85 @@ const traffic=document.getElementById("traffic");
 const walkers=document.getElementById("walkers");
 const trees=document.getElementById("trees");
 
-const data=[
+const houses=[
 [250,350,"بقالية"],[470,400,"محل"],[700,300,"مخبز"],
 [1450,300,"متجر"],[1680,390,"سوق"],[1950,300,"منزل"],
 [300,650,"منزل"],[520,680,"صيدلية"],[750,600,"منزل"],
-[1500,650,"مطعم"],[1750,700,"محل"],[2020,620,"منزل"],
+[1500,650,"مقهى"],[1750,700,"محل"],[2020,620,"منزل"],
 [250,1150,"منزل"],[500,1200,"متجر"],[750,1300,"منزل"],
 [1450,1200,"مدرسة"],[1750,1300,"منزل"],[2020,1150,"محل"],
 [350,1500,"منزل"],[750,1550,"منزل"],[1550,1500,"منزل"]
 ];
-
-data.forEach(b=>{
-const el=document.createElement("div");
+houses.forEach(h=>{
+let el=document.createElement("div");
 el.className="building";
-el.style.left=b[0]+"px";
-el.style.top=b[1]+"px";
-el.innerHTML='<div class="upper"></div><div class="roof"></div><div class="window left"></div><div class="window right"></div><div class="shopname">'+b[2]+'</div><div class="balcony"></div><div class="door"></div>';
+el.style.left=h[0]+"px";el.style.top=h[1]+"px";
+el.innerHTML='<div class="upper"><div class="win w1"></div><div class="win w2"></div></div><div class="roof"></div><div class="shopname">'+h[2]+'</div><div class="balcony"></div><div class="door"></div>';
+if(h[2]!=="منزل"){
+let s=document.createElement("div");s.className="sign";s.textContent=h[2];el.appendChild(s);
+}
 buildings.appendChild(el);
 });
 
 for(let i=0;i<35;i++){
-const t=document.createElement("div");
-t.className="tree";
-t.textContent="🌳";
+let t=document.createElement("div");t.className="tree";t.textContent="🌳";
 t.style.left=(120+(i*197)%2150)+"px";
-t.style.top=(120+(i*137)%1550)+"px";
-trees.appendChild(t);
+t.style.top=(120+(i*137)%1550)+"px";trees.appendChild(t);
 }
 
-let x=1200,y=1080;
+let x=1200,y=1080,speed=3;
 let keys={up:false,down:false,left:false,right:false};
-let speed=3;
-
 function camera(){
 world.style.left=(innerWidth/2-x)+"px";
 world.style.top=(innerHeight/2-y)+"px";
-player.style.left=x+"px";
-player.style.top=y+"px";
+player.style.left=x+"px";player.style.top=y+"px";
 }
-camera();
-
 function move(){
-let dx=0,dy=0;
-if(keys.up)dy--;
-if(keys.down)dy++;
-if(keys.left)dx--;
-if(keys.right)dx++;
+let dx=(keys.right?1:0)-(keys.left?1:0);
+let dy=(keys.down?1:0)-(keys.up?1:0);
 if(dx&&dy){dx*=.707;dy*=.707}
 x=Math.max(40,Math.min(2360,x+dx*speed));
 y=Math.max(40,Math.min(1760,y+dy*speed));
-camera();
-requestAnimationFrame(move);
+camera();requestAnimationFrame(move);
 }
-move();
+camera();move();
 
-document.querySelectorAll("[data-dir]").forEach(btn=>{
-let d=btn.dataset.dir;
-btn.addEventListener("pointerdown",e=>{
-e.preventDefault();
-keys[d]=true;
-btn.setPointerCapture(e.pointerId);
+document.querySelectorAll("[data-dir]").forEach(b=>{
+let d=b.dataset.dir;
+b.addEventListener("pointerdown",e=>{
+e.preventDefault();keys[d]=true;b.setPointerCapture(e.pointerId);
 });
 ["pointerup","pointercancel","lostpointercapture"].forEach(evt=>{
-btn.addEventListener(evt,()=>keys[d]=false);
+b.addEventListener(evt,()=>keys[d]=false);
 });
 });
-
 const run=document.getElementById("run");
 run.addEventListener("pointerdown",()=>speed=6);
 ["pointerup","pointercancel","pointerleave"].forEach(evt=>{
 run.addEventListener(evt,()=>speed=3);
 });
-
 document.addEventListener("keydown",e=>{
-const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
-if(map[e.key])keys[map[e.key]]=true;
+let m={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
+if(m[e.key])keys[m[e.key]]=true;
 if(e.key==="Shift")speed=6;
 });
 document.addEventListener("keyup",e=>{
-const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
-if(map[e.key])keys[map[e.key]]=false;
+let m={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
+if(m[e.key])keys[m[e.key]]=false;
 if(e.key==="Shift")speed=3;
 });
 
-const cars=[
+let cars=[
 {icon:"🚗",x:180,y:890,d:1,s:2},
 {icon:"🛻",x:700,y:965,d:-1,s:2.5},
 {icon:"🏍️",x:1500,y:890,d:1,s:3},
 {icon:"🚙",x:2100,y:965,d:-1,s:1.8}
 ];
 cars.forEach(c=>{
-const el=document.createElement("div");
-el.className="car";el.textContent=c.icon;
+let el=document.createElement("div");el.className="car";el.textContent=c.icon;
 traffic.appendChild(el);c.el=el;
 });
-
-const people=[
+let people=[
 {icon:"🚶",x:300,y:760,d:1},
 {icon:"🧍",x:650,y:1100,d:-1},
 {icon:"🚶‍♀️",x:1500,y:1120,d:1},
@@ -220,40 +164,32 @@ const people=[
 {icon:"🚶",x:800,y:1450,d:1}
 ];
 people.forEach(p=>{
-const el=document.createElement("div");
-el.className="person";el.textContent=p.icon;
+let el=document.createElement("div");el.className="person";el.textContent=p.icon;
 walkers.appendChild(el);p.el=el;
 });
-
-function animateCity(){
+function animate(){
 cars.forEach(c=>{
-c.x+=c.d*c.s;
-if(c.x>2320)c.x=80;
-if(c.x<80)c.x=2320;
-c.el.style.left=c.x+"px";
-c.el.style.top=c.y+"px";
+c.x+=c.d*c.s;if(c.x>2320)c.x=80;if(c.x<80)c.x=2320;
+c.el.style.left=c.x+"px";c.el.style.top=c.y+"px";
 });
 people.forEach(p=>{
-p.x+=p.d*.45;
-if(p.x>2250)p.x=150;
-if(p.x<150)p.x=2250;
-p.el.style.left=p.x+"px";
-p.el.style.top=p.y+"px";
+p.x+=p.d*.45;if(p.x>2250)p.x=150;if(p.x<150)p.x=2250;
+p.el.style.left=p.x+"px";p.el.style.top=p.y+"px";
 });
-requestAnimationFrame(animateCity);
+requestAnimationFrame(animate);
 }
-animateCity();
+animate();
 
 function setLang(lang){
-const names={
+let a={
 ar:["دوار آرين ميركان","شارع 48 — ذهاب وإياب","استكشف مدينة كوباني","🏃 ركض"],
 ku:["Gola Arîn Mîrkan","Kolana 48","Bajarê Kobanê keşf bike","🏃 Bazdan"],
 en:["Arin Mirkan Roundabout","Street 48 — Two-way","Explore Kobani City","🏃 Run"]
-};
-document.querySelector(".roundlabel").textContent=names[lang][0];
-document.querySelector(".roadlabel").textContent=names[lang][1];
-document.getElementById("hint").textContent=names[lang][2];
-run.textContent=names[lang][3];
+}[lang];
+document.querySelector(".roundlabel").textContent=a[0];
+document.querySelector(".roadlabel").textContent=a[1];
+document.getElementById("hint").textContent=a[2];
+run.textContent=a[3];
 document.documentElement.lang=lang;
 document.documentElement.dir=lang==="ar"?"rtl":"ltr";
 }
