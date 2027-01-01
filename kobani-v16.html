@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD ALIVE - KOBANI V16</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#102b48;color:white;font-family:Arial;overflow:hidden}
+header{height:50px;background:#102e55;display:flex;align-items:center;justify-content:space-between;padding:8px}
+select{background:#183d68;color:white;padding:7px;border-radius:8px}
+canvas{display:block;width:100vw;height:calc(100dvh - 50px)}
+#pad{position:fixed;bottom:15px;left:12px;display:grid;grid-template-columns:52px 52px 52px;gap:5px;direction:ltr}
+button{background:#173f70dd;color:white;border:1px solid #9ab8df;border-radius:12px;font-size:23px}
+.ctrl{height:50px}
+#run{position:fixed;bottom:30px;right:15px;width:75px;height:60px;font-size:16px}
+#hint{position:fixed;top:58px;right:10px;background:#102e55dd;padding:8px;border-radius:9px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<b>🌍 WORLD ALIVE – KOBANI V16</b>
+<select id="lang" onchange="language()">
+<option value="ar">عربي</option>
+<option value="ku">Kurdî</option>
+<option value="en">English</option>
+</select>
+</header>
+<canvas id="game"></canvas>
+<div id="hint">كوباني | شارع 48 | مدينة حية</div>
+<div id="pad">
+<div></div><button class="ctrl" data-k="up">▲</button><div></div>
+<button class="ctrl" data-k="left">◀</button>
+<button class="ctrl" data-k="down">▼</button>
+<button class="ctrl" data-k="right">▶</button>
+</div>
+<button id="run">ركض</button>
+<script>
+const c=document.getElementById("game");
+const g=c.getContext("2d");
+let W,H,D;
+function size(){
+ D=Math.min(devicePixelRatio||1,2);
+ W=innerWidth;H=innerHeight-50;
+ c.width=W*D;c.height=H*D;
+ c.style.width=W+"px";
+ c.style.height=H+"px";
+ g.setTransform(D,0,0,D,0,0);
+}
+addEventListener("resize",size);
+size();
+
+const p={x:1250,y:1100};
+const k={up:false,down:false,left:false,right:false,run:false};
+const buildings=[];
+const trees=[];
+const cars=[];
+const people=[];for(let y=100;y<1850;y+=175){
+ for(let x=70;x<2550;x+=210){
+  if(y>780&&y<1160&&x>600&&x<2100)continue;
+  buildings.push({
+   x,y,w:120,h:105,
+   col:["#cbbda5","#d8cbb5","#b9aa91"][Math.floor(x/210+y/175)%3]
+  });
+ }
+}
+for(let y=180;y<1800;y+=240){
+ for(let x=160;x<2500;x+=350){
+  if(y<850||y>1050)trees.push({x,y});
+ }
+}
+for(let i=0;i<24;i++){
+ people.push({
+  x:150+(i*193)%2250,
+  y:200+(i*227)%1500,
+  col:["#394b5e","#77513c","#a58b60"][i%3]
+ });
+}
+for(let i=0;i<12;i++){
+ cars.push({
+  x:120+(i*211)%2350,
+  y:[820,1080,420,1450][i%4],
+  a:i%3===0?1:0,
+  col:["#ddd","#b8c2c7","#b5a080"][i%3]
+ });
+}
+function tree(x,y,s=1){
+ g.fillStyle="#75533a";
+ g.fillRect(x-3*s,y,6*s,16*s);
+ g.fillStyle="#557d4c";
+ g.beginPath();
+ g.arc(x,y-5*s,15*s,0,Math.PI*2);
+ g.fill();
+}
+function building(b){
+ g.fillStyle="#0005";
+ g.fillRect(b.x+6,b.y+7,b.w,b.h);
+ g.fillStyle=b.col;
+ g.fillRect(b.x,b.y,b.w,b.h);
+ g.fillStyle="#98856c";
+ g.fillRect(b.x,b.y,b.w,8);
+ for(let x=b.x+15;x<b.x+b.w-10;x+=35){
+  for(let y=b.y+22;y<b.y+b.h-15;y+=34){
+   g.fillStyle="#66808c";
+   g.fillRect(x,y,16,19);
+  }
+ }
+ g.fillStyle="#69513e";
+ g.fillRect(b.x+b.w/2-9,b.y+b.h-27,18,27);
+}
+function road(){
+ g.fillStyle="#454d54";
+ g.fillRect(0,875,2600,170);
+ g.fillRect(1150,0,180,1900);
+ g.fillRect(450,300,150,1500);
+ g.fillRect(1950,250,150,1550);
+ g.fillStyle="#e9dfc5";
+ for(let x=0;x<2600;x+=100){
+  g.fillRect(x,915,45,5);
+  g.fillRect(x,1000,45,5);
+ }
+ for(let y=0;y<1900;y+=100){
+  g.fillRect(1237,y,5,45);
+ }
+ g.fillStyle="#9ba978";
+ g.fillRect(0,947,2600,26);
+}function roundabout(x,y,r,name){
+ g.fillStyle="#454d54";
+ g.beginPath();
+ g.arc(x,y,r+28,0,Math.PI*2);
+ g.fill();
+ g.fillStyle="#b9b99a";
+ g.beginPath();
+ g.arc(x,y,r,0,Math.PI*2);
+ g.fill();
+ g.fillStyle="#668452";
+ g.beginPath();
+ g.arc(x,y,r-13,0,Math.PI*2);
+ g.fill();
+ g.fillStyle="#fff";
+ g.font="bold 14px Arial";
+ g.textAlign="center";
+ g.fillText(name,x,y+r+48);
+}
+function drawCar(v){
+ g.save();
+ g.translate(v.x,v.y);
+ if(v.a)g.rotate(Math.PI/2);
+ g.fillStyle="#222";
+ g.fillRect(-18,-10,36,22);
+ g.fillStyle=v.col;
+ g.fillRect(-16,-9,32,18);
+ g.fillStyle="#66808b";
+ g.fillRect(-7,-7,14,14);
+ g.restore();
+}
+function drawPerson(v){
+ g.fillStyle=v.col;
+ g.beginPath();
+ g.arc(v.x,v.y,7,0,Math.PI*2);
+ g.fill();
+ g.fillStyle="#d4b28b";
+ g.beginPath();
+ g.arc(v.x,v.y-9,4,0,Math.PI*2);
+ g.fill();
+}
+function language(){
+ let v=document.getElementById("lang").value;
+ document.getElementById("hint").textContent=
+ v==="ar"?"كوباني | شارع 48 | مدينة حية":
+ v==="ku"?"Kobanê | Şeqama 48 | Bajar":
+ "Kobani | Street 48 | Living City";
+ document.getElementById("run").textContent=
+ v==="ar"?"ركض":v==="ku"?"Bazdan":"Run";
+}
+function draw(){
+ g.fillStyle="#c8b994";
+ g.fillRect(0,0,2600,1900);
+ g.save();
+ g.translate(-camera.x,-camera.y);
+ for(const b of buildings)building(b);
+ road();
+ for(const t of trees)tree(t.x,t.y);
+ roundabout(820,960,78,"دوار آرين ميركان");
+ roundabout(1780,960,62,"الدوار الثاني");
+ for(const v of cars)drawCar(v);
+ for(const v of people)drawPerson(v);
+ g.fillStyle="#263d57";
+ g.beginPath();
+ g.arc(p.x,p.y,13,0,Math.PI*2);
+ g.fill();
+ g.fillStyle="#e0b98e";
+ g.beginPath();
+ g.arc(p.x,p.y-17,8,0,Math.PI*2);
+ g.fill();
+ g.restore();
+}
+let camera={x:0,y:0};
+function update(){
+ let speed=k.run?5:2.5;
+ if(k.up)p.y-=speed;
+ if(k.down)p.y+=speed;
+ if(k.left)p.x-=speed;
+ if(k.right)p.x+=speed;
+ p.x=Math.max(20,Math.min(2580,p.x));
+ p.y=Math.max(20,Math.min(1880,p.y));
+ camera.x=Math.max(0,Math.min(2600-W,p.x-W/2));
+ camera.y=Math.max(0,Math.min(1900-H,p.y-H/2));
+}
+document.querySelectorAll(".ctrl").forEach(b=>{
+ let key=b.dataset.k;
+ b.addEventListener("pointerdown",e=>{
+  e.preventDefault();k[key]=true;
+ });
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>{
+  b.addEventListener(ev,()=>k[key]=false);
+ });
+});
+const run=document.getElementById("run");
+run.addEventListener("pointerdown",e=>{e.preventDefault();k.run=true});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>{
+ run.addEventListener(ev,()=>k.run=false);
+});
+function loop(){
+ update();
+ draw();
+ requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
