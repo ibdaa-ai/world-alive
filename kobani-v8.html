@@ -3,15 +3,15 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>WORLD ALIVE - KOBANI V8.3</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD ALIVE - KOBANI V8.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#17232b;color:white;font-family:Arial;overflow:hidden;touch-action:none}
-#header{position:fixed;top:0;left:0;right:0;z-index:10;background:#101b27eF;padding:10px;text-align:center}
+#header{position:fixed;top:0;left:0;right:0;z-index:10;background:#101b27ee;padding:10px;text-align:center}
 #header h2{margin:0 0 7px;font-size:19px}
 #languages button{background:#34465b;color:white;border:0;border-radius:7px;padding:6px 12px;margin:2px}
-#screen{position:fixed;inset:0;overflow:hidden;background:#9aa58a}
+#screen{position:fixed;inset:0;overflow:hidden;background:#b8b39a}
 #world{position:absolute;width:2400px;height:1800px;left:0;top:0;background:#b8b39a}
 .road{position:absolute;background:#45494a}
 .street48{left:100px;top:850px;width:2200px;height:150px}
@@ -29,8 +29,7 @@ body{margin:0;background:#17232b;color:white;font-family:Arial;overflow:hidden;t
 .shop{background:#bda77f}
 .shop span{position:absolute;top:-25px;left:0;right:0;text-align:center;color:#fff;background:#735a43;font-size:14px;padding:3px}
 .car{position:absolute;z-index:4;font-size:43px;line-height:1;white-space:nowrap;filter:drop-shadow(2px 3px 2px #333)}
-.motor{font-size:35px}
-.parked{z-index:3}
+.pedestrian{position:absolute;z-index:5;font-size:30px;line-height:1;white-space:nowrap;filter:drop-shadow(1px 2px 2px #333)}
 #player{position:fixed;left:50%;top:50%;transform:translate(-50%,-55%);z-index:8;font-size:42px;pointer-events:none;filter:drop-shadow(2px 3px 2px #333)}
 #playerName{position:fixed;left:50%;top:calc(50% + 24px);transform:translateX(-50%);z-index:8;font-size:11px;background:#14202ccc;padding:3px 8px;border-radius:8px;pointer-events:none}
 #controls{position:fixed;bottom:18px;left:18px;z-index:12;display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:50px 50px 50px;gap:5px;direction:ltr}
@@ -43,7 +42,7 @@ body{margin:0;background:#17232b;color:white;font-family:Arial;overflow:hidden;t
 </head>
 <body>
 <div id="header">
-<h2>🌍 WORLD ALIVE — KOBANI V8.3</h2>
+<h2>🌍 WORLD ALIVE — KOBANI V8.4</h2>
 <div id="languages">
 <button onclick="setLang('ar')">عربي</button>
 <button onclick="setLang('ku')">Kurdî</button>
@@ -84,6 +83,7 @@ body{margin:0;background:#17232b;color:white;font-family:Arial;overflow:hidden;t
   <div class="tree" style="left:2100px;top:1160px">🌳</div>
 
   <div id="traffic"></div>
+  <div id="people"></div>
  </div>
 </div>
 
@@ -103,6 +103,7 @@ body{margin:0;background:#17232b;color:white;font-family:Arial;overflow:hidden;t
 <script>
 const world=document.getElementById("world");
 const traffic=document.getElementById("traffic");
+const peopleBox=document.getElementById("people");
 
 let x=1200,y=1080;
 let speed=3;
@@ -111,10 +112,8 @@ let moving={up:false,down:false,left:false,right:false};
 let lastTime=0;
 
 function camera(){
- const sx=window.innerWidth/2;
- const sy=window.innerHeight/2;
- world.style.left=(sx-x)+"px";
- world.style.top=(sy-y)+"px";
+ world.style.left=(window.innerWidth/2-x)+"px";
+ world.style.top=(window.innerHeight/2-y)+"px";
 }
 
 function movePlayer(){
@@ -123,7 +122,6 @@ function movePlayer(){
  if(moving.down)dy+=1;
  if(moving.left)dx-=1;
  if(moving.right)dx+=1;
-
  if(dx||dy){
   const length=Math.hypot(dx,dy);
   x+=(dx/length)*speed;
@@ -141,12 +139,11 @@ function bindMove(id,key){
   moving[key]=true;
   button.setPointerCapture(e.pointerId);
  });
- function stop(e){moving[key]=false}
+ function stop(){moving[key]=false}
  button.addEventListener("pointerup",stop);
  button.addEventListener("pointercancel",stop);
  button.addEventListener("lostpointercapture",stop);
 }
-
 bindMove("up","up");
 bindMove("down","down");
 bindMove("left","left");
@@ -154,7 +151,9 @@ bindMove("right","right");
 
 const runButton=document.getElementById("run");
 runButton.addEventListener("pointerdown",e=>{
- e.preventDefault();running=true;runButton.setPointerCapture(e.pointerId);
+ e.preventDefault();
+ running=true;
+ runButton.setPointerCapture(e.pointerId);
 });
 function stopRun(){running=false}
 runButton.addEventListener("pointerup",stopRun);
@@ -175,10 +174,28 @@ vehicles.forEach(v=>{
  const el=document.createElement("div");
  el.className="car";
  el.textContent=v.emoji;
- el.style.left=v.x+"px";
- el.style.top=v.y+"px";
  traffic.appendChild(el);
  vehicleElements.push(el);
+});
+
+const pedestrians=[
+ {emoji:"🚶",x:200,y:805,dir:1,speed:.45},
+ {emoji:"🚶‍♀️",x:600,y:805,dir:1,speed:.35},
+ {emoji:"🧍",x:900,y:1030,dir:-1,speed:.3},
+ {emoji:"🚶‍♀️",x:1450,y:1030,dir:1,speed:.4},
+ {emoji:"🚶",x:1750,y:805,dir:-1,speed:.5},
+ {emoji:"🧍",x:2100,y:1030,dir:-1,speed:.35},
+ {emoji:"🚶‍♀️",x:400,y:1030,dir:1,speed:.3},
+ {emoji:"🚶",x:1900,y:805,dir:1,speed:.4}
+];
+
+const pedestrianElements=[];
+pedestrians.forEach(p=>{
+ const el=document.createElement("div");
+ el.className="pedestrian";
+ el.textContent=p.emoji;
+ peopleBox.appendChild(el);
+ pedestrianElements.push(el);
 });
 
 function animate(time){
@@ -195,8 +212,19 @@ function animate(time){
   vehicleElements[i].style.top=v.y+"px";
   vehicleElements[i].style.transform=v.dir===-1?"scaleX(-1)":"";
  });
+
+ pedestrians.forEach((p,i)=>{
+  p.x+=p.speed*p.dir*dt;
+  if(p.dir===1 && p.x>2250)p.x=120;
+  if(p.dir===-1 && p.x<120)p.x=2250;
+  pedestrianElements[i].style.left=p.x+"px";
+  pedestrianElements[i].style.top=p.y+"px";
+  pedestrianElements[i].style.transform=p.dir===-1?"scaleX(-1)":"";
+ });
+
  requestAnimationFrame(animate);
 }
+
 camera();
 requestAnimationFrame(animate);
 
@@ -205,15 +233,15 @@ function setLang(lang){
  const info=document.getElementById("info");
  const notice=document.getElementById("notice");
  if(lang==="ar"){
-  title.textContent="🌍 WORLD ALIVE — KOBANI V8.3";
+  title.textContent="🌍 WORLD ALIVE — KOBANI V8.4";
   info.textContent="📍 شارع 48 — كوباني";
   notice.textContent="استخدم الأسهم للتحرك — اضغط مطولاً للركض";
  }else if(lang==="ku"){
-  title.textContent="🌍 CÎHAN JÎ — KOBANÊ V8.3";
+  title.textContent="🌍 CÎHAN JÎ — KOBANÊ V8.4";
   info.textContent="📍 Kolana 48 — Kobanê";
   notice.textContent="Bi tîrêjan tevbigere — ji bo bazdan pêlê bigire";
  }else{
-  title.textContent="🌍 WORLD ALIVE — KOBANI V8.3";
+  title.textContent="🌍 WORLD ALIVE — KOBANI V8.4";
   info.textContent="📍 Street 48 — Kobani";
   notice.textContent="Use the arrows to move — hold to run";
  }
