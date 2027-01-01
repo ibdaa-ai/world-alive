@@ -1,43 +1,53 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V34</title>
+<title>WORLD ALIVE - KOBANI V35</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bb8d0;font-family:Arial;color:white;touch-action:none}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bb8d0;font-family:Arial,sans-serif;color:white;touch-action:none}
 canvas{display:block;width:100%;height:100%}
-#top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
 #top>*{pointer-events:auto}
-.panel{background:#10233ddd;border:1px solid #ffffff44;border-radius:12px;padding:8px;font-size:13px}
-button{border:0;border-radius:10px;padding:10px 13px;background:#263f69;color:white;font-weight:bold;font-size:15px}
-#controls{position:absolute;bottom:15px;left:15px;display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:48px 48px;gap:5px}
-#controls button{font-size:20px;background:#172b50dd;border:1px solid #ffffff55}
+.panel{background:#10233de6;backdrop-filter:blur(6px);border:1px solid #ffffff33;border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 4px 15px #00000044}
+.top-right{display:flex;gap:6px;align-items:center}
+button,select{border:0;border-radius:12px;padding:10px 13px;background:#1d355e;color:white;font-weight:bold;font-size:14px;cursor:pointer;border:1px solid #ffffff33}
+button:active{transform:scale(0.95)}
+#controls{position:absolute;bottom:20px;left:20px;display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:52px 52px;gap:6px}
+#controls button{font-size:20px;background:#172b50dd;border:1px solid #ffffff44;border-radius:14px}
 #up{grid-column:2;grid-row:1}
 #left{grid-column:1;grid-row:2}
 #down{grid-column:2;grid-row:2}
 #right{grid-column:3;grid-row:2}
-#run{position:absolute;bottom:35px;right:20px;width:75px;height:75px;border-radius:50%;background:#167c63dd}
-#start{position:absolute;inset:0;background:linear-gradient(#10233ddd,#172b50ee);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-#startbox{max-width:360px;background:#142b4bee;padding:25px;border-radius:20px;border:1px solid #ffffff44}
-#start h1{font-size:25px;margin:5px}
-#start p{line-height:1.7;color:#d9e8ff}
-#start button{background:#168a70;font-size:18px;padding:14px 30px}
-#lang{max-width:100px}
+#run{position:absolute;bottom:35px;right:22px;width:78px;height:78px;border-radius:50%;background:#167c63ee;border:2px solid #ffffff55;font-size:16px;box-shadow:0 4px 15px #00000055}
+#run.active{background:#e06d3b;transform:scale(0.95)}
+#start{position:absolute;inset:0;background:linear-gradient(135deg,#0d1d33f2,#172b50f5);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:10}
+#startbox{max-width:380px;background:#142b4bee;padding:28px;border-radius:24px;border:1px solid #ffffff33;box-shadow:0 10px 30px #00000066}
+#start h1{font-size:26px;margin:0 0 5px;color:#64dfdf}
+#start h2{font-size:18px;margin:0 0 15px;color:#ffffffcc}
+#start p{line-height:1.7;color:#d9e8ff;margin-bottom:20px}
+#start button{background:#168a70;font-size:18px;padding:14px 36px;width:100%}
+.badge{display:inline-block;background:#168a70;padding:2px 8px;border-radius:8px;font-size:11px;margin-top:4px}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 
 <div id="top">
- <div class="panel">🌍 WORLD ALIVE – KOBANI V34<br><span id="place">كوباني | شارع 48</span></div>
- <select id="lang" class="panel" onchange="setLang(this.value)">
-  <option value="ar">العربية</option>
-  <option value="ku">Kurdî</option>
-  <option value="en">English</option>
- </select>
+ <div class="panel">
+  <strong>🌍 WORLD ALIVE – KOBANI V35</strong><br>
+  <span id="place">كوباني | شارع 48</span>
+  <div class="badge" id="dist">المسافة: 0 م</div>
+ </div>
+ <div class="top-right">
+  <button id="timeBtn" onclick="toggleTime()" title="تغيير الوقت">☀️</button>
+  <select id="lang" onchange="setLang(this.value)">
+   <option value="ar">العربية</option>
+   <option value="ku">Kurdî</option>
+   <option value="en">English</option>
+  </select>
+ </div>
 </div>
 
 <div id="controls">
@@ -51,9 +61,9 @@ button{border:0;border-radius:10px;padding:10px 13px;background:#263f69;color:wh
 <div id="start">
  <div id="startbox">
   <h1>🌍 WORLD ALIVE</h1>
-  <h2>KOBANI V34</h2>
-  <p id="intro">مرحباً بك في كوباني.<br>تجول في المدينة واستكشف شارع 48 ودوار آرين ميركان.</p>
-  <button id="begin">ابدأ اللعبة</button>
+  <h2>KOBANI V35</h2>
+  <p id="intro">مرحباً بك في كوباني.<br>تجول في المدينة، استكشف شارع 48، وتوجه نحو دوار آرين ميركان وتلة مشتنور.</p>
+  <button id="begin">ابدأ الاستكشاف</button>
  </div>
 </div>
 
@@ -69,163 +79,202 @@ function resize(){
 }
 addEventListener("resize",resize);resize();
 
-let player={x:0,z:0};
-let keys={};
-let running=false;
+let player={x:0,z:0,walkCycle:0};
+let keys={up:false,down:false,left:false,right:false,run:false};
 let last=0;
+let timeMode=0; // 0: نهار, 1: غروب, 2: ليل
+let currentLang="ar";
+
+const themes=[
+ {sky1:"#6cb2e2",sky2:"#dceaf0",ground:"#8d9d70",mountain:"#7a8c99",lights:false,icon:"☀️"},
+ {sky1:"#3b2d54",sky2:"#e88d67",ground:"#6e6a56",mountain:"#4a3b52",lights:true,icon:"🌅"},
+ {sky1:"#0b132b",sky2:"#1c2541",ground:"#2b3326",mountain:"#131a2e",lights:true,icon:"🌙"}
+];
+
 let traffic=[];
-for(let i=0;i<9;i++){
- traffic.push({z:150+i*180,x:i%2?0.35:-0.35,color:["#e5e5e5","#245a9a","#b7b7b7","#bd633b"][i%4],speed:35+i%3*12});
+for(let i=0;i<11;i++){
+ traffic.push({
+  z:150+i*160,
+  x:i%2?0.42:-0.42,
+  dir:i%2?-1:1,
+  color:["#f0f0f0","#245a9a","#b7b7b7","#bd633b","#333333"][i%5],
+  speed:30+(i%3)*14
+ });
 }
+
 const buildings=[];
-for(let i=0;i<36;i++){
- buildings.push({side:i%2?1:-1,z:250+i*125,w:45+(i%3)*13,h:55+(i%4)*17,color:["#c5b49b","#b9aa91","#d3c4a8","#a99b85"][i%4]});
+for(let i=0;i<44;i++){
+ buildings.push({
+  side:i%2?1:-1,
+  z:200+i*115,
+  w:45+(i%3)*14,
+  h:55+(i%4)*18,
+  color:["#c5b49b","#b9aa91","#d3c4a8","#a99b85"][i%4],
+  lit:Math.random()>0.4
+ });
 }
+
 const trees=[];
-for(let i=0;i<32;i++)trees.push({side:i%2?1:-1,z:180+i*145});
+for(let i=0;i<36;i++)trees.push({side:i%2?1:-1,z:160+i*135});
 
 function project(x,z,y=0){
  let depth=z-player.z;
  if(depth<8)return null;
  let scale=H/(depth+100);
- return {x:W/2+(x-player.x)*scale*1.1,y:H*.48+(y-2)*scale*0.75,scale};
+ return {x:W/2+(x-player.x)*scale*1.1,y:H*.48+(y-2)*scale*0.75,scale,depth};
 }
+
 function polygon(points,color){
+ if(points.some(p=>!p))return;
  ctx.fillStyle=color;ctx.beginPath();
  points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
  ctx.closePath();ctx.fill();
 }
+
 function draw(){
+ const th=themes[timeMode];
  ctx.clearRect(0,0,W,H);
- let sky=ctx.createLinearGradient(0,0,0,H*.55);
- sky.addColorStop(0,"#77b6e2");sky.addColorStop(1,"#d8e6e9");
- ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.55);
- ctx.fillStyle="#8d9d70";ctx.fillRect(0,H*.48,W,H*.52);
 
- // الطريق وشارع 48
- let a=project(-5,900),b=project(5,900),c=project(5,5),d=project(-5,5);
- polygon([a,b,c,d],"#44494b");
- // جوانب الطريق
- polygon([project(-7,900),a,d,project(-7,5)],"#c3b9a2");
- polygon([b,project(7,900),project(7,5),c],"#c3b9a2");
+ // السماء
+ let sky=ctx.createLinearGradient(0,0,0,H*.52);
+ sky.addColorStop(0,th.sky1);sky.addColorStop(1,th.sky2);
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.52);
 
- // خطوط الطريق
- for(let z=20;z<1100;z+=90){
+ // تلة مشتنور في الأفق
+ ctx.fillStyle=th.mountain;
+ ctx.beginPath();
+ ctx.moveTo(0,H*.48);
+ ctx.quadraticCurveTo(W*.25,H*.36,W*.55,H*.44);
+ ctx.quadraticCurveTo(W*.8,H*.38,W,H*.48);
+ ctx.closePath();
+ ctx.fill();
+
+ // الأرض
+ ctx.fillStyle=th.ground;ctx.fillRect(0,H*.48,W,H*.52);
+
+ // الطريق
+ let roadEnd=player.z+1200;
+ let roadStart=player.z+5;
+ let a=project(-5,roadEnd),b=project(5,roadEnd),c=project(5,roadStart),d=project(-5,roadStart);
+ polygon([a,b,c,d],th.lights?"#2c3033":"#44494b");
+
+ // الأرصفة
+ polygon([project(-7.2,roadEnd),a,d,project(-7.2,roadStart)],th.lights?"#7d7668":"#c3b9a2");
+ polygon([b,project(7.2,roadEnd),project(7.2,roadStart),c],th.lights?"#7d7668":"#c3b9a2");
+
+ // خطوط الطريق المتقطعة
+ let startLine=Math.floor(player.z/90)*90;
+ for(let z=startLine;z<player.z+1100;z+=90){
   let p1=project(0,z),p2=project(0,z+38);
   if(p1&&p2){
-   ctx.strokeStyle="#f1e8c8";ctx.lineWidth=Math.max(1,p1.scale*.035);
+   ctx.strokeStyle=th.lights?"#d4c89a":"#f1e8c8";
+   ctx.lineWidth=Math.max(1,p1.scale*.035);
    ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
   }
  }
- // مباني
+
+ // دوار آرين ميركان (عند z=1050)
+ let r=project(0,1050);
+ if(r){
+  let radius=Math.max(5,r.scale*3.4);
+  ctx.fillStyle="#b6b5a7";ctx.beginPath();ctx.ellipse(r.x,r.y,radius*1.8,radius*.75,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#52734a";ctx.beginPath();ctx.ellipse(r.x,r.y,radius*1.2,radius*.5,0,0,Math.PI*2);ctx.fill();
+  // النصب التذكاري في الدوار
+  ctx.fillStyle="#e0d0b0";ctx.fillRect(r.x-radius*.14,r.y-radius*1.1,radius*.28,radius*1.1);
+  if(th.lights){
+   ctx.fillStyle="#ffdd88aa";ctx.beginPath();ctx.arc(r.x,r.y-radius*1.1,radius*.3,0,Math.PI*2);ctx.fill();
+  }
+ }
+
+ // المباني
  buildings.slice().sort((a,b)=>b.z-a.z).forEach(o=>{
-  let p=project(o.side*7,o.z);
+  let p=project(o.side*7.2,o.z);
   if(!p)return;
   let w=o.w*p.scale*.45,h=o.h*p.scale*.5;
   let x=p.x+(o.side<0?-w:0),y=p.y-h;
   if(w<1||w>W)return;
-  ctx.fillStyle="#756b5e";ctx.fillRect(x+4*p.scale,y+4*p.scale,w,h);
-  ctx.fillStyle=o.color;ctx.fillRect(x,y,w,h);
-  ctx.fillStyle="#746b5c";
+  ctx.fillStyle=th.lights?"#2a2622":"#756b5e";
+  ctx.fillRect(x+4*p.scale,y+4*p.scale,w,h);
+  ctx.fillStyle=th.lights?"#6e6456":o.color;
+  ctx.fillRect(x,y,w,h);
+  // النوافذ
+  ctx.fillStyle=(th.lights&&o.lit)?"#ffe082":"#5c5448";
   for(let ix=0;ix<3;ix++)for(let iy=0;iy<2;iy++){
    ctx.fillRect(x+w*(.18+ix*.28),y+h*(.2+iy*.36),Math.max(2,w*.12),Math.max(2,h*.15));
   }
-  ctx.fillStyle="#5c4a3a";ctx.fillRect(x+w*.4,y+h*.68,w*.2,h*.32);
+  ctx.fillStyle="#423428";ctx.fillRect(x+w*.4,y+h*.68,w*.2,h*.32);
  });
- // أشجار طبيعية غير نخيل
+
+ // الأشجار
  trees.forEach(o=>{
   let p=project(o.side*6.8,o.z);
   if(!p)return;
   let r=Math.max(2,p.scale*.55);
-  ctx.fillStyle="#594c36";ctx.fillRect(p.x-r*.18,p.y-r*.2,r*.36,r*1.1);
-  ctx.fillStyle="#47784c";ctx.beginPath();ctx.arc(p.x,p.y-r*.55,r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#4a3f2d";ctx.fillRect(p.x-r*.18,p.y-r*.2,r*.36,r*1.1);
+  ctx.fillStyle=th.lights?"#2d4f31":"#47784c";
+  ctx.beginPath();ctx.arc(p.x,p.y-r*.55,r,0,Math.PI*2);ctx.fill();
  });
- // سيارات متحركة
- traffic.forEach(car=>{
-  let p=project(car.x*4,car.z);
+
+ // السيارات
+ traffic.slice().sort((a,b)=>b.z-a.z).forEach(car=>{
+  let p=project(car.x*4.2,car.z);
   if(!p)return;
-  let w=Math.max(4,p.scale*.85),h=w*.55;
-  ctx.fillStyle="#20282b";ctx.fillRect(p.x-w/2,p.y-h/2,w,h);
+  let w=Math.max(4,p.scale*.9),h=w*.55;
+  ctx.fillStyle="#181e20";ctx.fillRect(p.x-w/2,p.y-h/2,w,h);
   ctx.fillStyle=car.color;ctx.fillRect(p.x-w*.43,p.y-h*.55,w*.86,h*.75);
-  ctx.fillStyle="#b9d8e5";ctx.fillRect(p.x-w*.23,p.y-h*.48,w*.46,h*.22);
-  ctx.fillStyle="#f6e5a0";ctx.fillRect(p.x-w*.4,p.y-h*.1,w*.12,h*.1);
-  ctx.fillRect(p.x+w*.28,p.y-h*.1,w*.12,h*.1);
+  ctx.fillStyle="#9ec5d6";ctx.fillRect(p.x-w*.23,p.y-h*.48,w*.46,h*.22);
+  // أضواء السيارة
+  ctx.fillStyle=th.lights?"#fff3b0":"#f6e5a0";
+  ctx.fillRect(p.x-w*.4,p.y-h*.1,w*.14,h*.12);
+  ctx.fillRect(p.x+w*.26,p.y-h*.1,w*.14,h*.12);
+  if(th.lights){
+   ctx.fillStyle="rgba(255, 245, 180, 0.25)";
+   ctx.beginPath();ctx.arc(p.x-w*.33,p.y,w*.25,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.arc(p.x+w*.33,p.y,w*.25,0,Math.PI*2);ctx.fill();
+  }
  });
- // دوار آرين ميركان في نهاية الشارع
- let r=project(0,1050);
- if(r){
-  let radius=Math.max(5,r.scale*3.2);
-  ctx.fillStyle="#b6b5a7";ctx.beginPath();ctx.ellipse(r.x,r.y,radius*1.7,radius*.7,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#64845c";ctx.beginPath();ctx.ellipse(r.x,r.y,radius*1.1,radius*.45,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#d6c6a5";ctx.fillRect(r.x-radius*.12,r.y-radius*.9,radius*.24,radius*.9);
- }
- // الشخصية في مقدمة الشاشة
- let px=W/2-player.x*8,py=H*.78;
- ctx.fillStyle="#1d2530";ctx.beginPath();ctx.ellipse(px,py+18,13,5,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#273c5c";ctx.fillRect(px-9,py-5,18,24);
- ctx.fillStyle="#d8ae86";ctx.beginPath();ctx.arc(px,py-13,8,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#252525";ctx.fillRect(px-8,py+16,7,10);ctx.fillRect(px+2,py+16,7,10);
 
- // تسمية
- ctx.fillStyle="#ffffffdd";ctx.font="bold 14px Arial";ctx.textAlign="center";
- ctx.fillText("شارع 48",W/2,H*.57);
+ // الشخصية وحركة المشي
+ let px=W/2-player.x*8;
+ let bob=Math.sin(player.walkCycle)*3;
+ let py=H*.78+bob;
+ ctx.fillStyle="rgba(0,0,0,0.35)";ctx.beginPath();ctx.ellipse(px,H*.78+20,14,5,0,0,Math.PI*2);ctx.fill();
+ // الأرجل
+ let legOffset=Math.sin(player.walkCycle)*4;
+ ctx.fillStyle="#222";
+ ctx.fillRect(px-8,py+15+legOffset,7,11);
+ ctx.fillRect(px+2,py+15-legOffset,7,11);
+ // الجسم
+ ctx.fillStyle="#273c5c";ctx.fillRect(px-10,py-6,20,23);
+ // الرأس
+ ctx.fillStyle="#d8ae86";ctx.beginPath();ctx.arc(px,py-14,8.5,0,Math.PI*2);ctx.fill();
 }
+
 function update(dt){
- let speed=running?190:105;
- if(keys.up)player.z+=speed*dt;
- if(keys.down)player.z-=speed*.65*dt;
- if(keys.left)player.x-=speed*.009*dt;
- if(keys.right)player.x+=speed*.009*dt;
- player.x=Math.max(-3,Math.min(3,player.x));
- traffic.forEach(car=>{
-  car.z-=car.speed*dt;
-  if(car.z<20)car.z=1300+Math.random()*300;
- });
-}
-function loop(t){
- let dt=Math.min((t-last)/1000||0,.04);last=t;
- if(document.getElementById("start").style.display==="none")update(dt);
- draw();requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
+ let isRunning=keys.run;
+ let speed=isRunning?210:110;
+ let moving=false;
 
-function bind(id,key){
- const el=document.getElementById(id);
- el.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true;});
- ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,e=>{keys[key]=false;}));
-}
-bind("up","up");bind("down","down");bind("left","left");bind("right","right");
-bind("run","run");
-addEventListener("keydown",e=>{
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
- if(e.key==="ArrowUp"||e.key==="w")keys.up=true;
- if(e.key==="ArrowDown"||e.key==="s")keys.down=true;
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
- if(e.key===" ")running=true;
-});
-addEventListener("keyup",e=>{
- if(e.key==="ArrowUp"||e.key==="w")keys.up=false;
- if(e.key==="ArrowDown"||e.key==="s")keys.down=false;
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
- if(e.key===" ")running=false;
-});
-document.getElementById("begin").onclick=()=>{
- document.getElementById("start").style.display="none";
-};
-function setLang(lang){
- const words={
- ar:["كوباني | شارع 48","مرحباً بك في كوباني.<br>تجول في المدينة واستكشف شارع 48 ودوار آرين ميركان.","ابدأ اللعبة","ركض"],
- ku:["Kobanê | Şeqama 48","Bi xêr hatî Kobanê.<br>Li bajêr bigere û Şeqama 48 bibîne.","Dest pê bike","Bazdan"],
- en:["Kobani | Street 48","Welcome to Kobani.<br>Explore Street 48 and Arin Mirkan Roundabout.","Start Game","Run"]
- };
- let w=words[lang]||words.ar;
- document.getElementById("place").textContent=w[0];
- document.getElementById("intro").innerHTML=w[1];
- document.getElementById("begin").textContent=w[2];
- document.getElementById("run").textContent=w[3];
-}
-</script>
-</body>
-</html>
+ if(keys.up){player.z+=speed*dt;moving=true;}
+ if(keys.down){player.z=Math.max(0,player.z-speed*.65*dt);moving=true;}
+ if(keys.left){player.x-=speed*.01*dt;moving=true;}
+ if(keys.right){player.x+=speed*.01*dt;moving=true;}
+
+ if(moving)player.walkCycle+=dt*(isRunning?18:11);
+ else player.walkCycle=0;
+
+ player.x=Math.max(-3.2,Math.min(3.2,player.x));
+
+ // تحديث السيارات
+ traffic.forEach(car=>{
+  car.z+=car.dir*car.speed*dt;
+  if(car.z<player.z-50)car.z=player.z+1200+Math.random()*300;
+  if(car.z>player.z+1500)car.z=player.z+100;
+ });
+
+ // توليد مباني وأشجار لا نهائية للأمام
+ let lastB=buildings[buildings.length-1];
+ if(lastB && lastB.z < player.z + 1500){
+  let i=buildings.length;
+  buildings.push({
+   side:i%2?1:-1,z:lastB.z+115,w:45+(i%3)*14,h:55+(i%4)*18,
