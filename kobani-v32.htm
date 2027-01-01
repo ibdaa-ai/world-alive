@@ -1,0 +1,520 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD ALIVE - KOBANI V32</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bb8d0;font-family:Arial;touch-action:none}
+#top{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;z-index:5;color:white;pointer-events:none;gap:6px}
+#top div{background:#101b32dd;padding:10px;border-radius:12px;border:1px solid #7185a5;font-size:12px}
+#status{position:fixed;top:58px;left:8px;z-index:5;color:white;background:#172a49dd;padding:7px 10px;border-radius:9px;font-size:12px}
+#controls{position:fixed;bottom:18px;left:15px;display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:5px;z-index:6}
+.ctrl{background:#263e65dd;border:1px solid white;border-radius:13px;color:white;font-size:23px;display:flex;align-items:center;justify-content:center;user-select:none}
+#up{grid-column:2;grid-row:1}
+#left{grid-column:1;grid-row:2}
+#down{grid-column:2;grid-row:2}
+#right{grid-column:3;grid-row:2}
+#run{position:fixed;bottom:38px;right:20px;width:75px;height:75px;border-radius:50%;background:#bd7135;border:2px solid white;color:white;font-size:17px;font-weight:bold;z-index:6;touch-action:none}
+</style>
+</head>
+<body>
+
+<div id="top">
+ <div>🌍 WORLD ALIVE – KOBANI V32</div>
+ <div>كوباني | شارع 48</div>
+</div>
+<div id="status">تحميل كوباني 3D...</div>
+
+<div id="controls">
+ <div class="ctrl" id="up">▲</div>
+ <div class="ctrl" id="left">◀</div>
+ <div class="ctrl" id="down">▼</div>
+ <div class="ctrl" id="right">▶</div>
+</div>
+<button id="run">ركض</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const status=document.getElementById("status");
+if(!window.THREE){
+ status.textContent="تعذر تحميل محرك 3D. تحقق من الإنترنت.";
+ return;
+}
+
+try{
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb8d0);
+scene.fog=new THREE.Fog(0x9bb8d0,90,260);
+
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,0.1,600
+);
+camera.position.set(0,5,30);
+
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,
+ powerPreference:"high-performance"
+});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setClearColor(0x9bb8d0);
+renderer.domElement.style.position="fixed";
+renderer.domElement.style.inset="0";
+renderer.domElement.style.zIndex="0";
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x77705a,2));
+const sun=new THREE.DirectionalLight(0xffffff,1.4);
+sun.position.set(-35,60,35);
+scene.add(sun);
+
+function material(color){
+ return new THREE.MeshStandardMaterial({color});
+}
+const M={
+ ground:material(0xb8ad91),
+ road:material(0x393d40),
+ line:material(0xe9e3d3),
+ sidewalk:material(0xc9c1ad),
+ grass:material(0x52734b),
+ leaves:material(0x477747),
+ trunk:material(0x765238),
+ glass:material(0x668b9c),
+ dark:material(0x303438),
+ stone:material(0xb8a78c),
+ white:material(0xe1d8c6),
+ statue:material(0xd0c8b7)
+};
+
+function box(w,h,d,mat,x,y,z){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ o.position.set(x,y,z);
+ scene.add(o);
+ return o;
+}
+
+function sphere(r,mat,x,y,z,sx=1,sy=1,sz=1){
+ const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),mat);
+ o.position.set(x,y,z);
+ o.scale.set(sx,sy,sz);
+ scene.add(o);
+ return o;
+}
+
+// أرض كوباني
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(320,360),M.ground
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.set(0,-0.13,-35);
+scene.add(ground);
+
+// شارع 48: طريق واسع باتجاهين
+box(16,0.09,300,M.road,0,0,-35);
+
+// جزيرة وسطية طويلة
+box(1.7,0.16,260,M.grass,0,0.08,-48);
+
+// حواف الجزيرة
+box(0.16,0.18,260,M.sidewalk,-0.9,0.1,-48);
+box(0.16,0.18,260,M.sidewalk,0.9,0.1,-48);
+
+// خطوط المسارات
+for(let z=-175;z<115;z+=10){
+ box(0.16,0.025,4,M.line,-4.1,0.06,z);
+ box(0.16,0.025,4,M.line,4.1,0.06,z);
+}
+
+// أرصفة جانبية
+box(2,0.15,300,M.sidewalk,-9.2,0.02,-35);
+box(2,0.15,300,M.sidewalk,9.2,0.02,-35);
+
+// دوار آرين ميركان عند تقاطع الشوارع
+box(190,0.09,14,M.road,0,0,-18);
+
+// جزيرة الدوار الدائرية
+const island=new THREE.Mesh(
+ new THREE.CylinderGeometry(8,8,0.55,64),
+ M.grass
+);
+island.position.set(0,0.22,-18);
+scene.add(island);
+
+// حافة حجرية دائرية
+const ring=new THREE.Mesh(
+ new THREE.TorusGeometry(8.1,0.22,8,64),M.sidewalk
+);
+ring.rotation.x=Math.PI/2;
+ring.position.set(0,0.52,-18);
+scene.add(ring);
+
+// منصة النصب
+const platform=new THREE.Mesh(
+ new THREE.CylinderGeometry(3.5,4,0.65,48),M.white
+);
+platform.position.set(0,0.75,-18);
+scene.add(platform);
+
+const base=new THREE.Mesh(
+ new THREE.BoxGeometry(2.2,0.65,2.2),M.stone
+);
+base.position.set(0,1.35,-18);
+scene.add(base);
+
+// نصب تذكاري رمزي مستوحى من الصورة
+const figure=new THREE.Group();
+const statueMat=M.statue;
+
+const body=new THREE.Mesh(
+ new THREE.CylinderGeometry(0.48,0.65,2.2,12),statueMat
+);
+body.position.y=2.65;
+figure.add(body);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(0.38,16,16),statueMat
+);
+head.position.y=4.05;
+figure.add(head);
+
+// جناحان مرفوعان
+const wing1=new THREE.Mesh(
+ new THREE.BoxGeometry(0.28,2.5,0.75),statueMat
+);
+wing1.position.set(-0.9,3.55,0);
+wing1.rotation.z=-0.42;
+figure.add(wing1);
+
+const wing2=wing1.clone();
+wing2.position.x=0.9;
+wing2.rotation.z=0.42;
+figure.add(wing2);
+
+figure.position.set(0,1.7,-18);
+scene.add(figure);
+
+// ممر الحديقة أمام النصب
+box(2.5,0.12,8,M.sidewalk,0,0.12,-6);
+for(let i=0;i<5;i++){
+ box(3.1,0.13,0.35,M.white,0,0.18,-10+i*0.8);
+}
+
+// شجيرات الدوار
+function shrub(x,z,size=1){
+ sphere(0.55,M.leaves,x,0.65,z,size,1,size);
+}
+for(let i=0;i<28;i++){
+ const a=i*Math.PI*2/28;
+ shrub(Math.cos(a)*6.5,-18+Math.sin(a)*6.5,0.85);
+}
+
+// أشجار شارع 48
+function tree(x,z){
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.16,0.23,2,8),M.trunk
+ );
+ trunk.position.set(x,1,z);
+ scene.add(trunk);
+ sphere(1.25,M.leaves,x,3,z,1.1,1.2,1.1);
+}
+
+for(let z=-160;z<100;z+=13){
+ tree(-1.9,z);
+ tree(1.9,z);
+}
+
+// شجيرات صغيرة وسط الجزيرة
+for(let z=-150;z<95;z+=8){
+ shrub(-0.55,z,0.55);
+ shrub(0.55,z+3,0.55);
+}
+
+// المباني الكوبانية
+const buildingColors=[
+ 0xc8b99c,0xb7aa91,0xd1c4aa,
+ 0xb9b39f,0xc4b79e,0xa99f8b
+];
+
+function building(x,z,w,h,d,color){
+ const wall=material(color);
+ box(w,h,d,wall,x,h/2,z);
+
+ for(let y=1.5;y<h-0.6;y+=2){
+  for(let xx=-w/2+1;xx<w/2-0.5;xx+=2){
+   box(0.9,0.9,0.07,M.glass,
+    x+xx,y,z+d/2+0.04);
+  }
+ }
+
+ box(1.1,2,0.08,M.dark,x,1,z+d/2+0.08);
+}
+
+for(let side of [-1,1]){
+ for(let i=0;i<18;i++){
+  const z=-165+i*16;
+  const x=side*(15+(i%3)*3);
+  const h=6+(i%4)*1.5;
+  building(x,z,10,h,10,
+   buildingColors[i%buildingColors.length]);
+ }
+}
+
+// محلات صغيرة قرب الدوار
+for(let side of [-1,1]){
+ for(let i=0;i<4;i++){
+  building(side*(15+i*8),-5,7,5,7,
+   buildingColors[(i+2)%buildingColors.length]);
+ }
+}
+
+// أعمدة إنارة
+function lamp(x,z){
+ box(0.12,5,0.12,M.dark,x,2.5,z);
+ box(1.2,0.12,0.25,M.dark,x,5,z);
+ sphere(0.18,M.white,x,4.9,z,1,0.5,1);
+}
+for(let z=-150;z<100;z+=22){
+ lamp(-10.5,z);
+ lamp(10.5,z);
+}
+
+// السيارات
+const traffic=[];
+const carColors=[0xb7b7b7,0x455b70,0x9c704b,0xa64f43,0xd0bd8a];
+
+function makeCar(x,z,color){
+ const car=new THREE.Group();
+ const paint=material(color);
+
+ const base=new THREE.Mesh(
+  new THREE.BoxGeometry(2.1,0.75,4),paint
+ );
+ base.position.y=0.65;
+ car.add(base);
+
+ const cabin=new THREE.Mesh(
+  new THREE.BoxGeometry(1.8,0.85,2),M.glass
+ );
+ cabin.position.set(0,1.35,-0.15);
+ car.add(cabin);
+
+ for(const wx of [-0.95,0.95]){
+  for(const wz of [-1.35,1.35]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.38,0.38,0.2,12),M.dark
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(wx,0.4,wz);
+   car.add(wheel);
+  }
+ }
+ car.position.set(x,0,z);
+ scene.add(car);
+ return car;
+}
+
+// سيارات الاتجاهين
+for(let i=0;i<8;i++){
+ const side=i<4?-1:1;
+ const x=side===-1?-5.7:5.7;
+ const car=makeCar(x,-130+(i%4)*55,carColors[i%5]);
+ traffic.push({
+  object:car,
+  speed:side===-1?13:-11,
+  direction:side
+ });
+}
+
+// بيك أب يشبه هايلكس
+function makePickup(x,z){
+ const car=new THREE.Group();
+ const paint=material(0x9c9b8b);
+ const base=new THREE.Mesh(
+  new THREE.BoxGeometry(2.2,0.75,4.5),paint
+ );
+ base.position.y=0.65;
+ car.add(base);
+
+ const cabin=new THREE.Mesh(
+  new THREE.BoxGeometry(1.9,1,1.9),M.glass
+ );
+ cabin.position.set(0,1.4,-0.8);
+ car.add(cabin);
+
+ const bed=new THREE.Mesh(
+  new THREE.BoxGeometry(1.8,0.5,1.5),M.dark
+ );
+ bed.position.set(0,1.05,1.25);
+ car.add(bed);
+
+ car.position.set(x,0,z);
+ scene.add(car);
+ return car;
+}
+
+const pickup=makePickup(-5.7,75);
+
+// دراجة نارية
+const bike=new THREE.Group();
+const frame=new THREE.Mesh(
+ new THREE.BoxGeometry(0.45,0.55,1.5),M.dark
+);
+frame.position.y=0.8;
+bike.add(frame);
+
+for(const z of [-0.65,0.65]){
+ const wheel=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.35,0.35,0.18,12),M.dark
+ );
+ wheel.rotation.z=Math.PI/2;
+ wheel.position.set(0,0.35,z);
+ bike.add(wheel);
+}
+bike.position.set(5.7,0,-110);
+scene.add(bike);
+
+// الشخصية
+const player=new THREE.Group();
+const shirt=material(0x315c91);
+const skin=material(0xd5aa84);
+const pants=material(0x30343a);
+
+const torso=new THREE.Mesh(
+ new THREE.BoxGeometry(0.7,1.1,0.4),shirt
+);
+torso.position.y=1.25;
+player.add(torso);
+
+const face=new THREE.Mesh(
+ new THREE.SphereGeometry(0.27,16,16),skin
+);
+face.position.y=2;
+player.add(face);
+
+const leg1=new THREE.Mesh(
+ new THREE.BoxGeometry(0.24,0.75,0.3),pants
+);
+leg1.position.set(-0.2,0.45,0);
+player.add(leg1);
+
+const leg2=leg1.clone();
+leg2.position.x=0.2;
+player.add(leg2);
+
+scene.add(player);
+player.position.set(0,0,20);
+
+// التحكم
+const keys={up:false,down:false,left:false,right:false,run:false};
+
+function bindButton(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys[key]=true;
+ });
+ const release=e=>{
+  e.preventDefault();
+  keys[key]=false;
+ };
+ el.addEventListener("pointerup",release);
+ el.addEventListener("pointercancel",release);
+ el.addEventListener("pointerleave",release);
+}
+bindButton("up","up");
+bindButton("down","down");
+bindButton("left","left");
+bindButton("right","right");
+bindButton("run","run");
+
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=true;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=true;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+ if(e.key==="Shift")keys.run=true;
+});
+window.addEventListener("keyup",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=false;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=false;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+ if(e.key==="Shift")keys.run=false;
+});
+
+// حركة وكاميرا خلف الشخصية
+const clock=new THREE.Clock();
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),0.05);
+
+ let forward=0,turn=0;
+ if(keys.up)forward=1;
+ if(keys.down)forward=-1;
+ if(keys.left)turn=1;
+ if(keys.right)turn=-1;
+
+ const speed=keys.run?10:5;
+
+ if(forward!==0){
+  player.position.x-=Math.sin(player.rotation.y)*forward*speed*dt;
+  player.position.z-=Math.cos(player.rotation.y)*forward*speed*dt;
+ }
+ if(turn!==0)player.rotation.y+=turn*2.2*dt;
+
+ // حدود الحركة
+ player.position.x=Math.max(-120,Math.min(120,player.position.x));
+ player.position.z=Math.max(-180,Math.min(110,player.position.z));
+
+ // حركة السيارات
+ for(const car of traffic){
+  car.object.position.z+=car.speed*dt;
+  if(car.object.position.z>115)car.object.position.z=-175;
+  if(car.object.position.z<-175)car.object.position.z=115;
+ }
+
+ // حركة البيك أب والدراجة
+ pickup.position.z-=8*dt;
+ if(pickup.position.z<-175)pickup.position.z=115;
+
+ bike.position.z+=7*dt;
+ if(bike.position.z>115)bike.position.z=-175;
+
+ // كاميرا خلف اللاعب
+ const angle=player.rotation.y;
+ const target=new THREE.Vector3(
+  player.position.x+Math.sin(angle)*8,
+  player.position.y+4.2,
+  player.position.z+Math.cos(angle)*8
+ );
+ camera.position.lerp(target,0.12);
+ camera.lookAt(
+  player.position.x,
+  player.position.y+1.25,
+  player.position.z
+ );
+
+ renderer.render(scene,camera);
+}
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+animate();
+status.textContent="كوباني V32 جاهزة - شارع 48";
+}catch(error){
+ console.error(error);
+ status.textContent="حدث خطأ. أرسل صورة الشاشة.";
+}
+})();
+</script>
+</body>
+</html>
