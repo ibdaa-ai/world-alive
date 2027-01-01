@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD ALIVE - KOBANI V18</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07182c;color:white;font-family:Arial;overflow:hidden}
+header{height:55px;background:#102b49;display:flex;align-items:center;justify-content:space-around}
+#city{display:block;width:100%;height:calc(100dvh - 125px);touch-action:none}
+footer{height:70px;background:#102b49;display:flex;align-items:center;justify-content:space-around}
+button{background:#1764a5;color:white;border:1px solid #65baff;border-radius:12px;padding:12px;font-size:17px;touch-action:none;user-select:none}
+#controls{position:fixed;bottom:85px;left:12px;display:grid;grid-template-columns:55px 55px 55px;gap:5px}
+#controls button{height:48px;padding:5px}
+#status{position:fixed;top:62px;right:10px;background:#07182ccc;padding:8px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+<span>🌍 WORLD ALIVE</span>
+<strong>KOBANI V18</strong>
+<select id="lang" onchange="changeLang()">
+<option value="ar">عربي</option>
+<option value="ku">Kurdî</option>
+<option value="en">English</option>
+</select>
+</header>
+<canvas id="city"></canvas>
+<div id="status">كوباني | شارع 48</div>
+<div id="controls">
+<button data-dir="up">▲</button>
+<button data-dir="left">◀</button>
+<button data-dir="right">▶</button>
+<button data-dir="down">▼</button>
+<button id="run">🏃 ركض</button>
+</div>
+<footer>
+<span>اضغط باستمرار للتحرك والركض</span>
+</footer>
+<script>
+const canvas=document.getElementById("city");
+const ctx=canvas.getContext("2d");
+let W,H;
+function resize(){
+const d=devicePixelRatio||1;
+W=innerWidth;H=innerHeight-125;
+canvas.width=W*d;canvas.height=H*d;
+ctx.setTransform(d,0,0,d,0,0);
+}
+addEventListener("resize",resize);resize();
+
+let player={x:W/2,y:H/2};
+let keys={up:false,down:false,left:false,right:false,run:false};
+let cars=[],buildings=[],trees=[];
+
+for(let i=0;i<18;i++){
+buildings.push({x:80+(i%6)*180,y:100+Math.floor(i/6)*500,w:110,h:85});
+}
+for(let i=0;i<30;i++){
+trees.push({x:50+i*65,y:160+(i%4)*120});
+}
