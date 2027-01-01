@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V8</title>
+<title>WORLD ALIVE - KOBANI V8.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#172b46;color:white;font-family:Arial;overflow:hidden;touch-action:none}
@@ -29,29 +29,27 @@ header{height:55px;background:#172b46;display:grid;place-items:center;font-weigh
 button{border:0;border-radius:12px;background:#263f61;color:white;font-size:24px;padding:12px;touch-action:none}
 #run{font-size:13px;background:#16865b}
 #run.active{background:#e08a24}
+#speed{position:absolute;top:58px;right:10px;background:#142b45dd;padding:8px 12px;border-radius:10px;z-index:8}
 </style>
 </head>
 <body>
-<header>🌍 WORLD ALIVE – KOBANI V8</header>
+<header>🌍 WORLD ALIVE – KOBANI V8.1</header>
 <div id="scene">
 <div id="city">
-<div class="building b1"></div>
-<div class="building b2"></div>
-<div class="building b3"></div>
-<div class="building b4"></div>
-<div class="tree t1"></div>
-<div class="tree t2"></div>
-<div class="tree t3"></div>
+<div class="building b1"></div><div class="building b2"></div>
+<div class="building b3"></div><div class="building b4"></div>
+<div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div>
 <div class="road mainroad"><div class="line"></div></div>
 <div class="road sideRoad"></div>
 <div id="roundabout"></div>
 <div id="player">🧍</div>
 </div>
 <div id="label">كوباني | شارع 48</div>
+<div id="speed">🚶 مشي</div>
 <div id="controls">
 <div></div><button data-dir="up">▲</button><div></div>
 <button data-dir="left">◀</button>
-<button id="run">ركض</button>
+<button id="run">🏃 ركض</button>
 <button data-dir="right">▶</button>
 <div></div><button data-dir="down">▼</button><div></div>
 </div>
@@ -59,79 +57,81 @@ button{border:0;border-radius:12px;background:#263f61;color:white;font-size:24px
 <script>
 const player=document.getElementById('player');
 const runButton=document.getElementById('run');
+const speedLabel=document.getElementById('speed');
+
 let x=50,y=70;
 let running=false;
 let moving={up:false,down:false,left:false,right:false};
-let lastTime=0;
+
 function draw(){
-player.style.left=x+'%';
-player.style.top=y+'%';
+ player.style.left=x+'%';
+ player.style.top=y+'%';
 }
-function startMove(direction){
-moving[direction]=true;
+
+function moveFrame(){
+ let dx=0,dy=0;
+ if(moving.left)dx--;
+ if(moving.right)dx++;
+ if(moving.up)dy--;
+ if(moving.down)dy++;
+
+ if(dx!==0||dy!==0){
+  let speed=running?1.6:0.4;
+  let length=Math.hypot(dx,dy);
+  x+=dx/length*speed;
+  y+=dy/length*speed;
+  x=Math.max(3,Math.min(97,x));
+  y=Math.max(5,Math.min(95,y));
+  draw();
+ }
+ requestAnimationFrame(moveFrame);
 }
-function stopMove(direction){
-moving[direction]=false;
+
+function setRun(value){
+ running=value;
+ runButton.classList.toggle('active',running);
+ runButton.textContent=running?'🏃 ركض سريع':'🏃 ركض';
+ speedLabel.textContent=running?'🏃 ركض سريع':'🚶 مشي';
 }
-function update(time){
-if(!lastTime)lastTime=time;
-const dt=Math.min((time-lastTime)/16.67,3);
-lastTime=time;
-let dx=0,dy=0;
-if(moving.left)dx--;
-if(moving.right)dx++;
-if(moving.up)dy--;
-if(moving.down)dy++;
-if(dx||dy){
-const speed=running?0.65:0.22;
-const length=Math.hypot(dx,dy);
-x+=dx/length*speed*dt;
-y+=dy/length*speed*dt;
-x=Math.max(3,Math.min(97,x));
-y=Math.max(5,Math.min(95,y));
-draw();
-}
-requestAnimationFrame(update);
-}
+
 document.querySelectorAll('[data-dir]').forEach(button=>{
-const direction=button.dataset.dir;
-button.addEventListener('pointerdown',e=>{
-e.preventDefault();
-button.setPointerCapture(e.pointerId);
-startMove(direction);
+ const dir=button.dataset.dir;
+ button.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  button.setPointerCapture(e.pointerId);
+  moving[dir]=true;
+ });
+ function stop(){moving[dir]=false;}
+ button.addEventListener('pointerup',stop);
+ button.addEventListener('pointercancel',stop);
+ button.addEventListener('lostpointercapture',stop);
 });
-button.addEventListener('pointerup',()=>stopMove(direction));
-button.addEventListener('pointercancel',()=>stopMove(direction));
-button.addEventListener('lostpointercapture',()=>stopMove(direction));
-});
+
 runButton.addEventListener('pointerdown',e=>{
-e.preventDefault();
-running=true;
-runButton.classList.add('active');
-runButton.textContent='🏃 يركض';
+ e.preventDefault();
+ runButton.setPointerCapture(e.pointerId);
+ setRun(true);
 });
-function stopRun(){
-running=false;
-runButton.classList.remove('active');
-runButton.textContent='ركض';
-}
+function stopRun(){setRun(false);}
 runButton.addEventListener('pointerup',stopRun);
 runButton.addEventListener('pointercancel',stopRun);
 runButton.addEventListener('lostpointercapture',stopRun);
+
 document.addEventListener('keydown',e=>{
-const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
-if(keys[e.key]){
-e.preventDefault();
-startMove(keys[e.key]);
-}
-if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=true;
+ const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+ if(keys[e.key]){
+  e.preventDefault();
+  moving[keys[e.key]]=true;
+ }
+ if(e.key==='Shift')setRun(true);
 });
 document.addEventListener('keyup',e=>{
-const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
-if(keys[e.key])stopMove(keys[e.key]);
-if(e.code==='ShiftLeft'||e.code==='ShiftRight')stopRun();
+ const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+ if(keys[e.key])moving[keys[e.key]]=false;
+ if(e.key==='Shift')setRun(false);
 });
-requestAnimationFrame(update);
+
+requestAnimationFrame(moveFrame);
 </script>
 </body>
 </html>
