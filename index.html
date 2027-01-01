@@ -4,11 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V39</title>
+<title>WORLD ALIVE - KOBANI V40</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a5b88b;font-family:Arial}
-canvas{width:100%;height:100%;display:block;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
 #top{position:fixed;top:8px;left:8px;right:8px;z-index:2;background:#10233be8;color:white;padding:10px;border-radius:12px;text-align:center;font-weight:bold}
 #controls{position:fixed;bottom:18px;left:15px;right:15px;display:none;justify-content:space-between;align-items:end;z-index:3;pointer-events:none}
 .pad{display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:48px 48px 48px;gap:4px;pointer-events:auto}
@@ -25,14 +25,13 @@ button{border:1px solid #ffffff88;border-radius:12px;background:#102b4ddd;color:
 #select p{margin:5px 0 20px;color:#dce7f3}
 .cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%;max-width:500px}
 .choice{width:30%;min-width:100px;max-width:145px;background:#ffffff16;border:2px solid #8295b0;border-radius:15px;padding:12px 5px;color:white;font-size:14px}
-.choice .person{font-size:48px;display:block;margin:5px}
-.choice:active{background:#386b8d}
+.personIcon{font-size:48px;display:block;margin:5px}
 #start{margin-top:22px;padding:13px 35px;background:#087d62;font-size:19px;border:0;border-radius:12px}
 #selected{margin-top:12px;color:#f4d57a}
 </style>
 </head>
 <body>
-<div id="top">🌍 WORLD ALIVE – KOBANI V39<br>كوباني | شارع 48</div>
+<div id="top">🌍 WORLD ALIVE – KOBANI V40<br>كوباني | شارع 48</div>
 <canvas id="game"></canvas>
 
 <div id="controls">
@@ -51,16 +50,13 @@ button{border:1px solid #ffffff88;border-radius:12px;background:#102b4ddd;color:
  <p>اختر شخصيتك قبل دخول المدينة</p>
  <div class="cards">
   <button class="choice" data-type="boy">
-   <span class="person">🧑🏻</span>
-   شاب من كوباني
+   <span class="personIcon">🧑🏻</span>شاب من كوباني
   </button>
   <button class="choice" data-type="girl">
-   <span class="person">👩🏻</span>
-   بنت بالزي الكردي
+   <span class="personIcon">👩🏻</span>بنت بالزي الكردي
   </button>
   <button class="choice" data-type="woman">
-   <span class="person">👩🏽</span>
-   امرأة من كوباني
+   <span class="personIcon">👩🏽</span>امرأة من كوباني
   </button>
  </div>
  <div id="selected">اختر شخصية</div>
@@ -77,18 +73,20 @@ function resize(){
  canvas.width=W*D;canvas.height=H*D;
  ctx.setTransform(D,0,0,D,0,0);
 }
-addEventListener("resize",resize);resize();
+addEventListener("resize",resize);
+resize();
 
 let chosen="boy";
 let started=false;
-const player={x:0,y:0,step:0};
+const player={x:0,y:0,step:0,face:0};
+const camera={x:0,y:0};
 const keys={up:false,down:false,left:false,right:false,run:false};
 
 document.querySelectorAll(".choice").forEach(btn=>{
  btn.onclick=()=>{
   chosen=btn.dataset.type;
   document.getElementById("selected").textContent=
-   "الشخصية المختارة: "+btn.innerText.trim();
+  "الشخصية المختارة: "+btn.innerText.trim();
   document.querySelectorAll(".choice").forEach(b=>b.style.borderColor="#8295b0");
   btn.style.borderColor="#f4d57a";
  };
@@ -101,12 +99,12 @@ document.getElementById("start").onclick=()=>{
 };
 
 const people=[];
-for(let i=0;i<30;i++){
+for(let i=0;i<32;i++){
  people.push({
-  x:-1050+Math.random()*2100,
-  y:(Math.random()<.5?-1:1)*(165+Math.random()*300),
+  x:-1100+Math.random()*2200,
+  y:(Math.random()<.5?-1:1)*(165+Math.random()*350),
   phase:Math.random()*6.28,
-  speed:.25+Math.random()*.45,
+  speed:.25+Math.random()*.4,
   color:["#294b68","#a94d35","#426447","#65517a","#bd8d55"][i%5],
   skin:["#d5a078","#bc805e","#e1b28c"][i%3],
   direction:Math.random()<.5?1:-1
@@ -114,18 +112,26 @@ for(let i=0;i<30;i++){
 }
 const cars=[];
 for(let i=0;i<12;i++){
- cars.push({x:-1100+i*190,y:i%2?75:-75,speed:i%2?1.1:-1.25,
- color:["#e5e5e5","#315b83","#b9a15b","#7c3434","#555b60"][i%5]});
+ cars.push({
+  x:-1100+i*190,y:i%2?75:-75,
+  speed:i%2?1.1:-1.25,
+  color:["#e5e5e5","#315b83","#b9a15b","#7c3434","#555b60"][i%5]
+ });
 }
 const buildings=[];
-for(let x=-1100;x<1200;x+=190){
+for(let x=-1200;x<1300;x+=190){
  buildings.push({x,y:-360,w:125,h:135,c:"#d5c2a0"});
  buildings.push({x:x+65,y:290,w:125,h:135,c:"#c6b59b"});
 }
 
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function rect(x,y,w,h,c){
+ ctx.fillStyle=c;ctx.fillRect(x,y,w,h);
+}
 function circle(x,y,r,c){
- ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();
+ ctx.beginPath();
+ ctx.arc(x,y,r,0,Math.PI*2);
+ ctx.fillStyle=c;
+ ctx.fill();
 }
 function building(b){
  rect(b.x,b.y,b.w,b.h,"#897761");
@@ -134,6 +140,7 @@ function building(b){
  rect(b.x+80,b.y+22,27,30,"#55788b");
  rect(b.x+48,b.y+80,30,55,"#71513d");
  rect(b.x-4,b.y-9,b.w+8,13,"#77644f");
+ rect(b.x+10,b.y+b.h-5,b.w-20,5,"#a18d75");
 }
 function tree(x,y){
  rect(x-4,y,8,25,"#75533b");
@@ -147,48 +154,60 @@ function drawPerson(x,y,p,main=false){
  const swing=Math.sin(p.phase||p.step||0)*4;
  const skin=p.skin||"#c58d68";
  let shirt=p.color||"#315b68";
+
  if(main){
   if(chosen==="boy")shirt="#315b83";
   if(chosen==="girl")shirt="#b23e58";
   if(chosen==="woman")shirt="#704b83";
  }
+
  ctx.fillStyle="#0004";
- ctx.beginPath();ctx.ellipse(0,5,12,5,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();
+ ctx.ellipse(0,5,12,5,0,0,Math.PI*2);
+ ctx.fill();
 
  // الساقان
- ctx.strokeStyle="#303744";ctx.lineWidth=main?6:4;ctx.lineCap="round";
+ ctx.strokeStyle="#303744";
+ ctx.lineWidth=main?6:4;
+ ctx.lineCap="round";
  ctx.beginPath();
- ctx.moveTo(-3,-9);ctx.lineTo(-5+swing,-1);
- ctx.moveTo(3,-9);ctx.lineTo(5-swing,-1);
+ ctx.moveTo(-3,-9);
+ ctx.lineTo(-5+swing,-1);
+ ctx.moveTo(3,-9);
+ ctx.lineTo(5-swing,-1);
  ctx.stroke();
 
  // الجسم
  rect(-7,-28,14,20,shirt);
 
- // الزي التقليدي للبنت
+ // ملابس تقليدية مبسطة
  if(main&&chosen==="girl"){
   ctx.fillStyle="#b23e58";
   ctx.beginPath();
-  ctx.moveTo(-7,-26);ctx.lineTo(-13,-3);ctx.lineTo(13,-3);ctx.lineTo(7,-26);
+  ctx.moveTo(-7,-26);
+  ctx.lineTo(-13,-3);
+  ctx.lineTo(13,-3);
+  ctx.lineTo(7,-26);
   ctx.fill();
   rect(-8,-30,16,4,"#e5bd43");
  }
  if(main&&chosen==="woman"){
   rect(-8,-28,16,22,"#704b83");
-  rect(-8,-39,16,5,"#704b83");
  }
 
  // الذراعان
- ctx.strokeStyle=shirt;ctx.lineWidth=main?5:3;
+ ctx.strokeStyle=shirt;
+ ctx.lineWidth=main?5:3;
  ctx.beginPath();
- ctx.moveTo(-6,-24);ctx.lineTo(-10-swing/2,-14);
- ctx.moveTo(6,-24);ctx.lineTo(10+swing/2,-14);
+ ctx.moveTo(-6,-24);
+ ctx.lineTo(-10-swing/2,-14);
+ ctx.moveTo(6,-24);
+ ctx.lineTo(10+swing/2,-14);
  ctx.stroke();
 
  circle(0,-35,main?8:6,skin);
 
  if(main&&chosen!=="boy"){
-  // غطاء رأس مبسط
   circle(0,-39,9,chosen==="girl"?"#d5a33d":"#704b83");
   circle(0,-34,6,skin);
  }else{
@@ -196,81 +215,118 @@ function drawPerson(x,y,p,main=false){
  }
  ctx.restore();
 }
-function car(c){
+function drawCar(c){
  rect(c.x-25,c.y-13,50,26,c.color);
  rect(c.x-14,c.y-10,28,20,"#7896a8");
  rect(c.x-20,c.y-15,11,4,"#252525");
  rect(c.x+9,c.y-15,11,4,"#252525");
  rect(c.x-20,c.y+11,11,4,"#252525");
  rect(c.x+9,c.y+11,11,4,"#252525");
+ rect(c.x+20,c.y-7,4,5,"#f4df9a");
+ rect(c.x-24,c.y-7,4,5,"#f4df9a");
 }
 function world(){
- rect(-2500,-1800,5000,3600,"#a5b88b");
- // شارع 48 باتجاهين
- rect(-2500,-140,5000,280,"#55595c");
- rect(-2500,-155,5000,15,"#c6bba6");
- rect(-2500,140,5000,15,"#c6bba6");
- rect(-2500,-5,5000,10,"#e8dfb8");
- for(let x=-2400;x<2500;x+=110)rect(x,-2,58,4,"#eee5bd");
+ rect(-3000,-2000,6000,4000,"#a5b88b");
 
- // دوار آرين ميركان - تمثيل تقريبي
+ // شارع 48 باتجاهين
+ rect(-3000,-140,6000,280,"#55595c");
+ rect(-3000,-155,6000,15,"#c6bba6");
+ rect(-3000,140,6000,15,"#c6bba6");
+ rect(-3000,-5,6000,10,"#e8dfb8");
+ for(let x=-2900;x<3000;x+=110){
+  rect(x,-2,58,4,"#eee5bd");
+ }
+
+ // ممرات المشاة
+ for(let x=-120;x<130;x+=30){
+  rect(x,-135,15,28,"#f2eee0");
+  rect(x,107,15,28,"#f2eee0");
+ }
+
+ // دوار آرين ميركان، تمثيل تقريبي
  circle(0,0,83,"#777b77");
  circle(0,0,69,"#c8c0a6");
  circle(0,0,53,"#47764b");
  circle(0,0,17,"#d4c8ad");
 
  buildings.forEach(building);
- for(let x=-1050;x<1100;x+=125){
-  tree(x,-190);tree(x+48,190);
+ for(let x=-1150;x<1200;x+=125){
+  tree(x,-190);
+  tree(x+48,190);
  }
- cars.forEach(car);
+ cars.forEach(drawCar);
  people.forEach(p=>drawPerson(p.x,p.y,p));
 }
 function update(){
  if(!started)return;
+
  const speed=keys.run?4.2:2.2;
  let dx=0,dy=0;
+
  if(keys.up)dy-=speed;
  if(keys.down)dy+=speed;
  if(keys.left)dx-=speed;
  if(keys.right)dx+=speed;
+
  if(dx||dy){
-  player.x+=dx;player.y+=dy;player.step+=.22;
+  player.x+=dx;
+  player.y+=dy;
+  player.step+=.22;
+  if(Math.abs(dx)>Math.abs(dy))player.face=dx>0?1:3;
+  else player.face=dy>0?2:0;
  }
+
+ player.x=Math.max(-2600,Math.min(2600,player.x));
+ player.y=Math.max(-1700,Math.min(1700,player.y));
+
  people.forEach(p=>{
   p.x+=p.direction*p.speed;
   p.phase+=.06;
-  if(p.x>1100)p.x=-1100;
-  if(p.x<-1100)p.x=1100;
+  if(p.x>1200)p.x=-1200;
+  if(p.x<-1200)p.x=1200;
  });
+
  cars.forEach(c=>{
   c.x+=c.speed;
-  if(c.x>1200)c.x=-1200;
-  if(c.x<-1200)c.x=1200;
+  if(c.x>1300)c.x=-1300;
+  if(c.x<-1300)c.x=1300;
  });
+
+ // الكاميرا تتبع الشخصية بسلاسة
+ camera.x+=(player.x-camera.x)*.12;
+ camera.y+=(player.y-camera.y)*.12;
 }
 function frame(){
  update();
  ctx.clearRect(0,0,W,H);
  ctx.save();
- ctx.translate(W/2-player.x,H/2-player.y);
+ ctx.translate(W/2-camera.x,H/2-camera.y);
  world();
- if(started)drawPerson(player.x,player.y,{step:player.step},true);
+
+ if(started){
+  drawPerson(player.x,player.y,{step:player.step},true);
+ }
  ctx.restore();
  requestAnimationFrame(frame);
 }
+
 function bind(id,key){
  const el=document.getElementById(id);
  el.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[key]=true;
+  e.preventDefault();
+  keys[key]=true;
   el.setPointerCapture(e.pointerId);
  });
- ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>
-  el.addEventListener(ev,()=>keys[key]=false)
- );
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
+  el.addEventListener(ev,()=>keys[key]=false);
+ });
 }
-bind("up","up");bind("down","down");
-bind("left","left");bind("right","right");bind("run","run");
+bind("up","up");
+bind("down","down");
+bind("left","left");
+bind("right","right");
+bind("run","run");
+
 addEventListener("keydown",e=>{
  if(e.key==="ArrowUp")keys.up=true;
  if(e.key==="ArrowDown")keys.down=true;
