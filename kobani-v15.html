@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -22,7 +23,7 @@ button{border:1px solid #ffffff88;background:#263f59;color:white;border-radius:1
 <body>
 <header>
 <h3>🌍 WORLD ALIVE - KOBANI V15</h3>
-<select id="lang">
+<select id="lang" onchange="language()">
 <option value="ar">عربي</option>
 <option value="ku">Kurdî</option>
 <option value="en">English</option>
@@ -40,22 +41,26 @@ button{border:1px solid #ffffff88;background:#263f59;color:white;border-radius:1
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-let W=2400,H=1800;
+const W=2400,H=1800;
 let vw=innerWidth,vh=innerHeight-48;
+let dpr=Math.min(window.devicePixelRatio||1,2);
 let player={x:1200,y:1120};
 let camera={x:0,y:0};
 let keys={up:false,down:false,left:false,right:false};
 let running=false;
+
 function resize(){
 vw=innerWidth;
 vh=innerHeight-48;
-canvas.width=vw*devicePixelRatio;
-canvas.height=vh*devicePixelRatio;
+dpr=Math.min(window.devicePixelRatio||1,2);
+canvas.width=Math.floor(vw*dpr);
+canvas.height=Math.floor(vh*dpr);
 canvas.style.width=vw+"px";
 canvas.style.height=vh+"px";
 }
 addEventListener("resize",resize);
 resize();
+
 const buildings=[
 [120,140,220,150],[430,150,190,160],
 [720,130,240,180],[1530,140,230,160],
@@ -67,9 +72,11 @@ const buildings=[
 [1450,1450,180,130],[800,570,170,130],
 [1450,570,190,140],[800,1300,190,140]
 ];
+
 const trees=[];
 for(let y=100;y<1750;y+=140)trees.push([70,y],[2330,y]);
 for(let x=350;x<2100;x+=190)trees.push([x,440],[x,1480]);
+
 const cars=[
 {x:600,y:520,color:"#dedede"},
 {x:850,y:520,color:"#c4b8a1"},
@@ -77,6 +84,7 @@ const cars=[
 {x:900,y:1510,color:"#d4a15c"},
 {x:1900,y:1120,color:"#9da8b2"}
 ];
+
 const people=[
 {x:700,y:690,color:"#d7b18b"},
 {x:1500,y:700,color:"#b9a2d0"},
@@ -85,10 +93,12 @@ const people=[
 {x:1900,y:1000,color:"#c9a18b"},
 {x:500,y:1100,color:"#b8c5d5"}
 ];
+
 function rect(x,y,w,h,color){
 ctx.fillStyle=color;
 ctx.fillRect(x,y,w,h);
 }
+
 function drawBuilding(b){
 let [x,y,w,h]=b;
 rect(x,y,w,h,"#897a68");
@@ -100,6 +110,7 @@ rect(xx,y+h-65,25,28,"#536b78");
 }
 rect(x+w/2-20,y+h-43,40,43,"#69513f");
 }
+
 function drawTree(t){
 rect(t[0]-5,t[1],10,25,"#76533c");
 ctx.fillStyle="#4b754b";
@@ -107,6 +118,7 @@ ctx.beginPath();
 ctx.arc(t[0],t[1],23,0,Math.PI*2);
 ctx.fill();
 }
+
 function drawCar(c){
 ctx.fillStyle=c.color;
 ctx.fillRect(c.x-37,c.y-19,74,38);
@@ -116,106 +128,94 @@ ctx.fillStyle="#222";
 ctx.fillRect(c.x-29,c.y-22,14,5);
 ctx.fillRect(c.x+15,c.y-22,14,5);
 }
+
 function drawPerson(p){
 ctx.fillStyle=p.color;
 ctx.beginPath();
 ctx.arc(p.x,p.y,9,0,Math.PI*2);
 ctx.fill();
 rect(p.x-7,p.y+8,14,23,"#455c80");
-}function drawRoads(){
-  rect(0,760,W,250,"#45494b");
-  rect(0,875,W,8,"#e8dfbd");
-  rect(0,890,W,8,"#e8dfbd");
+}
 
-  rect(1080,0,240,H,"#45494b");
-  rect(1195,0,8,H,"#e8dfbd");
-  rect(1210,0,8,H,"#e8dfbd");
-
-  drawRoundabout();
+function drawRoads(){
+rect(0,760,W,250,"#45494b");
+rect(0,875,W,8,"#e8dfbd");
+rect(0,890,W,8,"#e8dfbd");
+rect(1080,0,240,H,"#45494b");
+rect(1195,0,8,H,"#e8dfbd");
+rect(1210,0,8,H,"#e8dfbd");
+drawRoundabout();
 }
 
 function drawRoundabout(){
-  ctx.fillStyle="#55585a";
-  ctx.beginPath();
-  ctx.arc(1200,885,180,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#78916a";
-  ctx.beginPath();
-  ctx.arc(1200,885,120,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#d6c6a5";
-  ctx.beginPath();
-  ctx.arc(1200,885,65,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#65503d";
-  ctx.fillRect(1180,850,40,70);
+ctx.fillStyle="#55585a";
+ctx.beginPath();
+ctx.arc(1200,885,180,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle="#78916a";
+ctx.beginPath();
+ctx.arc(1200,885,120,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle="#d6c6a5";
+ctx.beginPath();
+ctx.arc(1200,885,65,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle="#65503d";
+ctx.fillRect(1180,850,40,70);
 }
 
 function drawPlayer(){
-  ctx.fillStyle="#263b58";
-  ctx.beginPath();
-  ctx.arc(player.x,player.y,13,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#e4bd91";
-  ctx.beginPath();
-  ctx.arc(player.x,player.y-18,9,0,Math.PI*2);
-  ctx.fill();
+ctx.fillStyle="#263b58";
+ctx.beginPath();
+ctx.arc(player.x,player.y,13,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle="#e4bd91";
+ctx.beginPath();
+ctx.arc(player.x,player.y-18,9,0,Math.PI*2);
+ctx.fill();
 }
 
 function draw(){
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,vw,vh);
+ctx.setTransform(dpr,0,0,dpr,0,0);
+ctx.clearRect(0,0,vw,vh);
 
-  camera.x=player.x-vw/2;
-  camera.y=player.y-vh/2;
+camera.x=Math.max(0,Math.min(W-vw,player.x-vw/2));
+camera.y=Math.max(0,Math.min(H-vh,player.y-vh/2));
 
-  camera.x=Math.max(0,Math.min(W-vw,camera.x));
-  camera.y=Math.max(0,Math.min(H-vh,camera.y));
+ctx.save();
+ctx.translate(-camera.x,-camera.y);
+rect(0,0,W,H,"#a99d83");
+drawRoads();
+buildings.forEach(drawBuilding);
+trees.forEach(drawTree);
+cars.forEach(drawCar);
+people.forEach(drawPerson);
+drawPlayer();
+ctx.restore();
 
-  ctx.save();
-  ctx.translate(-camera.x,-camera.y);
-
-  rect(0,0,W,H,"#a99d83");
-
-  drawRoads();
-
-  buildings.forEach(drawBuilding);
-  trees.forEach(drawTree);
-  cars.forEach(drawCar);
-  people.forEach(drawPerson);
-
-  drawPlayer();
-
-  ctx.restore();
-  requestAnimationFrame(draw);
+requestAnimationFrame(draw);
 }
 
 function move(){
-  let speed=running?6:3;
-  if(keys.up)player.y-=speed;
-  if(keys.down)player.y+=speed;
-  if(keys.left)player.x-=speed;
-  if(keys.right)player.x+=speed;
-
-  player.x=Math.max(20,Math.min(W-20,player.x));
-  player.y=Math.max(20,Math.min(H-20,player.y));
-
-  requestAnimationFrame(move);
+let speed=running?6:3;
+if(keys.up)player.y-=speed;
+if(keys.down)player.y+=speed;
+if(keys.left)player.x-=speed;
+if(keys.right)player.x+=speed;
+player.x=Math.max(20,Math.min(W-20,player.x));
+player.y=Math.max(20,Math.min(H-20,player.y));
+requestAnimationFrame(move);
 }
 
 function bindButton(id,key){
-  const button=document.getElementById(id);
-  button.addEventListener("pointerdown",e=>{
-    e.preventDefault();
-    keys[key]=true;
-  });
-  ["pointerup","pointercancel","pointerleave"].forEach(event=>{
-    button.addEventListener(event,()=>keys[key]=false);
-  });
+const button=document.getElementById(id);
+button.addEventListener("pointerdown",e=>{
+e.preventDefault();
+keys[key]=true;
+});
+["pointerup","pointercancel","pointerleave"].forEach(event=>{
+button.addEventListener(event,()=>keys[key]=false);
+});
 }
 
 bindButton("up","up");
@@ -226,22 +226,22 @@ bindButton("right","right");
 const runButton=document.getElementById("run");
 runButton.addEventListener("pointerdown",()=>running=true);
 ["pointerup","pointercancel","pointerleave"].forEach(event=>{
-  runButton.addEventListener(event,()=>running=false);
+runButton.addEventListener(event,()=>running=false);
 });
 
 function language(){
-  const lang=document.getElementById("lang").value;
-  const info=document.getElementById("info");
-  if(lang==="ar"){
-    info.innerHTML="كوباني | شارع 48<br>مدينة حية";
-    runButton.textContent="ركض";
-  }else if(lang==="ku"){
-    info.innerHTML="Kobanê | Şeqama 48<br>Bajar";
-    runButton.textContent="Bazdan";
-  }else{
-    info.innerHTML="Kobani | Street 48<br>Living City";
-    runButton.textContent="Run";
-  }
+const lang=document.getElementById("lang").value;
+const info=document.getElementById("info");
+if(lang==="ar"){
+info.innerHTML="كوباني | شارع 48<br>مدينة حية";
+runButton.textContent="ركض";
+}else if(lang==="ku"){
+info.innerHTML="Kobanê | Şeqama 48<br>Bajar";
+runButton.textContent="Bazdan";
+}else{
+info.innerHTML="Kobani | Street 48<br>Living City";
+runButton.textContent="Run";
+}
 }
 
 draw();
