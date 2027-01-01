@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V42</title>
+<title>WORLD ALIVE - KOBANI V43</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#aeb9aa;font-family:Arial}
@@ -13,17 +14,48 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 button{border:1px solid #fff8;border-radius:13px;background:#172b50e8;color:white;font-size:23px;width:55px;height:55px;touch-action:none}
 #run{position:fixed;bottom:28px;right:22px;width:76px;height:65px;font-size:15px}
 #note{position:fixed;bottom:5px;right:0;left:0;text-align:center;color:white;font-size:11px;pointer-events:none}
+#choose{position:fixed;inset:0;background:linear-gradient(#14243bf2,#283b48f5);z-index:10;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15px;overflow:auto}
+#choose h2{margin:5px;font-size:23px;text-align:center}
+#choose p{margin:8px 0 15px}
+#peopleChoices{display:grid;grid-template-columns:repeat(2,minmax(125px,1fr));gap:10px;width:min(440px,100%)}
+.personChoice{height:145px;width:100%;background:#ffffff18;border:2px solid #ffffff55;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;color:white}
+.personChoice.selected{border:3px solid #e8c65c;background:#ffffff30}
+.avatar{font-size:52px;margin-bottom:8px}
+#start{margin-top:17px;width:min(300px,90%);height:52px;background:#bd943c;font-size:19px;font-weight:bold}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-<div id="top">🌍 WORLD ALIVE – KOBANI V42<br>كوباني | شارع 48</div>
+<div id="top">🌍 WORLD ALIVE – KOBANI V43<br>كوباني | شارع 48</div>
 <canvas id="game"></canvas>
+
 <div id="controls">
 <div></div><button data-k="up">▲</button><div></div>
 <button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button>
 </div>
 <button id="run">ركض</button>
 <div id="note">استكشف شوارع كوباني</div>
+
+<div id="choose">
+<h2>🌍 WORLD ALIVE – KOBANI V43</h2>
+<p>اختر شخصيتك لدخول المدينة</p>
+<div id="peopleChoices">
+<button class="personChoice selected" data-type="ypg">
+<span class="avatar">🧑🏻</span>شاب بلباس YPG
+</button>
+<button class="personChoice" data-type="ypj">
+<span class="avatar">👩🏻</span>فتاة بلباس YPJ
+</button>
+<button class="personChoice" data-type="civil">
+<span class="avatar">🧔🏻</span>شاب مدني من كوباني
+</button>
+<button class="personChoice" data-type="traditional">
+<span class="avatar">👩🏻</span>فتاة بالزي الكردي
+</button>
+</div>
+<button id="start">ابدأ اللعبة</button>
+</div>
+
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
@@ -36,10 +68,9 @@ function resize(){
 }
 addEventListener("resize",resize);resize();
 
-let player={x:0,y:0,angle:0,walk:0};
+let player={x:0,y:0,angle:0,walk:0,type:"ypg"};
 let camera={x:0,y:0};
-let keys={};
-let running=false;
+let keys={},running=false,started=false;
 let people=[],cars=[];
 
 for(let i=0;i<45;i++){
@@ -59,6 +90,21 @@ for(let i=0;i<16;i++){
  color:["#eee","#b33","#2870a0","#d8d0b4","#333"][i%5]
  });
 }
+
+let selected="ypg";
+document.querySelectorAll(".personChoice").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll(".personChoice").forEach(x=>x.classList.remove("selected"));
+  b.classList.add("selected");
+  selected=b.dataset.type;
+ });
+});
+document.getElementById("start").addEventListener("click",()=>{
+ player.type=selected;
+ started=true;
+ document.getElementById("choose").classList.add("hidden");
+});
+
 document.querySelectorAll("[data-k]").forEach(b=>{
  let k=b.dataset.k;
  b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});
@@ -114,11 +160,23 @@ function drawPerson(p){
 }
 function drawPlayer(){
  let bob=Math.abs(Math.sin(player.walk))*2;
+ let shirt="#e2b83d";
+ if(player.type==="ypg"||player.type==="ypj")shirt="#65764c";
+ if(player.type==="traditional")shirt="#9b354e";
  ctx.save();
  ctx.translate(player.x,player.y+bob);
  ctx.rotate(player.angle);
  circle(0,-13,9,"#d6a47b");
- rect(-8,-5,16,24,"#e2b83d");
+ // الجسم واللباس
+ rect(-8,-5,16,24,shirt);
+ if(player.type==="ypg"||player.type==="ypj"){
+  rect(-8,1,16,3,"#a18b55");
+  rect(-5,-4,10,4,"#4c5c3c");
+ }
+ if(player.type==="traditional"){
+  rect(-9,8,18,8,"#273c72");
+  rect(-10,-5,20,3,"#bd9b50");
+ }
  let leg=Math.sin(player.walk*2)*6;
  rect(-7,17,6,13+leg,"#303d55");
  rect(2,17,6,13-leg,"#303d55");
@@ -146,7 +204,7 @@ function world(){
  rect(-205,-3000,15,6000,"#c2b9a8");
  rect(190,-3000,15,6000,"#c2b9a8");
 
- // مباني وأشجار
+ // المباني والأشجار
  for(let x=-1450;x<1500;x+=230){
   for(let y=-1050;y<1100;y+=220){
    if(Math.abs(y)<250||Math.abs(x)<250)continue;
@@ -171,33 +229,35 @@ function world(){
 let last=performance.now();
 function loop(now){
  let dt=Math.min((now-last)/1000,.05);last=now;
- let dx=0,dy=0;
- if(keys.up)dy-=1;
- if(keys.down)dy+=1;
- if(keys.left)dx-=1;
- if(keys.right)dx+=1;
- if(dx||dy){
-  let len=Math.hypot(dx,dy);
-  dx/=len;dy/=len;
-  let speed=running?190:105;
-  player.x+=dx*speed*dt;
-  player.y+=dy*speed*dt;
-  player.angle=Math.atan2(dy,dx)+Math.PI/2;
-  player.walk+=dt*(running?15:9);
+ if(started){
+  let dx=0,dy=0;
+  if(keys.up)dy-=1;
+  if(keys.down)dy+=1;
+  if(keys.left)dx-=1;
+  if(keys.right)dx+=1;
+  if(dx||dy){
+   let len=Math.hypot(dx,dy);
+   dx/=len;dy/=len;
+   let speed=running?190:105;
+   player.x+=dx*speed*dt;
+   player.y+=dy*speed*dt;
+   player.angle=Math.atan2(dy,dx)+Math.PI/2;
+   player.walk+=dt*(running?15:9);
+  }
+  for(let c of cars){
+   c.x+=c.dir*c.speed*dt;
+   if(c.x>1100)c.x=-1100;
+   if(c.x< -1100)c.x=1100;
+  }
+  for(let p of people){
+   p.phase+=dt*5;
+   p.x+=Math.cos(p.direction)*p.speed*dt;
+   p.y+=Math.sin(p.direction)*p.speed*dt;
+   if(Math.abs(p.x)>1100||Math.abs(p.y)>950)p.direction+=Math.PI;
+  }
+  camera.x+=(player.x-camera.x)*Math.min(1,dt*5);
+  camera.y+=(player.y-camera.y)*Math.min(1,dt*5);
  }
- for(let c of cars){
-  c.x+=c.dir*c.speed*dt;
-  if(c.x>1100)c.x=-1100;
-  if(c.x< -1100)c.x=1100;
- }
- for(let p of people){
-  p.phase+=dt*5;
-  p.x+=Math.cos(p.direction)*p.speed*dt;
-  p.y+=Math.sin(p.direction)*p.speed*dt;
-  if(Math.abs(p.x)>1100||Math.abs(p.y)>950)p.direction+=Math.PI;
- }
- camera.x+=(player.x-camera.x)*Math.min(1,dt*5);
- camera.y+=(player.y-camera.y)*Math.min(1,dt*5);
  ctx.clearRect(0,0,W,H);
  world();
  requestAnimationFrame(loop);
