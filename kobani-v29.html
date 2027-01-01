@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD ALIVE - KOBANI V29</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101b32;color:white;
+ font-family:Arial;overflow:hidden;touch-action:none
+}
+#game{width:100vw;height:100dvh;display:block}
+#top{
+ position:fixed;top:8px;left:8px;right:8px;
+ display:flex;justify-content:space-between;
+ align-items:center;z-index:5;pointer-events:none
+}
+#top div{
+ background:#101b32dd;padding:9px 12px;
+ border:1px solid #52688b;border-radius:12px;
+ font-size:13px
+}
+#controls{
+ position:fixed;bottom:18px;left:18px;
+ display:grid;grid-template-columns:52px 52px 52px;
+ grid-template-rows:52px 52px 52px;gap:5px;z-index:6
+}
+.ctrl{
+ background:#263e65dd;border:1px solid #9db8e8;
+ border-radius:13px;color:white;font-size:23px;
+ display:flex;align-items:center;justify-content:center;
+ user-select:none
+}
+#up{grid-column:2;grid-row:1}
+#left{grid-column:1;grid-row:2}
+#down{grid-column:2;grid-row:2}
+#right{grid-column:3;grid-row:2}
+#run{
+ position:fixed;bottom:38px;right:22px;
+ width:75px;height:75px;border-radius:50%;
+ background:#bd7135;border:2px solid white;
+ color:white;font-weight:bold;font-size:17px;z-index:6
+}
+#hint{
+ position:fixed;bottom:8px;right:110px;
+ color:#dce7ff;font-size:11px;z-index:5
+}
+</style>
+</head>
+<body>
+
+<div id="top">
+ <div>🌍 WORLD ALIVE – KOBANI V29</div>
+ <div>كوباني | شارع 48</div>
+</div>
+
+<canvas id="game"></canvas>
+
+<div id="controls">
+ <div class="ctrl" id="up">▲</div>
+ <div class="ctrl" id="left">◀</div>
+ <div class="ctrl" id="down">▼</div>
+ <div class="ctrl" id="right">▶</div>
+</div>
+
+<button id="run">ركض</button>
+<div id="hint">حرّك الشخصية بالأزرار</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let W=0,H=0;
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+}
+addEventListener("resize",resize);
+resize();
+
+const world={w:2600,h:1900};
+const player={x:1250,y:1050,speed:2.5};
+const keys={
+ up:false,down:false,left:false,right:false,run:false
+};
+let camera={x:0,y:0};
+
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,w,h);
+}
+function circle(x,y,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.arc(x,y,r,0,Math.PI*2);
+ ctx.fill();
+}
+function line(x1,y1,x2,y2,color,width=2){
+ ctx.strokeStyle=color;
+ ctx.lineWidth=width;
+ ctx.beginPath();
+ ctx.moveTo(x1,y1);
+ ctx.lineTo(x2,y2);
+ ctx.stroke();
+}
+function roundRect(x,y,w,h,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.roundRect(x,y,w,h,r);
+ ctx.fill();
+}function drawGround(){
+ rect(0,0,world.w,world.h,"#b5aa88");
+ for(let i=0;i<35;i++){
+  let x=(i*173)%world.w;
+  let y=(i*251)%world.h;
+  rect(x,y,65,45,"#aaa17f");
+ }
+}
+
+function drawRoads(){
+ rect(0,820,world.w,190,"#42464a");
+ rect(0,912,world.w,6,"#eee2b8");
+
+ for(let x=0;x<world.w;x+=100){
+  rect(x,864,48,5,"#f1e7c7");
+  rect(x,960,48,5,"#f1e7c7");
+ }
+ rect(0,800,world.w,20,"#c9c4b5");
+ rect(0,1010,world.w,20,"#c9c4b5");
+
+ rect(1160,0,145,world.h,"#4b4e50");
+ rect(1228,0,5,world.h,"#e8dfc5");
+
+ circle(1250,910,145,"#77766d");
+ circle(1250,910,122,"#c6b99b");
+ circle(1250,910,100,"#57734b");
+ circle(1250,910,74,"#6b8052");
+ circle(1250,910,15,"#d8cbb1");
+}
+
+function tree(x,y){
+ circle(x+3,y+8,17,"#665b43");
+ circle(x,y,17,"#426c43");
+ circle(x-8,y-5,10,"#57804e");
+ circle(x+8,y-5,10,"#365e3a");
+}
+
+function drawTrees(){
+ const places=[
+ [250,400],[430,480],[600,350],[800,500],
+ [1550,400],[1750,520],[1950,350],
+ [350,1200],[650,1300],[900,1180],
+ [1550,1200],[1850,1320],[2150,1180],
+ [450,1600],[900,1550],[1600,1600],[2050,1550]
+ ];
+ places.forEach(p=>tree(p[0],p[1]));
+}
+
+function building(x,y,w,h,color){
+ rect(x+7,y+8,w,h,"#827c6b");
+ rect(x,y,w,h,color);
+ rect(x+5,y+5,w-10,h-10,"#c4b9a2");
+
+ for(let xx=x+15;xx<x+w-12;xx+=35){
+  for(let yy=y+18;yy<y+h-12;yy+=35){
+   rect(xx,yy,17,19,"#66818a");
+   rect(xx+7,yy,2,19,"#d4c8ad");
+  }
+ }
+ rect(x+w/2-18,y+h-30,36,30,"#76583f");
+}
+
+function drawBuildings(){
+ const colors=["#c5b99f","#b6aa91","#d0c4aa","#a99f89"];
+ for(let i=0;i<26;i++){
+  let x=80+(i*197)%2300;
+  let y=120+(i*137)%1650;
+  if(y>770&&y<1050)continue;
+  if(x>1100&&x<1400)continue;
+  let w=75+(i%3)*20;
+  let h=65+(i%4)*15;
+  building(x,y,w,h,colors[i%colors.length]);
+ }
+}
+
+function drawArenMirkan(){
+ circle(1250,910,160,"#b9b2a1");
+ circle(1250,910,145,"#77766d");
+ circle(1250,910,119,"#d1c5a8");
+ circle(1250,910,95,"#55764a");
+ line(1250,825,1250,995,"#b8c5a0",3);
+ line(1165,910,1335,910,"#b8c5a0",3);
+ roundRect(1230,865,40,65,5,"#b4a58c");
+ rect(1237,850,26,18,"#c9b99b");
+ circle(1250,842,9,"#d5c6a9");
+}
+
+function drawCity(){
+ drawGround();
+ drawTrees();
+ drawBuildings();
+ drawRoads();
+ drawArenMirkan();
+}
+
+// سيارات الشارع المتحركة
+const cars=[
+ {x:100,y:865,v:2.2,color:"#b7b7b7"},
+ {x:650,y:865,v:2.8,color:"#455b70"},
+ {x:1300,y:865,v:2.4,color:"#9c704b"},
+ {x:2100,y:865,v:2.6,color:"#d5d0c4"},
+ {x:2400,y:960,v:-2.3,color:"#607a85"},
+ {x:1700,y:960,v:-2.7,color:"#a6a6a6"},
+ {x:900,y:960,v:-2.5,color:"#a64f43"},
+ {x:300,y:960,v:-2.1,color:"#d0bd8a"}
+];
+
+function updateCars(){
+ for(const car of cars){
+  car.x+=car.v;
+  if(car.v>0&&car.x>world.w+60)car.x=-60;
+  if(car.v<0&&car.x<-60)car.x=world.w+60;
+ }
+}
+
+function drawCar(car){
+ const x=car.x,y=car.y;
+ ctx.save();
+ if(car.v<0){
+  ctx.translate(x,y);
+  ctx.scale(-1,1);
+  ctx.translate(-x,-y);
+ }
+ roundRect(x-25,y-13,50,26,7,"#25282b");
+ roundRect(x-20,y-12,40,22,6,car.color);
+ roundRect(x-10,y-10,21,17,3,"#9eb7c0");
+ rect(x-8,y-10,2,17,"#536a72");
+ rect(x+19,y-8,4,5,"#fff1c1");
+ rect(x+19,y+4,4,5,"#fff1c1");
+ circle(x-15,y+12,5,"#171717");
+ circle(x+15,y+12,5,"#171717");
+ ctx.restore();
+}
+
+function drawTraffic(){
+ cars.forEach(drawCar);
+}function drawPeople(){
+ for(let i=0;i<18;i++){
+  let x=180+(i*137)%2200;
+  let y=200+(i*193)%1500;
+  if(y>820&&y<1010)continue;
+  circle(x,y-9,6,"#d4aa83");
+  roundRect(x-6,y-3,12,19,4,
+   ["#405d85","#785b4b","#586c4e"][i%3]);
+ }
+}
+
+function drawPlayer(){
+ circle(player.x,player.y+10,10,"#333333");
+ circle(player.x,player.y-10,8,"#d7ad87");
+ roundRect(player.x-8,player.y-3,16,23,5,"#315c91");
+}
+
+function update(){
+ let speed=keys.run?5:player.speed;
+ if(keys.up)player.y-=speed;
+ if(keys.down)player.y+=speed;
+ if(keys.left)player.x-=speed;
+ if(keys.right)player.x+=speed;
+
+ player.x=Math.max(20,Math.min(world.w-20,player.x));
+ player.y=Math.max(20,Math.min(world.h-20,player.y));
+
+ camera.x=player.x-W/(2*devicePixelRatio);
+ camera.y=player.y-H/(2*devicePixelRatio);
+
+ camera.x=Math.max(0,Math.min(world.w-W/devicePixelRatio,camera.x));
+ camera.y=Math.max(0,Math.min(world.h-H/devicePixelRatio,camera.y));
+}
+
+function gameLoop(){
+ update();
+ updateCars();
+
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ ctx.clearRect(0,0,innerWidth,innerHeight);
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
+
+ drawCity();
+ drawTraffic();
+ drawPeople();
+ drawPlayer();
+
+ ctx.restore();
+ requestAnimationFrame(gameLoop);
+}
+
+function bindButton(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys[key]=true;
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(event=>{
+  el.addEventListener(event,e=>{
+   e.preventDefault();
+   keys[key]=false;
+  });
+ });
+}
+
+bindButton("up","up");
+bindButton("down","down");
+bindButton("left","left");
+bindButton("right","right");
+bindButton("run","run");
+
+addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=true;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=true;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+ if(e.key==="Shift")keys.run=true;
+});
+
+addEventListener("keyup",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=false;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=false;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+ if(e.key==="Shift")keys.run=false;
+});
+
+gameLoop();
+</script>
+</body>
+</html>
