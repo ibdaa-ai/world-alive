@@ -4,134 +4,128 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V8.1</title>
+<title>WORLD ALIVE - KOBANI V8.2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#172b46;color:white;font-family:Arial;overflow:hidden;touch-action:none}
-header{height:55px;background:#172b46;display:grid;place-items:center;font-weight:bold;font-size:19px}
-#scene{position:absolute;top:55px;bottom:0;width:100%;overflow:hidden;background:linear-gradient(#83b8d3 0 42%,#9a9d77 42% 100%)}
-#city{position:absolute;inset:0}
-.road{position:absolute;background:#454b50;border:3px solid #777}
-.mainroad{width:125%;height:100px;top:58%;left:-12%;transform:rotate(-8deg)}
-.sideRoad{width:90px;height:120%;top:-10%;left:55%;transform:rotate(12deg)}
-.line{position:absolute;top:50%;left:0;width:100%;border-top:3px dashed white}
-.building{position:absolute;width:105px;height:75px;background:#c9b99d;border:5px solid #94836e;box-shadow:0 8px #776958}
-.building:before{content:"";position:absolute;top:18px;left:15px;width:20px;height:25px;background:#34495e;box-shadow:42px 0 #34495e}
-.b1{top:12%;left:8%}.b2{top:23%;right:7%;background:#d7c6a9}
-.b3{bottom:15%;left:10%;width:130px}.b4{bottom:12%;right:9%}
-.tree{position:absolute;width:35px;height:35px;border-radius:50%;background:#397c45;border:5px solid #285a35}
-.t1{top:15%;left:48%}.t2{top:37%;right:12%}.t3{bottom:15%;left:44%}
-#roundabout{position:absolute;top:54%;left:47%;width:115px;height:115px;border:12px solid #555;border-radius:50%;background:#51844d;transform:translate(-50%,-50%);z-index:3;box-shadow:0 0 0 3px #bbb}
-#roundabout:after{content:"آرين ميركان";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:bold}
-#player{position:absolute;z-index:5;left:50%;top:70%;font-size:35px;transform:translate(-50%,-50%);will-change:left,top}
-#label{position:absolute;top:10px;left:10px;background:#142b45dd;padding:10px;border-radius:10px;z-index:8}
-#controls{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:55px 65px 55px;gap:6px;z-index:10}
-button{border:0;border-radius:12px;background:#263f61;color:white;font-size:24px;padding:12px;touch-action:none}
-#run{font-size:13px;background:#16865b}
+body{margin:0;overflow:hidden;background:#85b6cf;font-family:Arial;touch-action:none}
+header{height:48px;background:#172b46;color:white;text-align:center;padding:13px;font-weight:bold}
+#scene{position:absolute;top:48px;bottom:0;width:100%;overflow:hidden;background:#85b6cf}
+#world{position:absolute;width:1800px;height:1800px;left:50%;top:50%;transform:translate(-50%,-50%)}
+#ground{position:absolute;inset:0;background:#9ba17c}
+.road{position:absolute;background:#454b50;border:4px solid #777}
+.street{left:0;top:850px;width:1800px;height:140px}
+.cross{left:820px;top:0;width:140px;height:1800px}
+.centerline{position:absolute;border-top:4px dashed white;top:50%;left:0;width:100%}
+.building{position:absolute;width:150px;height:105px;background:#c9b99d;border:7px solid #94836e;box-shadow:0 12px #776958}
+.building:before{content:"";position:absolute;left:22px;top:20px;width:25px;height:35px;background:#34495e;box-shadow:55px 0 #34495e}
+.b1{left:250px;top:500px}.b2{left:1200px;top:450px}
+.b3{left:300px;top:1150px}.b4{left:1250px;top:1150px}
+.b5{left:520px;top:300px}.b6{left:1050px;top:1400px}
+.tree{position:absolute;width:60px;height:60px;border-radius:50%;background:#397c45;border:8px solid #285a35}
+.t1{left:600px;top:650px}.t2{left:1100px;top:650px}
+.t3{left:650px;top:1100px}.t4{left:1100px;top:1100px}
+#roundabout{position:absolute;left:900px;top:920px;width:180px;height:180px;border:20px solid #555;border-radius:50%;background:#51844d;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #bbb;display:grid;place-items:center;color:white;font-size:16px;font-weight:bold}
+#player{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:42px;z-index:10}
+#label{position:absolute;top:10px;left:10px;background:#142b45dd;color:white;padding:10px;border-radius:10px;z-index:20}
+#controls{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:58px 65px 58px;gap:6px;z-index:30}
+button{background:#263f61;color:white;border:0;border-radius:12px;padding:12px;font-size:24px;touch-action:none}
+#run{font-size:14px;background:#16865b}
 #run.active{background:#e08a24}
-#speed{position:absolute;top:58px;right:10px;background:#142b45dd;padding:8px 12px;border-radius:10px;z-index:8}
 </style>
 </head>
 <body>
-<header>🌍 WORLD ALIVE – KOBANI V8.1</header>
+<header>🌍 WORLD ALIVE – KOBANI V8.2</header>
 <div id="scene">
-<div id="city">
+<div id="world">
+<div id="ground"></div>
+<div class="road street"><div class="centerline"></div></div>
+<div class="road cross"></div>
 <div class="building b1"></div><div class="building b2"></div>
 <div class="building b3"></div><div class="building b4"></div>
-<div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div>
-<div class="road mainroad"><div class="line"></div></div>
-<div class="road sideRoad"></div>
-<div id="roundabout"></div>
-<div id="player">🧍</div>
+<div class="building b5"></div><div class="building b6"></div>
+<div class="tree t1"></div><div class="tree t2"></div>
+<div class="tree t3"></div><div class="tree t4"></div>
+<div id="roundabout">آرين ميركان</div>
 </div>
+<div id="player">🧍</div>
 <div id="label">كوباني | شارع 48</div>
-<div id="speed">🚶 مشي</div>
 <div id="controls">
 <div></div><button data-dir="up">▲</button><div></div>
-<button data-dir="left">◀</button>
-<button id="run">🏃 ركض</button>
-<button data-dir="right">▶</button>
+<button data-dir="left">◀</button><button id="run">🏃 ركض</button><button data-dir="right">▶</button>
 <div></div><button data-dir="down">▼</button><div></div>
 </div>
 </div>
 <script>
-const player=document.getElementById('player');
-const runButton=document.getElementById('run');
-const speedLabel=document.getElementById('speed');
-
-let x=50,y=70;
+const world=document.getElementById('world');
+let x=900,y=900;
 let running=false;
 let moving={up:false,down:false,left:false,right:false};
 
-function draw(){
- player.style.left=x+'%';
- player.style.top=y+'%';
+function camera(){
+world.style.left=(window.innerWidth/2-x)+'px';
+world.style.top=((window.innerHeight+48)/2-y)+'px';
 }
 
-function moveFrame(){
- let dx=0,dy=0;
- if(moving.left)dx--;
- if(moving.right)dx++;
- if(moving.up)dy--;
- if(moving.down)dy++;
+function frame(){
+let dx=0,dy=0;
+if(moving.left)dx--;
+if(moving.right)dx++;
+if(moving.up)dy--;
+if(moving.down)dy++;
 
- if(dx!==0||dy!==0){
-  let speed=running?1.6:0.4;
-  let length=Math.hypot(dx,dy);
-  x+=dx/length*speed;
-  y+=dy/length*speed;
-  x=Math.max(3,Math.min(97,x));
-  y=Math.max(5,Math.min(95,y));
-  draw();
- }
- requestAnimationFrame(moveFrame);
+if(dx||dy){
+let speed=running?8:2;
+let length=Math.hypot(dx,dy);
+x+=dx/length*speed;
+y+=dy/length*speed;
+x=Math.max(80,Math.min(1720,x));
+y=Math.max(80,Math.min(1720,y));
+camera();
 }
-
-function setRun(value){
- running=value;
- runButton.classList.toggle('active',running);
- runButton.textContent=running?'🏃 ركض سريع':'🏃 ركض';
- speedLabel.textContent=running?'🏃 ركض سريع':'🚶 مشي';
+requestAnimationFrame(frame);
 }
 
 document.querySelectorAll('[data-dir]').forEach(button=>{
- const dir=button.dataset.dir;
- button.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  button.setPointerCapture(e.pointerId);
-  moving[dir]=true;
- });
- function stop(){moving[dir]=false;}
- button.addEventListener('pointerup',stop);
- button.addEventListener('pointercancel',stop);
- button.addEventListener('lostpointercapture',stop);
+let dir=button.dataset.dir;
+button.addEventListener('pointerdown',e=>{
+e.preventDefault();
+button.setPointerCapture(e.pointerId);
+moving[dir]=true;
+});
+function stop(){moving[dir]=false;}
+button.addEventListener('pointerup',stop);
+button.addEventListener('pointercancel',stop);
+button.addEventListener('lostpointercapture',stop);
 });
 
-runButton.addEventListener('pointerdown',e=>{
- e.preventDefault();
- runButton.setPointerCapture(e.pointerId);
- setRun(true);
+const run=document.getElementById('run');
+run.addEventListener('pointerdown',e=>{
+e.preventDefault();
+run.setPointerCapture(e.pointerId);
+running=true;
+run.classList.add('active');
 });
-function stopRun(){setRun(false);}
-runButton.addEventListener('pointerup',stopRun);
-runButton.addEventListener('pointercancel',stopRun);
-runButton.addEventListener('lostpointercapture',stopRun);
+function stopRun(){
+running=false;
+run.classList.remove('active');
+}
+run.addEventListener('pointerup',stopRun);
+run.addEventListener('pointercancel',stopRun);
+run.addEventListener('lostpointercapture',stopRun);
 
 document.addEventListener('keydown',e=>{
- const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
- if(keys[e.key]){
-  e.preventDefault();
-  moving[keys[e.key]]=true;
- }
- if(e.key==='Shift')setRun(true);
+let keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+if(keys[e.key])moving[keys[e.key]]=true;
+if(e.key==='Shift')running=true;
 });
 document.addEventListener('keyup',e=>{
- const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
- if(keys[e.key])moving[keys[e.key]]=false;
- if(e.key==='Shift')setRun(false);
+let keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+if(keys[e.key])moving[keys[e.key]]=false;
+if(e.key==='Shift')stopRun();
 });
 
-requestAnimationFrame(moveFrame);
+camera();
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
