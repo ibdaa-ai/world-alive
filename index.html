@@ -3,42 +3,53 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>WORLD ALIVE - KOBANI V57</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD ALIVE - KOBANI V58</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101b2a;color:white;font-family:Arial;overflow:hidden}
-button{border:0;border-radius:12px;padding:12px;background:#315b91;color:white;font-size:16px;font-weight:bold}
-#game{display:block;width:100vw;height:100dvh;background:#9cbd91}
-#top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
-#top button{pointer-events:auto;font-size:13px;padding:9px}
-#menu{position:absolute;inset:0;background:#101b2a;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-.panel{width:min(420px,100%);background:#1b2c43;border-radius:20px;padding:22px}
-.panel h1{color:#f5cf72}
-.characters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+body{margin:0;font-family:Arial;background:#111d2d;color:white;overflow:hidden}
+button{border:0;border-radius:12px;padding:12px;background:#315b91;color:white;font-size:15px;font-weight:bold}
+#game{display:block;width:100vw;height:100dvh;background:#a8bd91}
+#menu{position:absolute;inset:0;background:#101b2a;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px}
+.panel{width:min(420px,100%);background:#1b2c43;border-radius:20px;padding:20px}
+h1{color:#f5cf72}
+.characters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
 .characters button{background:#304968}
-#controls{position:absolute;bottom:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between}
+#top button{font-size:12px;padding:9px}
+#message{position:absolute;top:58px;left:10px;right:10px;text-align:center;text-shadow:1px 2px 3px #000;pointer-events:none}
+#controls{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
 .pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px;pointer-events:auto}
 .pad button{height:45px;padding:0;background:#172b49dd}
-.actions{display:flex;flex-direction:column;gap:8px;pointer-events:auto}
-.actions button{background:#183c66dd;font-size:13px}
-#message{position:absolute;top:65px;left:10px;right:10px;text-align:center;color:#fff;text-shadow:1px 2px 3px #000;pointer-events:none}
-#inside{position:absolute;inset:0;background:#d9c5a1;display:none;color:#332719;text-align:center;padding:20px}
-#inside h2{margin-top:15px}
-.rooms{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:450px;margin:25px auto}
-.rooms button{height:105px;background:#866344;border:4px solid #c9a477;color:white}
-#inside button{margin:5px}
+.actions{display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+.actions button{font-size:12px;background:#183c66dd}
+#inside{position:absolute;inset:0;background:#d9c5a1;display:none;color:#332719;text-align:center;padding:15px;overflow:auto}
+#inside h2{margin:10px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:450px;margin:15px auto}
+.rooms button{height:85px;background:#866344;border:3px solid #c9a477}
+#roomScene{height:55vh;min-height:260px;max-width:600px;margin:10px auto;background:#c9ad85;border:9px solid #76583a;border-radius:8px;position:relative;overflow:hidden}
+.item{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:bold;color:#382819;border:3px solid #674b32;border-radius:5px}
+#roomScene .window{background:#9dcbd6;width:65px;height:48px;top:12px;left:15px}
+#roomScene .rug{background:#a65d42;width:65%;height:34%;bottom:8%;left:17%;border-radius:50%;border:5px solid #d5b17d}
+#roomScene .sofa{background:#547b78;width:42%;height:25%;bottom:30%;right:8%}
+#roomScene .table{background:#986b43;width:25%;height:15%;bottom:25%;left:20%}
+#roomScene .tv{background:#252b30;width:24%;height:18%;top:12%;right:15%;color:white}
+#roomScene .fridge{background:#e5e5dc;width:20%;height:58%;right:9%;bottom:8%}
+#roomScene .counter{background:#916c4c;width:50%;height:18%;left:8%;top:35%}
+#roomScene .stove{background:#555;width:26%;height:18%;left:20%;bottom:12%;color:white}
+#roomScene .bed{background:#e7dfd1;width:58%;height:36%;bottom:12%;left:20%;border-radius:12px}
+#roomScene .pillow{background:#fff;width:20%;height:15%;bottom:37%;left:25%}
+#roomScene .wardrobe{background:#805a39;width:23%;height:60%;right:8%;top:10%;color:white}
+#roomScene .lamp{background:#d7b94f;width:12%;height:18%;top:10%;left:18%}
 </style>
 </head>
 <body>
-
 <canvas id="game"></canvas>
 
 <div id="menu">
  <div class="panel">
   <h1>WORLD ALIVE</h1>
-  <h2>كوباني V57</h2>
-  <p>مدينة كوباني — تجربة استكشاف مدنية</p>
+  <h2>كوباني V58</h2>
   <p>اختر شخصيتك</p>
   <div class="characters">
    <button onclick="choose('شاب من كوباني')">شاب من كوباني</button>
@@ -46,16 +57,16 @@ button{border:0;border-radius:12px;padding:12px;background:#315b91;color:white;f
    <button onclick="choose('امرأة من كوباني')">امرأة من كوباني</button>
    <button onclick="choose('شاب بالزي التقليدي')">شاب بالزي التقليدي</button>
   </div>
+  <p id="chosen">الشخصية: شاب من كوباني</p>
   <button onclick="startGame()" style="width:100%">ابدأ اللعبة</button>
-  <p id="chosen">لم يتم اختيار الشخصية</p>
  </div>
 </div>
 
 <div id="top">
  <button onclick="toggleCar()">🚙 سيارة / مشي</button>
- <button onclick="showMessage('WORLD ALIVE — KOBANI V57')">🌍 كوباني</button>
+ <button onclick="showMessage('WORLD ALIVE — KOBANI V58')">🌍 كوباني</button>
 </div>
-<div id="message">استكشف المدينة بحرية</div>
+<div id="message">استكشف المدينة</div>
 
 <div id="controls">
  <div class="pad">
@@ -70,34 +81,35 @@ button{border:0;border-radius:12px;padding:12px;background:#315b91;color:white;f
 
 <div id="inside">
  <h2 id="insideTitle">داخل البيت</h2>
- <p>اختر الغرفة التي تريد زيارتها</p>
- <div class="rooms">
-  <button onclick="room('الصالون','🛋️')">🛋️<br>الصالون</button>
-  <button onclick="room('المطبخ','🍽️')">🍽️<br>المطبخ</button>
-  <button onclick="room('غرفة النوم','🛏️')">🛏️<br>غرفة النوم</button>
-  <button onclick="room('غرفة الجلوس','🪑')">🪑<br>غرفة الجلوس</button>
+ <p id="insideText">اختر الغرفة التي تريد زيارتها</p>
+ <div class="rooms" id="roomButtons">
+  <button onclick="room('الصالون')">🛋️ الصالون</button>
+  <button onclick="room('المطبخ')">🍽️ المطبخ</button>
+  <button onclick="room('غرفة النوم')">🛏️ غرفة النوم</button>
+  <button onclick="room('غرفة الجلوس')">🪑 غرفة الجلوس</button>
  </div>
- <button onclick="leaveRoom()">↩ العودة إلى البيت</button>
+ <div id="roomScene" style="display:none"></div>
+ <button onclick="backToRooms()" id="backRooms" style="display:none">↩ قائمة الغرف</button>
  <button onclick="leaveBuilding()">🚶 العودة إلى الشارع</button>
 </div>
 
 <script>
 const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d');
-let W=0,H=0;
+let vw=innerWidth,vh=innerHeight;
 function resize(){
- W=canvas.width=innerWidth*devicePixelRatio;
- H=canvas.height=innerHeight*devicePixelRatio;
+ vw=innerWidth;vh=innerHeight;
+ canvas.width=vw*devicePixelRatio;
+ canvas.height=vh*devicePixelRatio;
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
 }
 addEventListener('resize',resize);resize();
 
-let player={x:innerWidth/2,y:innerHeight/2,speed:2.7};
+let player={x:vw/2,y:vh/2,speed:2.8};
+let car={x:vw/2+100,y:vh/2+80};
 let keys={up:false,down:false,left:false,right:false};
 let selected='شاب من كوباني';
 let started=false,carMode=false,inside=false;
-let car={x:innerWidth/2+100,y:innerHeight/2+80};
-let roomName='';
 let worldTime=0;
 
 function choose(name){
@@ -106,45 +118,62 @@ function choose(name){
 }
 function startGame(){
  document.getElementById('menu').style.display='none';
- started=true;
- showMessage('أهلاً بك في كوباني');
+ started=true;showMessage('أهلاً بك في كوباني');
 }
-function showMessage(t){
- document.getElementById('message').textContent=t;
-}
+function showMessage(t){document.getElementById('message').textContent=t}
 function toggleCar(){
  if(inside)return;
  carMode=!carMode;
- showMessage(carMode?'أنت الآن تقود السيارة':'أنت تمشي في المدينة');
+ showMessage(carMode?'أنت تقود السيارة':'أنت تمشي');
 }
 function enterBuilding(){
- if(inside)return;
+ if(!started||inside)return;
  inside=true;
  document.getElementById('inside').style.display='block';
  document.getElementById('controls').style.display='none';
- showMessage('أنت داخل أحد البيوت');
+ document.getElementById('roomScene').style.display='none';
+ document.getElementById('roomButtons').style.display='grid';
+ document.getElementById('backRooms').style.display='none';
+ document.getElementById('insideTitle').textContent='داخل البيت';
+ document.getElementById('insideText').textContent='اختر الغرفة التي تريد زيارتها';
+ showMessage('داخل البيت');
 }
 function leaveBuilding(){
  inside=false;
- roomName='';
  document.getElementById('inside').style.display='none';
  document.getElementById('controls').style.display='flex';
  showMessage('عدت إلى الشارع');
 }
-function room(name,emoji){
- roomName=name;
- document.getElementById('insideTitle').textContent=emoji+' '+name;
- showMessage('أنت الآن في '+name);
+function room(name){
+ document.getElementById('insideTitle').textContent=name;
+ document.getElementById('insideText').textContent='أثاث الغرفة';
+ document.getElementById('roomButtons').style.display='none';
+ document.getElementById('roomScene').style.display='block';
+ document.getElementById('backRooms').style.display='inline-block';
+ let scene=document.getElementById('roomScene');
+ let furniture='';
+ if(name==='الصالون'||name==='غرفة الجلوس'){
+  furniture='<div class="item window">نافذة</div><div class="item rug">سجادة</div><div class="item sofa">كنبة</div><div class="item table">طاولة</div><div class="item tv">تلفاز</div><div class="item lamp">مصباح</div>';
+ }else if(name==='المطبخ'){
+  furniture='<div class="item window">نافذة</div><div class="item fridge">ثلاجة</div><div class="item counter">خزائن المطبخ</div><div class="item stove">موقد</div><div class="item rug">أرضية</div>';
+ }else{
+  furniture='<div class="item window">نافذة</div><div class="item bed">سرير</div><div class="item pillow">وسادة</div><div class="item wardrobe">خزانة</div><div class="item lamp">مصباح</div>';
+ }
+ scene.innerHTML=furniture;
+ showMessage('دخلت '+name);
 }
-function leaveRoom(){
+function backToRooms(){
+ document.getElementById('roomScene').style.display='none';
+ document.getElementById('roomButtons').style.display='grid';
+ document.getElementById('backRooms').style.display='none';
  document.getElementById('insideTitle').textContent='داخل البيت';
- roomName='';
+ document.getElementById('insideText').textContent='اختر غرفة أخرى';
 }
 document.querySelectorAll('[data-key]').forEach(b=>{
  let k=b.dataset.key;
  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
  ['pointerup','pointerleave','pointercancel'].forEach(ev=>
-  b.addEventListener(ev,()=>keys[k]=false));
+ b.addEventListener(ev,()=>keys[k]=false));
 });
 addEventListener('keydown',e=>{
  let k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
@@ -154,10 +183,7 @@ addEventListener('keyup',e=>{
  let k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
  if(k)keys[k]=false;
 });
-
-function rect(x,y,w,h,color){
- ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
-}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function road(x,y,w,h){
  rect(x,y,w,h,'#55585a');
  ctx.strokeStyle='#e7d99b';ctx.lineWidth=3;ctx.setLineDash([18,16]);
@@ -166,48 +192,38 @@ function road(x,y,w,h){
  else{ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h)}
  ctx.stroke();ctx.setLineDash([]);
 }
-function building(x,y,w,h,color){
- rect(x+5,y+7,w,h,'#66705e');
- rect(x,y,w,h,color);
+function building(x,y,w,h,c){
+ rect(x+5,y+7,w,h,'#66705e');rect(x,y,w,h,c);
  rect(x+8,y+8,w-16,9,'#bca98b');
  rect(x+w/2-9,y+h-25,18,25,'#62432c');
- rect(x+12,y+25,20,20,'#9cc8d4');
- rect(x+w-32,y+25,20,20,'#9cc8d4');
+ rect(x+12,y+25,20,20,'#9cc8d4');rect(x+w-32,y+25,20,20,'#9cc8d4');
 }
 function tree(x,y){
- ctx.fillStyle='#755437';ctx.fillRect(x-4,y,8,18);
- ctx.fillStyle='#427b43';ctx.beginPath();ctx.arc(x,y-5,15,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#639456';ctx.beginPath();ctx.arc(x-8,y-11,9,0,Math.PI*2);ctx.fill();
+ rect(x-4,y,8,18,'#755437');
+ ctx.fillStyle='#427b43';ctx.beginPath();ctx.arc(x,y-5,15,0,7);ctx.fill();
+ ctx.fillStyle='#639456';ctx.beginPath();ctx.arc(x-8,y-11,9,0,7);ctx.fill();
 }
-function drawCar(x,y,color){
- rect(x-19,y-11,38,22,color);
- rect(x-11,y-9,22,18,'#8fbacb');
- ctx.fillStyle='#202020';
- ctx.fillRect(x-14,y-14,9,5);ctx.fillRect(x+7,y-14,9,5);
- ctx.fillRect(x-14,y+9,9,5);ctx.fillRect(x+7,y+9,9,5);
+function drawCar(x,y,c){
+ rect(x-19,y-11,38,22,c);rect(x-11,y-9,22,18,'#8fbacb');
+ rect(x-14,y-14,9,5,'#202020');rect(x+7,y-14,9,5,'#202020');
+ rect(x-14,y+9,9,5,'#202020');rect(x+7,y+9,9,5,'#202020');
 }
-function drawPerson(x,y,color){
+function person(x,y,c){
  ctx.fillStyle='#d5a77e';ctx.beginPath();ctx.arc(x,y-12,6,0,7);ctx.fill();
- rect(x-6,y-6,12,17,color);
- rect(x-7,y+10,5,9,'#343c49');rect(x+2,y+10,5,9,'#343c49');
+ rect(x-6,y-6,12,17,c);rect(x-7,y+10,5,9,'#343c49');rect(x+2,y+10,5,9,'#343c49');
 }
-function drawRoundabout(cx,cy){
- ctx.fillStyle='#a5b88a';ctx.beginPath();ctx.arc(cx,cy,57,0,7);ctx.fill();
- ctx.strokeStyle='#55585a';ctx.lineWidth=13;ctx.beginPath();ctx.arc(cx,cy,65,0,7);ctx.stroke();
- ctx.fillStyle='#477f48';ctx.beginPath();ctx.arc(cx,cy,28,0,7);ctx.fill();
- tree(cx,cy-5);
+function roundabout(x,y){
+ ctx.fillStyle='#a5b88a';ctx.beginPath();ctx.arc(x,y,57,0,7);ctx.fill();
+ ctx.strokeStyle='#55585a';ctx.lineWidth=13;ctx.beginPath();ctx.arc(x,y,65,0,7);ctx.stroke();
+ ctx.fillStyle='#477f48';ctx.beginPath();ctx.arc(x,y,28,0,7);ctx.fill();
+ tree(x,y-5);
  ctx.fillStyle='white';ctx.font='bold 10px Arial';ctx.textAlign='center';
- ctx.fillText('آرين ميركان',cx,cy+43);
+ ctx.fillText('آرين ميركان',x,y+43);
 }
 function drawWorld(){
- let vw=innerWidth,vh=innerHeight;
  rect(0,0,vw,vh,'#a8bd91');
- // شبكة طرق تخطيطية
- road(0,vh*.42,vw,vh*.18);
- road(vw*.42,0,vw*.16,vh);
- // شارع 48 وجزيرته الوسطية
+ road(0,vh*.42,vw,vh*.18);road(vw*.42,0,vw*.16,vh);
  rect(0,vh*.49,vw,vh*.035,'#b5b79b');
- // مبانٍ محيطة
  building(25,35,100,75,'#c7ad87');
  building(155,35,110,75,'#d1bd9b');
  building(vw-140,35,110,75,'#c5a986');
@@ -215,40 +231,32 @@ function drawWorld(){
  building(vw-145,vh-145,115,95,'#c7a77e');
  building(vw*.68,vh*.16,100,75,'#d2bd98');
  building(vw*.16,vh*.68,100,75,'#c8ad88');
- // أشجار عادية
- [[vw*.12,vh*.3],[vw*.26,vh*.3],[vw*.8,vh*.3],[vw*.9,vh*.7],
- [vw*.1,vh*.75],[vw*.75,vh*.8],[vw*.34,vh*.18]].forEach(p=>tree(...p));
- // دوار آرين ميركان التخطيطي
- drawRoundabout(vw*.5,vh*.51);
- // حركة سيارات مدنية
+ [[vw*.12,vh*.3],[vw*.26,vh*.3],[vw*.8,vh*.3],[vw*.9,vh*.7],[vw*.1,vh*.75],[vw*.75,vh*.8],[vw*.34,vh*.18]].forEach(p=>tree(...p));
+ roundabout(vw*.5,vh*.51);
  drawCar((worldTime*1.1)%(vw+80)-40,vh*.455,'#d8dce0');
  drawCar(vw-((worldTime*.7)%(vw+80)),vh*.59,'#a84e3e');
  drawCar(vw*.44,vh*.15+(worldTime*.5)%(vh*.6),'#d0c7a4');
- // أشخاص
- drawPerson(vw*.22,vh*.38,'#354d70');
- drawPerson(vw*.77,vh*.65,'#80513b');
- drawPerson(vw*.3,vh*.73,'#654c78');
- // Hilux
+ person(vw*.22,vh*.38,'#354d70');
+ person(vw*.77,vh*.65,'#80513b');
+ person(vw*.3,vh*.73,'#654c78');
  drawCar(car.x,car.y,'#b8b8b8');
- // اللاعب
- if(!carMode)drawPerson(player.x,player.y,'#243b65');
- else drawPerson(car.x,car.y,'#243b65');
+ if(!carMode)person(player.x,player.y,'#243b65');
+ else person(car.x,car.y,'#243b65');
  ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.textAlign='center';
  ctx.fillText('شارع 48',vw*.2,vh*.485);
 }
 function update(){
  if(!started||inside)return;
- let speed=player.speed;
- let target=carMode?car:player;
- if(keys.up)target.y-=speed;
- if(keys.down)target.y+=speed;
- if(keys.left)target.x-=speed;
- if(keys.right)target.x+=speed;
- target.x=Math.max(15,Math.min(innerWidth-15,target.x));
- target.y=Math.max(20,Math.min(innerHeight-20,target.y));
+ let t=carMode?car:player;
+ if(keys.up)t.y-=t===car?3.5:player.speed;
+ if(keys.down)t.y+=t===car?3.5:player.speed;
+ if(keys.left)t.x-=t===car?3.5:player.speed;
+ if(keys.right)t.x+=t===car?3.5:player.speed;
+ t.x=Math.max(15,Math.min(vw-15,t.x));
+ t.y=Math.max(20,Math.min(vh-20,t.y));
 }
 function loop(){
- ctx.clearRect(0,0,innerWidth,innerHeight);
+ ctx.clearRect(0,0,vw,vh);
  worldTime++;
  if(started){update();drawWorld()}
  requestAnimationFrame(loop);
