@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V47</title>
+<title>WORLD ALIVE - KOBANI V48</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9eb5c2;font-family:Arial,sans-serif}
 #game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
@@ -27,14 +27,14 @@
 </head>
 <body>
 <div id="game"></div>
-<div id="top"><div class="pill">🌍 WORLD ALIVE – KOBANI V47</div><div class="pill" id="place">كوباني | شارع 48</div></div>
+<div id="top"><div class="pill">🌍 WORLD ALIVE – KOBANI V48</div><div class="pill" id="place">كوباني | شارع 48</div></div>
 <div id="controls">
 <button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button>
 </div>
 <button id="run">ركض</button>
 <div id="status">استكشف المدينة — استخدم الأسهم للمشي</div>
 <div id="start"><div class="panel">
-<h1>WORLD ALIVE – KOBANI V47</h1>
+<h1>WORLD ALIVE – KOBANI V48</h1>
 <p>نسخة استكشاف مدني لكوباني: شارع باتجاهين، جزيرة وسطية، مبانٍ ومحلات وأشجار وسيارات ومشاة.</p>
 <div class="choices">
 <button class="choice active" data-kind="ypj">فتاة بزي YPJ</button>
@@ -77,18 +77,32 @@ for(let z=-82;z<=82;z+=16){cyl(.55,.7,.25,mat(0x766b54),0,.45,z);cyl(.08,.08,2.8
 box(2,.35,190,sidewalk,-10,.18,0);box(2,.35,190,sidewalk,10,.18,0);
 const wallColors=[0xd5c4a4,0xc8b89b,0xe0d4bd,0xbcae96,0xd1c9b8];
 function makeBuilding(x,z,w,d,h,idx){
- const wall=mat(wallColors[idx%wallColors.length]),roof=mat(0x8c8274),glass=mat(0x54717c,.35),door=mat(0x594638);
- box(w,h,d,wall,x,h/2,z);box(w+.15,.25,d+.15,roof,x,h+.12,z);
- const front=x<0?x+w/2+.02:x-w/2-.02;
- for(let yy=1.35;yy<h-0.4;yy+=1.55){
-  for(let zz=z-d/2+1.1;zz<z+d/2-.5;zz+=2.7){
-   box(.08,.95,1.25,glass,front,yy,zz);
-   box(.1,1.05,1.35,mat(0xeee4d0),front+(x<0?-.035:.035),yy,zz);
+ const wall=mat(wallColors[idx%wallColors.length]),roof=mat(0x8c8274),glass=mat(0x54717c,.32);
+ const trim=mat(0xe8ddc8),balcony=mat(0x77756d),signMats=[0x31516a,0x76513a,0x52654d,0x795b68];
+ box(w,h,d,wall,x,h/2,z);box(w+.28,.28,d+.28,roof,x,h+.14,z);
+ const front=x<0?x+w/2+.04:x-w/2-.04, faceOffset=x<0?-.10:.10;
+ const shopW=Math.min(5.2,w*.68);
+ box(.12,1.85,shopW,mat(0x54717c,.32),front,1.05,z-.35);
+ box(.14,2.0,.95,mat(0x594638),front,1.02,z+shopW*.42);
+ box(.18,.42,Math.min(5.8,w*.78),mat(signMats[idx%signMats.length]),front+faceOffset,2.35,z);
+ box(.22,.13,Math.min(5.9,w*.8),trim,front+faceOffset,2.08,z);
+ for(let yy=3.35;yy<h-.45;yy+=1.75){
+  for(let zz=z-d/2+1.25;zz<z+d/2-.5;zz+=2.8){
+   box(.10,1.12,1.38,trim,front+faceOffset,yy,zz);
+   box(.13,.91,1.16,mat(0x54717c,.32),front+faceOffset*1.35,yy,zz);
+   box(.24,.12,1.55,trim,front+faceOffset*1.8,yy-.58,zz);
+   box(.08,.9,.07,trim,front+faceOffset*2,yy,zz);
   }
  }
- // ground-floor shopfront and sign panel
- box(.12,1.8,Math.min(4,w*.65),glass,front,1.15,z);
- box(.18,.42,Math.min(4.5,w*.72),mat([0x31516a,0x6b4937,0x52654d][idx%3]),front,2.45,z);
+ if(idx%2===0 && h>5.5){
+  const bz=z+1.1;
+  box(.8,.13,3.3,mat(0xb8aa91),front+(x<0?-.42:.42),3.0,bz);
+  box(.12,.72,3.3,balcony,front+(x<0?-.82:.82),3.38,bz);
+  for(let k=0;k<6;k++)box(.1,.65,.08,balcony,front+(x<0?-.82:.82),3.36,bz-1.5+k*.6);
+ }
+ if(idx%3===0)box(.65,.12,5.3,mat(0x9d7958),front+(x<0?-.42:.42),2.65,z);
+ box(.18,.55,d,trim,x+(x<0?w/2:-w/2),h+.52,z);
+ cyl(.55,.55,.95,mat(0x8c9ca0),x+(x<0?-1.4:1.4),h+.72,z-d*.22,16);
  return {x,z,w,d,h};
 }
 const buildings=[];
@@ -96,6 +110,15 @@ for(let z=-82,i=0;z<=82;z+=13,i++){
  buildings.push(makeBuilding(-17,z,9,10,5+(i%3),i));
  buildings.push(makeBuilding(17,z+5,10,10,5.5+((i+1)%3),i+2));
 }
+// Side-lane boundary walls and gates add more neighborhood character.
+const gatePaint=mat(0xd8c8a9),gateMetal=mat(0x554c42);
+for(let z=-76;z<=76;z+=26){
+ box(.22,1.35,3.2,gatePaint,-22,.68,z);
+ box(.16,1.7,1.25,gateMetal,-22.2,.85,z+1.1);
+ box(.22,1.35,3.2,gatePaint,22,.68,z+4);
+ box(.16,1.7,1.25,gateMetal,22.2,.85,z+5.1);
+}
+
 // Roundabout, deliberately modeled as a recognizable civic plaza, not claimed exact.
 const round=new THREE.Mesh(new THREE.CylinderGeometry(10.5,10.5,.18,48),mat(0x77766b));round.position.set(0,.17,-58);round.receiveShadow=true;scene.add(round);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(8.7,.22,8,48),mat(0xe4d9c1));ring.rotation.x=Math.PI/2;ring.position.set(0,.4,-58);scene.add(ring);
