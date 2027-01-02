@@ -4,29 +4,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V71</title>
+<title>WORLD ALIVE - KOBANI V72</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial;overflow:hidden}
 header{height:55px;background:#172b49;display:flex;align-items:center;justify-content:space-around;font-weight:bold}
-header span{font-size:14px}
-#scene{display:block;width:100vw;height:calc(100dvh - 55px);background:#b6b99b;touch-action:none}
-.panel{position:fixed;bottom:12px;right:10px;display:flex;gap:7px;flex-wrap:wrap;max-width:65%}
-button{border:1px solid #ffffff55;background:#172b49;color:white;border-radius:12px;padding:12px 14px;font-size:15px}
+#scene{display:block;width:100vw;height:calc(100dvh - 55px);touch-action:none}
+button{border:1px solid #ffffff55;background:#172b49;color:white;border-radius:12px;padding:12px;font-size:15px;touch-action:none}
 #controls{position:fixed;bottom:15px;left:12px;width:150px;height:150px}
-.pad{position:absolute;width:48px;height:48px;padding:0;font-size:25px;background:#172b49dd}
+.pad{position:absolute;width:48px;height:48px;padding:0;font-size:25px}
 #up{left:51px;top:0}#down{left:51px;bottom:0}
 #left{left:0;top:51px}#right{right:0;top:51px}
-#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#111c;color:white;padding:10px 18px;border-radius:12px;display:none}
+.panel{position:fixed;bottom:15px;right:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:62%}
+#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#111c;padding:10px 15px;border-radius:12px;display:none}
 #lang{position:fixed;top:62px;right:10px}
 </style>
 </head>
 <body>
 <header>
-<span>WORLD ALIVE</span><span>KOBANI V71</span><span>💰 <b id="money">500</b></span>
+<span>WORLD ALIVE</span>
+<span>KOBANI V72</span>
+<span>💰 <b id="money">500</b></span>
 </header>
 <canvas id="scene"></canvas>
-<div id="lang"><button onclick="setLang('ar')">عربي</button><button onclick="setLang('ku')">Kurdî</button><button onclick="setLang('en')">English</button></div>
+<div id="lang">
+<button onclick="setLang('ar')">عربي</button>
+<button onclick="setLang('ku')">Kurdî</button>
+<button onclick="setLang('en')">English</button>
+</div>
 <div id="message"></div>
 <div id="controls">
 <button class="pad" id="up">▲</button>
@@ -43,54 +48,97 @@ button{border:1px solid #ffffff55;background:#172b49;color:white;border-radius:1
 <script>
 const canvas=document.getElementById('scene');
 const ctx=canvas.getContext('2d');
-let W,H,scale=1;
+let W,H,S;
+let player={x:0,y:180};
+let money=500,lang='ar';
+let people=[],cars=[];
+
 function resize(){
- W=canvas.width=innerWidth*devicePixelRatio;
- H=canvas.height=(innerHeight-55)*devicePixelRatio;
- canvas.style.width=innerWidth+'px';
- canvas.style.height=(innerHeight-55)+'px';
- scale=devicePixelRatio;
+ S=devicePixelRatio||1;
+ W=innerWidth;H=innerHeight-55;
+ canvas.width=W*S;canvas.height=H*S;
+ canvas.style.width=W+'px';canvas.style.height=H+'px';
 }
 addEventListener('resize',resize);resize();
 
-let player={x:0,y:180,speed:3};
-let keys={};
-let money=500;
-let lang='ar';
-let sceneName='city';
-let people=[];
-let cars=[];
-for(let i=0;i<12;i++){
- people.push({x:Math.random()*900-450,y:Math.random()*600-300,color:['#315b83','#9a5260','#426b48','#8b704b'][i%4]});
+for(let i=0;i<15;i++){
+ people.push({
+ x:Math.random()*900-450,
+ y:Math.random()*600-300,
+ color:['#315b83','#9b5260','#426b48','#8b704b'][i%4]
+ });
 }
-for(let i=0;i<7;i++){
- cars.push({x:-500+i*180,y:40+(i%2)*45,speed:1.2+(i%3)*.5,color:['#eee','#c9a13c','#536d85'][i%3]});
+for(let i=0;i<8;i++){
+ cars.push({
+ x:-600+i*170,y:40+(i%2)*45,
+ speed:1.2+(i%3)*.5,
+ color:['#eee','#c9a13c','#536d85'][i%3]
+ });
 }
+
 function msg(t){
- const el=document.getElementById('message');
+ let el=document.getElementById('message');
  el.textContent=t;el.style.display='block';
- clearTimeout(window.mt);window.mt=setTimeout(()=>el.style.display='none',2300);
+ clearTimeout(window.mt);
+ window.mt=setTimeout(()=>el.style.display='none',2300);
 }
 function setLang(l){
  lang=l;
  msg(l==='ar'?'تم تغيير اللغة':l==='ku'?'Ziman hate guherandin':'Language changed');
 }
 function visit(where){
- if(where==='market'){
-  if(money>=20){money-=20;msg(lang==='ar'?'اشتريت أغراضاً من السوق':'You bought items');}
-  else msg('الرصيد غير كافٍ');
- }
- if(where==='restaurant'){
-  if(money>=15){money-=15;msg('طلبت وجبة من المطعم');}
-  else msg('الرصيد غير كافٍ');
+ if(where==='market'||where==='restaurant'){
+  let cost=where==='market'?20:15;
+  if(money>=cost){
+   money-=cost;
+   msg(where==='market'?'اشتريت أغراضاً من السوق':'طلبت وجبة من المطعم');
+  }else msg('الرصيد غير كافٍ');
  }
  if(where==='home')msg('أهلاً بك في بيتك في كوباني');
  if(where==='car')msg('السيارة جاهزة للتجربة قريباً');
  document.getElementById('money').textContent=money;
 }
+function move(dx,dy){
+ player.x=Math.max(-800,Math.min(800,player.x+dx));
+ player.y=Math.max(-650,Math.min(650,player.y+dy));
+}
+function hold(id,dx,dy){
+ const b=document.getElementById(id);
+ let timer=null;
+ function start(e){
+  e.preventDefault();
+  if(timer)return;
+  move(dx,dy);
+  timer=setInterval(()=>move(dx,dy),35);
+ }
+ function stop(){
+  clearInterval(timer);timer=null;
+ }
+ b.addEventListener('pointerdown',start);
+ b.addEventListener('pointerup',stop);
+ b.addEventListener('pointerleave',stop);
+ b.addEventListener('pointercancel',stop);
+ b.addEventListener('click',e=>{
+  e.preventDefault();
+  move(dx*3,dy*3);
+ });
+}
+hold('up',0,-9);
+hold('down',0,9);
+hold('left',-9,0);
+hold('right',9,0);
+
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowUp'||e.key==='w')move(0,-9);
+ if(e.key==='ArrowDown'||e.key==='s')move(0,9);
+ if(e.key==='ArrowLeft'||e.key==='a')move(-9,0);
+ if(e.key==='ArrowRight'||e.key==='d')move(9,0);
+});
+
 function road(x,y,w,h){
  ctx.fillStyle='#777b7b';ctx.fillRect(x,y,w,h);
- ctx.strokeStyle='#e8dfb2';ctx.lineWidth=3;ctx.setLineDash([25,20]);
+ ctx.strokeStyle='#e8dfb2';ctx.lineWidth=3;
+ ctx.setLineDash([25,20]);
  ctx.beginPath();
  if(w>h){ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2)}
  else{ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h)}
@@ -100,91 +148,84 @@ function building(x,y,w,h,label,color){
  ctx.fillStyle='#b9a78d';ctx.fillRect(x+5,y+7,w,h);
  ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
  ctx.fillStyle='#e4d7bf';ctx.fillRect(x,y,w,12);
- ctx.fillStyle='#514c43';
  for(let a=15;a<w-10;a+=35){
   for(let b=22;b<h-8;b+=35){
    ctx.fillStyle='#536b78';ctx.fillRect(x+a,y+b,17,20);
   }
  }
- ctx.fillStyle='#fff';ctx.font='bold 14px Arial';ctx.textAlign='center';
- ctx.fillText(label,x+w/2,y+h-10);
+ ctx.fillStyle='#fff';ctx.font='bold 14px Arial';
+ ctx.textAlign='center';ctx.fillText(label,x+w/2,y+h-10);
 }
 function tree(x,y){
  ctx.fillStyle='#76543a';ctx.fillRect(x-4,y,8,24);
- ctx.fillStyle='#397347';ctx.beginPath();ctx.arc(x,y-5,19,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#397347';ctx.beginPath();
+ ctx.arc(x,y-5,19,0,Math.PI*2);ctx.fill();
 }
 function person(x,y,color){
- ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y-10,6,0,7);ctx.fill();
+ ctx.fillStyle=color;ctx.beginPath();
+ ctx.arc(x,y-10,6,0,Math.PI*2);ctx.fill();
  ctx.fillRect(x-5,y-5,10,19);
  ctx.strokeStyle='#242424';ctx.lineWidth=3;
- ctx.beginPath();ctx.moveTo(x-3,y+14);ctx.lineTo(x-6,y+23);
- ctx.moveTo(x+3,y+14);ctx.lineTo(x+6,y+23);ctx.stroke();
+ ctx.beginPath();
+ ctx.moveTo(x-3,y+14);ctx.lineTo(x-6,y+23);
+ ctx.moveTo(x+3,y+14);ctx.lineTo(x+6,y+23);
+ ctx.stroke();
 }
 function car(x,y,color){
  ctx.fillStyle='#222';ctx.fillRect(x-23,y-8,46,19);
  ctx.fillStyle=color;ctx.fillRect(x-18,y-13,36,13);
- ctx.fillStyle='#9dc4d3';ctx.fillRect(x-12,y-11,10,9);ctx.fillRect(x+2,y-11,10,9);
- ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x-13,y+11,5,0,7);ctx.arc(x+14,y+11,5,0,7);ctx.fill();
+ ctx.fillStyle='#9dc4d3';
+ ctx.fillRect(x-12,y-11,10,9);ctx.fillRect(x+2,y-11,10,9);
+ ctx.fillStyle='#111';ctx.beginPath();
+ ctx.arc(x-13,y+11,5,0,Math.PI*2);
+ ctx.arc(x+14,y+11,5,0,Math.PI*2);ctx.fill();
 }
 function drawCity(){
- ctx.fillStyle='#c2bda5';ctx.fillRect(-1000,-1000,2000,2000);
- // شوارع المدينة وشارع 48
+ ctx.fillStyle='#c2bda5';ctx.fillRect(-1200,-1200,2400,2400);
  road(-1000,100,2000,150);
- road(-100, -1000,150,2000);
+ road(-100,-1000,150,2000);
+
  // دوار آرين ميركان
- ctx.fillStyle='#777b7b';ctx.beginPath();ctx.arc(0,175,105,0,7);ctx.fill();
- ctx.fillStyle='#d3c9a7';ctx.beginPath();ctx.arc(0,175,64,0,7);ctx.fill();
- ctx.fillStyle='#397344';ctx.beginPath();ctx.arc(0,175,48,0,7);ctx.fill();
+ ctx.fillStyle='#777b7b';ctx.beginPath();
+ ctx.arc(0,175,105,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d3c9a7';ctx.beginPath();
+ ctx.arc(0,175,64,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#397344';ctx.beginPath();
+ ctx.arc(0,175,48,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#e8e1c8';ctx.fillRect(-8,125,16,75);
- ctx.fillStyle='#333';ctx.font='bold 17px Arial';ctx.textAlign='center';
+
+ ctx.fillStyle='#333';ctx.font='bold 17px Arial';
+ ctx.textAlign='center';
  ctx.fillText('دوار آرين ميركان',0,245);
  ctx.fillText('شارع 48',180,90);
- // مبانٍ ومتاجر
+
  building(-420,-170,130,100,'سوق كوباني','#b68f70');
  building(-260,-190,130,110,'ملابس','#b98d9b');
  building(180,-190,145,110,'مطعم كوباني','#b99b6d');
  building(350,-170,130,100,'متجر','#9caa91');
  building(-420,330,145,100,'منازل','#b4a38d');
  building(300,330,150,100,'منازل','#c1ad91');
+
  for(let x=-480;x<500;x+=100)tree(x,285);
  cars.forEach(c=>car(c.x,c.y,c.color));
  people.forEach(p=>person(p.x,p.y,p.color));
  person(player.x,player.y,'#235b91');
 }
 function draw(){
- ctx.setTransform(scale,0,0,scale,0,0);
- ctx.clearRect(0,0,innerWidth,innerHeight);
+ ctx.setTransform(S,0,0,S,0,0);
+ ctx.clearRect(0,0,W,H);
  ctx.save();
- ctx.translate(innerWidth/2-player.x, (innerHeight-55)/2-player.y);
+ ctx.translate(W/2-player.x,H/2-player.y);
  drawCity();
  ctx.restore();
  requestAnimationFrame(draw);
 }
-function move(dx,dy){
- player.x+=dx;player.y+=dy;
- player.x=Math.max(-700,Math.min(700,player.x));
- player.y=Math.max(-500,Math.min(500,player.y));
-}
-function hold(id,dx,dy){
- const b=document.getElementById(id);
- let timer=null;
- const start=e=>{e.preventDefault();if(timer)return;move(dx,dy);timer=setInterval(()=>move(dx,dy),35)};
- const stop=()=>{clearInterval(timer);timer=null};
- b.addEventListener('pointerdown',start);
- b.addEventListener('pointerup',stop);
- b.addEventListener('pointerleave',stop);
- b.addEventListener('pointercancel',stop);
-}
-hold('up',0,-9);hold('down',0,9);hold('left',-9,0);hold('right',9,0);
-addEventListener('keydown',e=>{
- if(e.key==='ArrowUp'||e.key==='w')move(0,-9);
- if(e.key==='ArrowDown'||e.key==='s')move(0,9);
- if(e.key==='ArrowLeft'||e.key==='a')move(-9,0);
- if(e.key==='ArrowRight'||e.key==='d')move(9,0);
-});
 setInterval(()=>{
  cars.forEach(c=>{c.x+=c.speed;if(c.x>700)c.x=-700});
- people.forEach(p=>{p.x+=(Math.random()-.5)*2;p.y+=(Math.random()-.5)*2});
+ people.forEach(p=>{
+  p.x+=(Math.random()-.5)*2;
+  p.y+=(Math.random()-.5)*2;
+ });
 },100);
 draw();
 msg('أهلاً بك في كوباني! تحرك بالأسهم');
