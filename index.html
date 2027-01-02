@@ -4,11 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V58</title>
+<title>WORLD ALIVE - KOBANI V59</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#111d2d;color:white;overflow:hidden}
-button{border:0;border-radius:12px;padding:12px;background:#315b91;color:white;font-size:15px;font-weight:bold}
+button{border:0;border-radius:12px;padding:11px;background:#315b91;color:white;font-size:14px;font-weight:bold}
 #game{display:block;width:100vw;height:100dvh;background:#a8bd91}
 #menu{position:absolute;inset:0;background:#101b2a;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px}
 .panel{width:min(420px,100%);background:#1b2c43;border-radius:20px;padding:20px}
@@ -23,24 +23,26 @@ h1{color:#f5cf72}
 .pad button{height:45px;padding:0;background:#172b49dd}
 .actions{display:flex;flex-direction:column;gap:7px;pointer-events:auto}
 .actions button{font-size:12px;background:#183c66dd}
-#inside{position:absolute;inset:0;background:#d9c5a1;display:none;color:#332719;text-align:center;padding:15px;overflow:auto}
-#inside h2{margin:10px}
-.rooms{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:450px;margin:15px auto}
-.rooms button{height:85px;background:#866344;border:3px solid #c9a477}
-#roomScene{height:55vh;min-height:260px;max-width:600px;margin:10px auto;background:#c9ad85;border:9px solid #76583a;border-radius:8px;position:relative;overflow:hidden}
-.item{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:bold;color:#382819;border:3px solid #674b32;border-radius:5px}
-#roomScene .window{background:#9dcbd6;width:65px;height:48px;top:12px;left:15px}
-#roomScene .rug{background:#a65d42;width:65%;height:34%;bottom:8%;left:17%;border-radius:50%;border:5px solid #d5b17d}
-#roomScene .sofa{background:#547b78;width:42%;height:25%;bottom:30%;right:8%}
-#roomScene .table{background:#986b43;width:25%;height:15%;bottom:25%;left:20%}
-#roomScene .tv{background:#252b30;width:24%;height:18%;top:12%;right:15%;color:white}
-#roomScene .fridge{background:#e5e5dc;width:20%;height:58%;right:9%;bottom:8%}
-#roomScene .counter{background:#916c4c;width:50%;height:18%;left:8%;top:35%}
-#roomScene .stove{background:#555;width:26%;height:18%;left:20%;bottom:12%;color:white}
-#roomScene .bed{background:#e7dfd1;width:58%;height:36%;bottom:12%;left:20%;border-radius:12px}
-#roomScene .pillow{background:#fff;width:20%;height:15%;bottom:37%;left:25%}
-#roomScene .wardrobe{background:#805a39;width:23%;height:60%;right:8%;top:10%;color:white}
-#roomScene .lamp{background:#d7b94f;width:12%;height:18%;top:10%;left:18%}
+#inside{position:absolute;inset:0;background:#d9c5a1;display:none;color:#332719;text-align:center;padding:12px;overflow:auto}
+#inside h2{margin:8px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:450px;margin:12px auto}
+.rooms button{height:75px;background:#866344;border:3px solid #c9a477}
+#roomScene{height:48vh;min-height:240px;max-width:600px;margin:8px auto;background:#c9ad85;border:9px solid #76583a;border-radius:8px;position:relative;overflow:hidden}
+.item{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:bold;color:#382819;border:3px solid #674b32;border-radius:5px}
+.window{background:#9dcbd6;width:65px;height:48px;top:12px;left:15px}
+.rug{background:#a65d42;width:65%;height:34%;bottom:8%;left:17%;border-radius:50%;border:5px solid #d5b17d}
+.sofa{background:#547b78;width:42%;height:25%;bottom:30%;right:8%}
+.table{background:#986b43;width:25%;height:15%;bottom:25%;left:20%}
+.tv{background:#252b30;width:24%;height:18%;top:12%;right:15%;color:white}
+.fridge{background:#e5e5dc;width:20%;height:58%;right:9%;bottom:8%}
+.counter{background:#916c4c;width:50%;height:18%;left:8%;top:35%}
+.stove{background:#555;width:26%;height:18%;left:20%;bottom:12%;color:white}
+.bed{background:#e7dfd1;width:58%;height:36%;bottom:12%;left:20%;border-radius:12px}
+.pillow{background:white;width:20%;height:15%;bottom:37%;left:25%}
+.wardrobe{background:#805a39;width:23%;height:60%;right:8%;top:10%;color:white}
+.lamp{background:#d7b94f;width:12%;height:18%;top:10%;left:18%}
+#roomActions{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:8px}
+#peopleInside{position:absolute;bottom:8px;left:10px;right:10px;font-size:12px;color:#332719}
 </style>
 </head>
 <body>
@@ -48,8 +50,7 @@ h1{color:#f5cf72}
 
 <div id="menu">
  <div class="panel">
-  <h1>WORLD ALIVE</h1>
-  <h2>كوباني V58</h2>
+  <h1>WORLD ALIVE</h1><h2>كوباني V59</h2>
   <p>اختر شخصيتك</p>
   <div class="characters">
    <button onclick="choose('شاب من كوباني')">شاب من كوباني</button>
@@ -64,7 +65,7 @@ h1{color:#f5cf72}
 
 <div id="top">
  <button onclick="toggleCar()">🚙 سيارة / مشي</button>
- <button onclick="showMessage('WORLD ALIVE — KOBANI V58')">🌍 كوباني</button>
+ <button onclick="showMessage('WORLD ALIVE — KOBANI V59')">🌍 كوباني</button>
 </div>
 <div id="message">استكشف المدينة</div>
 
@@ -89,18 +90,22 @@ h1{color:#f5cf72}
   <button onclick="room('غرفة الجلوس')">🪑 غرفة الجلوس</button>
  </div>
  <div id="roomScene" style="display:none"></div>
+ <div id="roomActions" style="display:none">
+  <button onclick="toggleDoor()">🚪 فتح / إغلاق الباب</button>
+  <button onclick="toggleWindow()">🪟 فتح / إغلاق النافذة</button>
+  <button onclick="talkPerson()">🗣️ تحدث مع الشخص</button>
+ </div>
  <button onclick="backToRooms()" id="backRooms" style="display:none">↩ قائمة الغرف</button>
  <button onclick="leaveBuilding()">🚶 العودة إلى الشارع</button>
+ <div id="peopleInside"></div>
 </div>
 
 <script>
-const canvas=document.getElementById('game');
-const ctx=canvas.getContext('2d');
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 let vw=innerWidth,vh=innerHeight;
 function resize(){
  vw=innerWidth;vh=innerHeight;
- canvas.width=vw*devicePixelRatio;
- canvas.height=vh*devicePixelRatio;
+ canvas.width=vw*devicePixelRatio;canvas.height=vh*devicePixelRatio;
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
 }
 addEventListener('resize',resize);resize();
@@ -108,9 +113,9 @@ addEventListener('resize',resize);resize();
 let player={x:vw/2,y:vh/2,speed:2.8};
 let car={x:vw/2+100,y:vh/2+80};
 let keys={up:false,down:false,left:false,right:false};
-let selected='شاب من كوباني';
-let started=false,carMode=false,inside=false;
-let worldTime=0;
+let selected='شاب من كوباني',started=false,carMode=false,inside=false;
+let worldTime=0,currentRoom='',doorOpen=false,windowOpen=false;
+let personX=45,personDirection=1,personTalking=false;
 
 function choose(name){
  selected=name;
@@ -132,11 +137,12 @@ function enterBuilding(){
  document.getElementById('inside').style.display='block';
  document.getElementById('controls').style.display='none';
  document.getElementById('roomScene').style.display='none';
+ document.getElementById('roomActions').style.display='none';
  document.getElementById('roomButtons').style.display='grid';
  document.getElementById('backRooms').style.display='none';
  document.getElementById('insideTitle').textContent='داخل البيت';
  document.getElementById('insideText').textContent='اختر الغرفة التي تريد زيارتها';
- showMessage('داخل البيت');
+ document.getElementById('peopleInside').textContent='أهل البيت موجودون في المنزل.';
 }
 function leaveBuilding(){
  inside=false;
@@ -145,25 +151,52 @@ function leaveBuilding(){
  showMessage('عدت إلى الشارع');
 }
 function room(name){
+ currentRoom=name;doorOpen=false;windowOpen=false;
  document.getElementById('insideTitle').textContent=name;
- document.getElementById('insideText').textContent='أثاث الغرفة';
+ document.getElementById('insideText').textContent='يمكنك التفاعل مع الباب والنافذة والشخص.';
  document.getElementById('roomButtons').style.display='none';
  document.getElementById('roomScene').style.display='block';
+ document.getElementById('roomActions').style.display='flex';
  document.getElementById('backRooms').style.display='inline-block';
- let scene=document.getElementById('roomScene');
- let furniture='';
- if(name==='الصالون'||name==='غرفة الجلوس'){
-  furniture='<div class="item window">نافذة</div><div class="item rug">سجادة</div><div class="item sofa">كنبة</div><div class="item table">طاولة</div><div class="item tv">تلفاز</div><div class="item lamp">مصباح</div>';
- }else if(name==='المطبخ'){
-  furniture='<div class="item window">نافذة</div><div class="item fridge">ثلاجة</div><div class="item counter">خزائن المطبخ</div><div class="item stove">موقد</div><div class="item rug">أرضية</div>';
- }else{
-  furniture='<div class="item window">نافذة</div><div class="item bed">سرير</div><div class="item pillow">وسادة</div><div class="item wardrobe">خزانة</div><div class="item lamp">مصباح</div>';
- }
- scene.innerHTML=furniture;
+ drawFurniture(name);
  showMessage('دخلت '+name);
 }
+function drawFurniture(name){
+ let scene=document.getElementById('roomScene'),f='';
+ f+='<div class="item window" id="windowItem">نافذة مغلقة</div>';
+ if(name==='الصالون'||name==='غرفة الجلوس'){
+  f+='<div class="item rug">سجادة</div><div class="item sofa">كنبة</div><div class="item table">طاولة</div><div class="item tv">تلفاز</div><div class="item lamp">مصباح</div>';
+ }else if(name==='المطبخ'){
+  f+='<div class="item fridge">ثلاجة</div><div class="item counter">خزائن المطبخ</div><div class="item stove">موقد</div><div class="item rug">أرضية</div>';
+ }else{
+  f+='<div class="item bed">سرير</div><div class="item pillow">وسادة</div><div class="item wardrobe">خزانة</div><div class="item lamp">مصباح</div>';
+ }
+ f+='<div class="item" id="doorItem" style="width:18%;height:45%;bottom:0;left:42%;background:#75472d;color:white">باب مغلق</div>';
+ f+='<div class="item" style="width:12%;height:24%;bottom:7%;right:8%;background:#e0c58e;border-radius:50%">شخص</div>';
+ scene.innerHTML=f;
+}
+function toggleDoor(){
+ doorOpen=!doorOpen;
+ let el=document.getElementById('doorItem');
+ if(el){el.textContent=doorOpen?'باب مفتوح':'باب مغلق';el.style.background=doorOpen?'#b68b57':'#75472d';}
+ showMessage(doorOpen?'تم فتح الباب':'تم إغلاق الباب');
+}
+function toggleWindow(){
+ windowOpen=!windowOpen;
+ let el=document.getElementById('windowItem');
+ if(el){el.textContent=windowOpen?'نافذة مفتوحة':'نافذة مغلقة';el.style.background=windowOpen?'#64b9d1':'#9dcbd6';}
+ showMessage(windowOpen?'تم فتح النافذة':'تم إغلاق النافذة');
+}
+function talkPerson(){
+ personTalking=!personTalking;
+ let msg=personTalking?'الشخص: أهلاً بك في بيتنا، تفضل.':'انتهت المحادثة.';
+ document.getElementById('peopleInside').textContent=msg;
+ showMessage(personTalking?'تتحدث مع أحد سكان البيت':'انتهى الحديث');
+}
 function backToRooms(){
+ currentRoom='';
  document.getElementById('roomScene').style.display='none';
+ document.getElementById('roomActions').style.display='none';
  document.getElementById('roomButtons').style.display='grid';
  document.getElementById('backRooms').style.display='none';
  document.getElementById('insideTitle').textContent='داخل البيت';
@@ -172,8 +205,7 @@ function backToRooms(){
 document.querySelectorAll('[data-key]').forEach(b=>{
  let k=b.dataset.key;
  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>
- b.addEventListener(ev,()=>keys[k]=false));
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
 });
 addEventListener('keydown',e=>{
  let k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
@@ -185,28 +217,21 @@ addEventListener('keyup',e=>{
 });
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function road(x,y,w,h){
- rect(x,y,w,h,'#55585a');
- ctx.strokeStyle='#e7d99b';ctx.lineWidth=3;ctx.setLineDash([18,16]);
- ctx.beginPath();
- if(w>h){ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2)}
- else{ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h)}
+ rect(x,y,w,h,'#55585a');ctx.strokeStyle='#e7d99b';ctx.lineWidth=3;ctx.setLineDash([18,16]);
+ ctx.beginPath();if(w>h){ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2)}else{ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h)}
  ctx.stroke();ctx.setLineDash([]);
 }
 function building(x,y,w,h,c){
- rect(x+5,y+7,w,h,'#66705e');rect(x,y,w,h,c);
- rect(x+8,y+8,w-16,9,'#bca98b');
- rect(x+w/2-9,y+h-25,18,25,'#62432c');
- rect(x+12,y+25,20,20,'#9cc8d4');rect(x+w-32,y+25,20,20,'#9cc8d4');
+ rect(x+5,y+7,w,h,'#66705e');rect(x,y,w,h,c);rect(x+8,y+8,w-16,9,'#bca98b');
+ rect(x+w/2-9,y+h-25,18,25,'#62432c');rect(x+12,y+25,20,20,'#9cc8d4');rect(x+w-32,y+25,20,20,'#9cc8d4');
 }
 function tree(x,y){
- rect(x-4,y,8,18,'#755437');
- ctx.fillStyle='#427b43';ctx.beginPath();ctx.arc(x,y-5,15,0,7);ctx.fill();
+ rect(x-4,y,8,18,'#755437');ctx.fillStyle='#427b43';ctx.beginPath();ctx.arc(x,y-5,15,0,7);ctx.fill();
  ctx.fillStyle='#639456';ctx.beginPath();ctx.arc(x-8,y-11,9,0,7);ctx.fill();
 }
 function drawCar(x,y,c){
  rect(x-19,y-11,38,22,c);rect(x-11,y-9,22,18,'#8fbacb');
- rect(x-14,y-14,9,5,'#202020');rect(x+7,y-14,9,5,'#202020');
- rect(x-14,y+9,9,5,'#202020');rect(x+7,y+9,9,5,'#202020');
+ rect(x-14,y-14,9,5,'#202020');rect(x+7,y-14,9,5,'#202020');rect(x-14,y+9,9,5,'#202020');rect(x+7,y+9,9,5,'#202020');
 }
 function person(x,y,c){
  ctx.fillStyle='#d5a77e';ctx.beginPath();ctx.arc(x,y-12,6,0,7);ctx.fill();
@@ -215,49 +240,35 @@ function person(x,y,c){
 function roundabout(x,y){
  ctx.fillStyle='#a5b88a';ctx.beginPath();ctx.arc(x,y,57,0,7);ctx.fill();
  ctx.strokeStyle='#55585a';ctx.lineWidth=13;ctx.beginPath();ctx.arc(x,y,65,0,7);ctx.stroke();
- ctx.fillStyle='#477f48';ctx.beginPath();ctx.arc(x,y,28,0,7);ctx.fill();
- tree(x,y-5);
- ctx.fillStyle='white';ctx.font='bold 10px Arial';ctx.textAlign='center';
- ctx.fillText('آرين ميركان',x,y+43);
+ ctx.fillStyle='#477f48';ctx.beginPath();ctx.arc(x,y,28,0,7);ctx.fill();tree(x,y-5);
+ ctx.fillStyle='white';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('آرين ميركان',x,y+43);
 }
 function drawWorld(){
  rect(0,0,vw,vh,'#a8bd91');
  road(0,vh*.42,vw,vh*.18);road(vw*.42,0,vw*.16,vh);
  rect(0,vh*.49,vw,vh*.035,'#b5b79b');
- building(25,35,100,75,'#c7ad87');
- building(155,35,110,75,'#d1bd9b');
- building(vw-140,35,110,75,'#c5a986');
- building(25,vh-145,110,95,'#d0b38b');
- building(vw-145,vh-145,115,95,'#c7a77e');
- building(vw*.68,vh*.16,100,75,'#d2bd98');
+ building(25,35,100,75,'#c7ad87');building(155,35,110,75,'#d1bd9b');
+ building(vw-140,35,110,75,'#c5a986');building(25,vh-145,110,95,'#d0b38b');
+ building(vw-145,vh-145,115,95,'#c7a77e');building(vw*.68,vh*.16,100,75,'#d2bd98');
  building(vw*.16,vh*.68,100,75,'#c8ad88');
  [[vw*.12,vh*.3],[vw*.26,vh*.3],[vw*.8,vh*.3],[vw*.9,vh*.7],[vw*.1,vh*.75],[vw*.75,vh*.8],[vw*.34,vh*.18]].forEach(p=>tree(...p));
  roundabout(vw*.5,vh*.51);
  drawCar((worldTime*1.1)%(vw+80)-40,vh*.455,'#d8dce0');
  drawCar(vw-((worldTime*.7)%(vw+80)),vh*.59,'#a84e3e');
  drawCar(vw*.44,vh*.15+(worldTime*.5)%(vh*.6),'#d0c7a4');
- person(vw*.22,vh*.38,'#354d70');
- person(vw*.77,vh*.65,'#80513b');
- person(vw*.3,vh*.73,'#654c78');
+ person(vw*.22,vh*.38,'#354d70');person(vw*.77,vh*.65,'#80513b');person(vw*.3,vh*.73,'#654c78');
  drawCar(car.x,car.y,'#b8b8b8');
- if(!carMode)person(player.x,player.y,'#243b65');
- else person(car.x,car.y,'#243b65');
- ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.textAlign='center';
- ctx.fillText('شارع 48',vw*.2,vh*.485);
+ if(!carMode)person(player.x,player.y,'#243b65');else person(car.x,car.y,'#243b65');
+ ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText('شارع 48',vw*.2,vh*.485);
 }
 function update(){
  if(!started||inside)return;
- let t=carMode?car:player;
- if(keys.up)t.y-=t===car?3.5:player.speed;
- if(keys.down)t.y+=t===car?3.5:player.speed;
- if(keys.left)t.x-=t===car?3.5:player.speed;
- if(keys.right)t.x+=t===car?3.5:player.speed;
- t.x=Math.max(15,Math.min(vw-15,t.x));
- t.y=Math.max(20,Math.min(vh-20,t.y));
+ let t=carMode?car:player,s=t===car?3.5:player.speed;
+ if(keys.up)t.y-=s;if(keys.down)t.y+=s;if(keys.left)t.x-=s;if(keys.right)t.x+=s;
+ t.x=Math.max(15,Math.min(vw-15,t.x));t.y=Math.max(20,Math.min(vh-20,t.y));
 }
 function loop(){
- ctx.clearRect(0,0,vw,vh);
- worldTime++;
+ ctx.clearRect(0,0,vw,vh);worldTime++;
  if(started){update();drawWorld()}
  requestAnimationFrame(loop);
 }
