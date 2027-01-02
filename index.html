@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V61</title>
+<title>WORLD ALIVE - KOBANI V62</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial;overflow:hidden}
@@ -34,7 +34,7 @@ button:active{background:#397eb5}
 </head>
 <body>
 <header>
-<b>WORLD ALIVE – KOBANI V61</b>
+<b>WORLD ALIVE – KOBANI V62</b>
 <span>🏙️ كوباني</span>
 </header>
 
@@ -43,7 +43,7 @@ button:active{background:#397eb5}
 
 <div id="start">
 <h1>WORLD ALIVE</h1>
-<h2>كوباني – V61</h2>
+<h2>كوباني – V62</h2>
 <p>استكشف المدينة وتعرف على سكانها.</p>
 <button onclick="startGame()">ابدأ اللعبة</button>
 </div>
@@ -79,7 +79,7 @@ button:active{background:#397eb5}
 <button onclick="move(1,0)">▶</button>
 <button onclick="toggleCar()">🚙 سيارة</button>
 <button onclick="enterHouse()">🏠 بيت</button>
-<button onclick="toggleSound()">🔊 صوت</button>
+<button onclick="toggleSound()">🔊 <span id="soundLabel">تشغيل الصوت</span></button>
 </div>
 </div>
 
@@ -95,7 +95,7 @@ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
 addEventListener("resize",resize);resize();
 
 let started=false,inHouse=false,inCar=false;
-let soundOn=false,audio=null;
+let soundOn=false,audio=null,soundTimer=null;
 let player={x:innerWidth/2,y:innerHeight/2-40};
 let car={x:innerWidth/2+90,y:innerHeight/2-40};
 let doorOpen=false,windowOpen=false;
@@ -111,6 +111,7 @@ function say(t){
 document.getElementById("message").textContent=t;
 document.getElementById("status").textContent=t;
 }
+
 function startGame(){
 started=true;
 document.getElementById("start").style.display="none";
@@ -118,6 +119,7 @@ startPeople();
 say("أهلاً بك في كوباني. تحرك لاستكشاف المدينة.");
 draw();
 }
+
 function road(){
 let w=innerWidth,h=innerHeight-173;
 ctx.fillStyle="#a9b69b";ctx.fillRect(0,0,w,h);
@@ -137,6 +139,7 @@ ctx.fillStyle="white";ctx.font="12px Arial";ctx.textAlign="center";
 ctx.fillText("دوار آرين ميركان",w*.5,h*.52+5);
 ctx.fillText("شارع 48",w*.76,h*.48);
 }
+
 function building(x,y,w,h){
 ctx.fillStyle="#c6ad8c";ctx.fillRect(x,y,w,h);
 ctx.fillStyle="#8b7058";ctx.fillRect(x,y,w,13);
@@ -145,21 +148,29 @@ ctx.fillRect(x+12,y+23,23,22);
 ctx.fillRect(x+w-35,y+23,23,22);
 ctx.fillStyle="#79543a";ctx.fillRect(x+w/2-10,y+h-28,20,28);
 }
+
 function tree(x,y){
 ctx.fillStyle="#73533a";ctx.fillRect(x-3,y,6,16);
-ctx.fillStyle="#47784d";ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#47784d";
+ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();
 }
+
 function person(p){
 ctx.fillStyle=p.c;
 ctx.beginPath();ctx.arc(p.x,p.y-10,7,0,Math.PI*2);ctx.fill();
 ctx.fillRect(p.x-6,p.y-4,12,17);
 }
+
 function drawCar(x,y){
 ctx.fillStyle="#263d54";ctx.fillRect(x-25,y-12,50,24);
 ctx.fillStyle="#7fb2c7";ctx.fillRect(x-13,y-10,24,9);
 ctx.fillStyle="#171b20";
-ctx.beginPath();ctx.arc(x-15,y+12,6,0,Math.PI*2);ctx.arc(x+15,y+12,6,0,Math.PI*2);ctx.fill();
+ctx.beginPath();
+ctx.arc(x-15,y+12,6,0,Math.PI*2);
+ctx.arc(x+15,y+12,6,0,Math.PI*2);
+ctx.fill();
 }
+
 function draw(){
 if(!started||inHouse)return;
 let w=innerWidth,h=innerHeight-173;
@@ -168,13 +179,16 @@ building(25,40,100,75);
 building(w-135,45,105,78);
 building(35,h-105,110,75);
 building(w-145,h-105,110,75);
-for(let x=150;x<w-100;x+=170){tree(x,35);tree(x,h-40);}
+for(let x=150;x<w-100;x+=170){
+tree(x,35);tree(x,h-40);
+}
 people.forEach(person);
 drawCar(car.x,car.y);
 if(inCar)drawCar(player.x,player.y);
 else person({x:player.x,y:player.y,c:"#315b9b"});
 requestAnimationFrame(draw);
 }
+
 function startPeople(){
 if(peopleTimer)clearInterval(peopleTimer);
 peopleTimer=setInterval(()=>{
@@ -186,6 +200,7 @@ if(p.y<15||p.y>innerHeight-190)p.dy*=-1;
 });
 },500);
 }
+
 function move(dx,dy){
 if(!started||inHouse)return;
 let p=inCar?car:player;
@@ -194,12 +209,19 @@ p.y=Math.max(15,Math.min(innerHeight-190,p.y+dy*15));
 if(inCar){player.x=car.x;player.y=car.y;}
 say(inCar?"أنت تقود السيارة.":"أنت تتجول في المدينة.");
 }
+
 function toggleCar(){
 if(!started||inHouse)return;
 inCar=!inCar;
-if(inCar){car.x=player.x;car.y=player.y;say("دخلت السيارة. استخدم الأسهم للقيادة.");}
-else{player.x=car.x+35;player.y=car.y;say("خرجت من السيارة.");}
+if(inCar){
+car.x=player.x;car.y=player.y;
+say("دخلت السيارة. استخدم الأسهم للقيادة.");
+}else{
+player.x=car.x+35;player.y=car.y;
+say("خرجت من السيارة.");
 }
+}
+
 function enterHouse(){
 if(!started)return;
 inHouse=true;
@@ -207,21 +229,30 @@ document.getElementById("rooms").style.display="block";
 say("دخلت البيت.");
 changeRoom("الصالون");
 }
+
 function leaveHouse(){
 inHouse=false;
 document.getElementById("rooms").style.display="none";
 say("عدت إلى شارع كوباني.");
 }
+
 function changeRoom(name){
 document.getElementById("roomTitle").textContent=name;
-let f1=document.getElementById("f1"),f2=document.getElementById("f2");
-if(name==="المطبخ"){f1.textContent="🧊 ثلاجة";f2.textContent="🍳 موقد";}
-else if(name==="غرفة النوم"){f1.textContent="🛏️ سرير";f2.textContent="🗄️ خزانة";}
-else if(name==="غرفة الجلوس"){f1.textContent="🪑 كراسي";f2.textContent="📺 تلفاز";}
-else{f1.textContent="🛋️ كنبة";f2.textContent="📺 تلفاز";}
+let f1=document.getElementById("f1");
+let f2=document.getElementById("f2");
+if(name==="المطبخ"){
+f1.textContent="🧊 ثلاجة";f2.textContent="🍳 موقد";
+}else if(name==="غرفة النوم"){
+f1.textContent="🛏️ سرير";f2.textContent="🗄️ خزانة";
+}else if(name==="غرفة الجلوس"){
+f1.textContent="🪑 كراسي";f2.textContent="📺 تلفاز";
+}else{
+f1.textContent="🛋️ كنبة";f2.textContent="📺 تلفاز";
+}
 document.getElementById("talk").textContent="أنت الآن في "+name;
 moveNpc();
 }
+
 function moveNpc(){
 const npc=document.getElementById("npc");
 let pos=[["15%","25%"],["65%","30%"],["48%","65%"],["25%","60%"]];
@@ -230,41 +261,85 @@ if(npcTimer)clearInterval(npcTimer);
 npc.style.left=pos[0][0];npc.style.top=pos[0][1];
 npcTimer=setInterval(()=>{
 i=(i+1)%pos.length;
-npc.style.left=pos[i][0];npc.style.top=pos[i][1];
+npc.style.left=pos[i][0];
+npc.style.top=pos[i][1];
 },1300);
 }
+
 function toggleDoor(){
 doorOpen=!doorOpen;
 document.getElementById("door").style.background=doorOpen?"#b58b62":"#70472c";
 document.getElementById("talk").textContent=doorOpen?"الباب مفتوح.":"الباب مغلق.";
 }
+
 function toggleWindow(){
 windowOpen=!windowOpen;
 document.getElementById("window").style.background=windowOpen?"#d5f3ff":"#83c9e8";
 document.getElementById("talk").textContent=windowOpen?"النافذة مفتوحة.":"النافذة مغلقة.";
 }
+
 function talkToNpc(){
-let lines=["أهلاً بك في بيتنا في كوباني.","الجو جميل اليوم في المدينة.","نتمنى أن تبقى كوباني آمنة ومليئة بالحياة.","أهلاً وسهلاً بك!"];
+let lines=[
+"أهلاً بك في بيتنا في كوباني.",
+"الجو جميل اليوم في المدينة.",
+"نتمنى أن تبقى كوباني آمنة ومليئة بالحياة.",
+"أهلاً وسهلاً بك!"
+];
 document.getElementById("talk").textContent=lines[Math.floor(Math.random()*lines.length)];
 }
+
+/* أصوات تجريبية هادئة */
+function tone(freq,duration,volume,type="sine"){
+if(!audio||!soundOn)return;
+let osc=audio.createOscillator();
+let gain=audio.createGain();
+osc.type=type;
+osc.frequency.setValueAtTime(freq,audio.currentTime);
+gain.gain.setValueAtTime(0,audio.currentTime);
+gain.gain.linearRampToValueAtTime(volume,audio.currentTime+.04);
+gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+osc.connect(gain);
+gain.connect(audio.destination);
+osc.start();
+osc.stop(audio.currentTime+duration+.05);
+}
+
+function birdSound(){
+if(!soundOn)return;
+tone(1500,.12,.018,"sine");
+setTimeout(()=>tone(1900,.15,.015,"sine"),140);
+setTimeout(()=>tone(1650,.13,.014,"sine"),300);
+}
+
+function carSound(){
+if(!soundOn)return;
+tone(180,.8,.012,"triangle");
+setTimeout(()=>tone(135,.6,.009,"triangle"),250);
+}
+
 function toggleSound(){
-soundOn=!soundOn;
-if(soundOn){
+if(!soundOn){
 try{
 audio=new (window.AudioContext||window.webkitAudioContext)();
-let osc=audio.createOscillator(),gain=audio.createGain();
-osc.type="sine";osc.frequency.value=440;
-gain.gain.value=.018;
-osc.connect(gain);gain.connect(audio.destination);
-osc.start();
-say("تم تشغيل نغمة المدينة. اضغط الصوت لإيقافها.");
-window.cityOsc=osc;window.cityGain=gain;
-}catch(e){say("الصوت غير متاح على هذا الجهاز.");}
+if(audio.state==="suspended")audio.resume();
+soundOn=true;
+document.getElementById("soundLabel").textContent="إيقاف الصوت";
+say("تم تشغيل أجواء المدينة التجريبية.");
+birdSound();
+soundTimer=setInterval(()=>{
+if(!soundOn)return;
+if(Math.random()<.65)birdSound();
+else carSound();
+},4500);
 }else{
-if(window.cityOsc){window.cityOsc.stop();window.cityOsc=null;}
-say("تم إيقاف الصوت.");
+soundOn=false;
+if(soundTimer)clearInterval(soundTimer);
+soundTimer=null;
+document.getElementById("soundLabel").textContent="تشغيل الصوت";
+say("تم إيقاف أصوات المدينة.");
 }
 }
+
 draw();
 </script>
 </body>
