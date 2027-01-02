@@ -4,447 +4,190 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V70</title>
+<title>WORLD ALIVE - KOBANI V71</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101b2c;color:white;font-family:Arial;overflow:hidden}
-header{height:44px;background:#172b46;display:flex;align-items:center;justify-content:space-around;font-size:13px;font-weight:bold}
-canvas{display:block;width:100%;height:calc(100dvh - 180px);background:#b8b59b;touch-action:none}
-#panel{height:58px;background:#172b46;padding:7px;text-align:center;font-size:13px}
-#buttons{height:70px;display:flex;justify-content:space-around;align-items:center;gap:3px;padding:4px;flex-wrap:wrap}
-button{border:0;border-radius:10px;padding:10px 7px;background:#315d88;color:white;font-weight:bold;font-size:12px}
-#controls{height:52px;display:flex;justify-content:center;gap:15px}
-#controls button{width:52px;height:48px;font-size:21px;padding:0}
-#talk{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#172b46;border:2px solid #e5b34d;border-radius:15px;padding:18px;width:85%;max-width:350px;text-align:center;display:none;z-index:5}
-#talk button{margin:5px}
+body{margin:0;background:#101827;color:white;font-family:Arial;overflow:hidden}
+header{height:55px;background:#172b49;display:flex;align-items:center;justify-content:space-around;font-weight:bold}
+header span{font-size:14px}
+#scene{display:block;width:100vw;height:calc(100dvh - 55px);background:#b6b99b;touch-action:none}
+.panel{position:fixed;bottom:12px;right:10px;display:flex;gap:7px;flex-wrap:wrap;max-width:65%}
+button{border:1px solid #ffffff55;background:#172b49;color:white;border-radius:12px;padding:12px 14px;font-size:15px}
+#controls{position:fixed;bottom:15px;left:12px;width:150px;height:150px}
+.pad{position:absolute;width:48px;height:48px;padding:0;font-size:25px;background:#172b49dd}
+#up{left:51px;top:0}#down{left:51px;bottom:0}
+#left{left:0;top:51px}#right{right:0;top:51px}
+#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#111c;color:white;padding:10px 18px;border-radius:12px;display:none}
+#lang{position:fixed;top:62px;right:10px}
 </style>
 </head>
 <body>
-
 <header>
-<span>WORLD ALIVE</span>
-<span>KOBANI V70</span>
-<span id="money">الرصيد: 500</span>
+<span>WORLD ALIVE</span><span>KOBANI V71</span><span>💰 <b id="money">500</b></span>
 </header>
-
-<canvas id="game"></canvas>
-
-<div id="panel">أهلاً بك في كوباني — استكشف المدينة</div>
-
-<div id="buttons">
-<button onclick="market()">🛒 السوق</button>
-<button onclick="home()">🏠 البيت</button>
-<button onclick="restaurant()">🍽️ المطعم</button>
-<button onclick="talk()">💬 تحدث</button>
-<button onclick="drive()">🚙 السيارة</button>
-<button onclick="buy()">🛍️ شراء</button>
-</div>
-
+<canvas id="scene"></canvas>
+<div id="lang"><button onclick="setLang('ar')">عربي</button><button onclick="setLang('ku')">Kurdî</button><button onclick="setLang('en')">English</button></div>
+<div id="message"></div>
 <div id="controls">
-<button onclick="move(0,-1)">▲</button>
-<button onclick="move(-1,0)">◀</button>
-<button onclick="move(0,1)">▼</button>
-<button onclick="move(1,0)">▶</button>
+<button class="pad" id="up">▲</button>
+<button class="pad" id="down">▼</button>
+<button class="pad" id="left">◀</button>
+<button class="pad" id="right">▶</button>
 </div>
-
-<div id="talk">
-<h3 id="talkTitle">حديث</h3>
-<p id="talkText"></p>
-<div id="talkActions"></div>
-<button onclick="closeTalk()">إغلاق</button>
+<div class="panel">
+<button onclick="visit('market')">🛒 السوق</button>
+<button onclick="visit('home')">🏠 البيت</button>
+<button onclick="visit('restaurant')">🍽 المطعم</button>
+<button onclick="visit('car')">🚗 السيارة</button>
 </div>
-
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-
-let W=0,H=0,dpr=1;
-let scene="street",carMode=false,money=500;
-let orders=0,shopping=0;
-
-let player={x:0,y:0};
-
-let people=[
-{x:-170,y:-45,c:"#d5a56d"},
-{x:140,y:65,c:"#8c5c9e"},
-{x:50,y:-130,c:"#477e69"},
-{x:-90,y:140,c:"#b47748"}
-];
-
-let cars=[
-{x:-240,y:100,v:1.2,c:"#d5d8dc"},
-{x:240,y:-100,v:-1,c:"#b84e40"}
-];
-
-let customers=[
-{x:-90,y:20,v:.5},
-{x:90,y:65,v:-.4},
-{x:20,y:-60,v:.35}
-];
-
-let restaurantCustomers=[
-{x:-100,y:-40,v:.5},
-{x:100,y:60,v:-.4},
-{x:0,y:100,v:.3}
-];
-
+const canvas=document.getElementById('scene');
+const ctx=canvas.getContext('2d');
+let W,H,scale=1;
 function resize(){
- dpr=Math.min(devicePixelRatio||1,2);
- W=canvas.clientWidth;
- H=canvas.clientHeight;
- canvas.width=W*dpr;
- canvas.height=H*dpr;
- draw();
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=(innerHeight-55)*devicePixelRatio;
+ canvas.style.width=innerWidth+'px';
+ canvas.style.height=(innerHeight-55)+'px';
+ scale=devicePixelRatio;
 }
-addEventListener("resize",resize);
+addEventListener('resize',resize);resize();
 
-function rect(x,y,w,h,c){
- ctx.fillStyle=c;
- ctx.fillRect(x,y,w,h);
+let player={x:0,y:180,speed:3};
+let keys={};
+let money=500;
+let lang='ar';
+let sceneName='city';
+let people=[];
+let cars=[];
+for(let i=0;i<12;i++){
+ people.push({x:Math.random()*900-450,y:Math.random()*600-300,color:['#315b83','#9a5260','#426b48','#8b704b'][i%4]});
 }
-
-function circle(x,y,r,c){
- ctx.fillStyle=c;
+for(let i=0;i<7;i++){
+ cars.push({x:-500+i*180,y:40+(i%2)*45,speed:1.2+(i%3)*.5,color:['#eee','#c9a13c','#536d85'][i%3]});
+}
+function msg(t){
+ const el=document.getElementById('message');
+ el.textContent=t;el.style.display='block';
+ clearTimeout(window.mt);window.mt=setTimeout(()=>el.style.display='none',2300);
+}
+function setLang(l){
+ lang=l;
+ msg(l==='ar'?'تم تغيير اللغة':l==='ku'?'Ziman hate guherandin':'Language changed');
+}
+function visit(where){
+ if(where==='market'){
+  if(money>=20){money-=20;msg(lang==='ar'?'اشتريت أغراضاً من السوق':'You bought items');}
+  else msg('الرصيد غير كافٍ');
+ }
+ if(where==='restaurant'){
+  if(money>=15){money-=15;msg('طلبت وجبة من المطعم');}
+  else msg('الرصيد غير كافٍ');
+ }
+ if(where==='home')msg('أهلاً بك في بيتك في كوباني');
+ if(where==='car')msg('السيارة جاهزة للتجربة قريباً');
+ document.getElementById('money').textContent=money;
+}
+function road(x,y,w,h){
+ ctx.fillStyle='#777b7b';ctx.fillRect(x,y,w,h);
+ ctx.strokeStyle='#e8dfb2';ctx.lineWidth=3;ctx.setLineDash([25,20]);
  ctx.beginPath();
- ctx.arc(x,y,r,0,Math.PI*2);
- ctx.fill();
+ if(w>h){ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2)}
+ else{ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h)}
+ ctx.stroke();ctx.setLineDash([]);
 }
-
-function txt(t,x,y,size=14,c="#222"){
- ctx.fillStyle=c;
- ctx.font="bold "+size+"px Arial";
- ctx.textAlign="center";
- ctx.fillText(t,x,y);
+function building(x,y,w,h,label,color){
+ ctx.fillStyle='#b9a78d';ctx.fillRect(x+5,y+7,w,h);
+ ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+ ctx.fillStyle='#e4d7bf';ctx.fillRect(x,y,w,12);
+ ctx.fillStyle='#514c43';
+ for(let a=15;a<w-10;a+=35){
+  for(let b=22;b<h-8;b+=35){
+   ctx.fillStyle='#536b78';ctx.fillRect(x+a,y+b,17,20);
+  }
+ }
+ ctx.fillStyle='#fff';ctx.font='bold 14px Arial';ctx.textAlign='center';
+ ctx.fillText(label,x+w/2,y+h-10);
 }
-
-function person(x,y,c){
- circle(x,y-10,7,"#d9ad83");
- rect(x-6,y-3,12,18,c);
- rect(x-5,y+14,4,9,"#333");
- rect(x+2,y+14,4,9,"#333");
+function tree(x,y){
+ ctx.fillStyle='#76543a';ctx.fillRect(x-4,y,8,24);
+ ctx.fillStyle='#397347';ctx.beginPath();ctx.arc(x,y-5,19,0,Math.PI*2);ctx.fill();
 }
-
-function car(x,y,c){
- rect(x-24,y-12,48,24,c);
- rect(x-12,y-10,23,20,"#9cc5d5");
- circle(x-14,y+12,6,"#222");
- circle(x+15,y+12,6,"#222");
+function person(x,y,color){
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y-10,6,0,7);ctx.fill();
+ ctx.fillRect(x-5,y-5,10,19);
+ ctx.strokeStyle='#242424';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(x-3,y+14);ctx.lineTo(x-6,y+23);
+ ctx.moveTo(x+3,y+14);ctx.lineTo(x+6,y+23);ctx.stroke();
 }
-
-function building(x,y,label,c){
- rect(x-55,y-40,110,80,c);
- rect(x-13,y+3,26,37,"#684b38");
- rect(x-43,y-25,20,20,"#a8d1d9");
- rect(x+23,y-25,20,20,"#a8d1d9");
- rect(x-60,y-48,120,10,"#79513c");
- txt(label,x,y-54,13);
+function car(x,y,color){
+ ctx.fillStyle='#222';ctx.fillRect(x-23,y-8,46,19);
+ ctx.fillStyle=color;ctx.fillRect(x-18,y-13,36,13);
+ ctx.fillStyle='#9dc4d3';ctx.fillRect(x-12,y-11,10,9);ctx.fillRect(x+2,y-11,10,9);
+ ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x-13,y+11,5,0,7);ctx.arc(x+14,y+11,5,0,7);ctx.fill();
 }
-
-function startDraw(){
- ctx.setTransform(1,0,0,1,0,0);
- ctx.clearRect(0,0,canvas.width,canvas.height);
- ctx.setTransform(dpr,0,0,dpr,W/2,H/2);
-}
-
-function street(){
- rect(-W,-H,W*2,H*2,"#b8b59b");
-
- // الشوارع
- rect(-W/2,-65,W,130,"#55585a");
- rect(-65,-H/2,130,H,"#55585a");
-
- // خطوط الطريق
- rect(-W/2,-4,W,8,"#e8dfb0");
- rect(-4,-H/2,8,H,"#e8dfb0");
-
- // الأرصفة
- rect(-W/2,-78,W,13,"#aaa99a");
- rect(-W/2,65,W,13,"#aaa99a");
-
+function drawCity(){
+ ctx.fillStyle='#c2bda5';ctx.fillRect(-1000,-1000,2000,2000);
+ // شوارع المدينة وشارع 48
+ road(-1000,100,2000,150);
+ road(-100, -1000,150,2000);
  // دوار آرين ميركان
- circle(0,0,78,"#777a70");
- circle(0,0,57,"#6e9a61");
- circle(0,0,36,"#b9b8a5");
- circle(0,0,11,"#eee2cb");
-
- txt("دوار آرين ميركان",0,-90,14);
- txt("شارع 48",145,-78,14,"white");
-
- // المباني
- building(-180,-170,"منازل","#c6a37e");
- building(180,-175,"مبنى سكني","#c2ad91");
- building(-180,180,"منزل","#b89c7c");
- building(185,175,"محلات السوق","#d2b88b");
-
- // أشجار عادية
- [[-260,-140],[260,-150],[-260,150],[260,145]].forEach(p=>{
-  rect(p[0]-3,p[1],6,20,"#70513b");
-  circle(p[0],p[1],15,"#477c48");
- });
-
- people.forEach(p=>person(p.x,p.y,p.c));
- cars.forEach(c=>car(c.x,c.y,c.c));
-
- if(carMode)car(player.x,player.y,"#d5a52f");
- else person(player.x,player.y,"#284f9b");
+ ctx.fillStyle='#777b7b';ctx.beginPath();ctx.arc(0,175,105,0,7);ctx.fill();
+ ctx.fillStyle='#d3c9a7';ctx.beginPath();ctx.arc(0,175,64,0,7);ctx.fill();
+ ctx.fillStyle='#397344';ctx.beginPath();ctx.arc(0,175,48,0,7);ctx.fill();
+ ctx.fillStyle='#e8e1c8';ctx.fillRect(-8,125,16,75);
+ ctx.fillStyle='#333';ctx.font='bold 17px Arial';ctx.textAlign='center';
+ ctx.fillText('دوار آرين ميركان',0,245);
+ ctx.fillText('شارع 48',180,90);
+ // مبانٍ ومتاجر
+ building(-420,-170,130,100,'سوق كوباني','#b68f70');
+ building(-260,-190,130,110,'ملابس','#b98d9b');
+ building(180,-190,145,110,'مطعم كوباني','#b99b6d');
+ building(350,-170,130,100,'متجر','#9caa91');
+ building(-420,330,145,100,'منازل','#b4a38d');
+ building(300,330,150,100,'منازل','#c1ad91');
+ for(let x=-480;x<500;x+=100)tree(x,285);
+ cars.forEach(c=>car(c.x,c.y,c.color));
+ people.forEach(p=>person(p.x,p.y,p.color));
+ person(player.x,player.y,'#235b91');
 }
-
-function drawMarket(){
- rect(-W,-H,W*2,H*2,"#c6b99b");
- rect(-W/2,-H/2,W,H,"#a38d70");
-
- building(-150,-100,"بقالية","#c7a36f");
- building(0,-100,"خضار وفواكه","#c5a36d");
- building(150,-100,"ملابس","#b88d9b");
- building(-150,120,"أدوات منزلية","#b5a27c");
-
- customers.forEach((p,i)=>{
-  person(p.x,p.y,["#3b7190","#9b5b79","#548052"][i]);
- });
-
- person(0,20,"#d4a15b");
- txt("البائع",0,5,13);
- txt("سوق كوباني",0,-190,20);
- person(player.x,player.y,"#284f9b");
-}
-
-function drawHome(){
- rect(-W,-H,W*2,H*2,"#bca98d");
- rect(-190,-130,380,260,"#d7c6a9");
-
- rect(-5,-130,5,260,"#826c54");
- rect(-190,-5,380,5,"#826c54");
-
- txt("الصالون",-95,-95,16);
- txt("المطبخ",95,-95,16);
- txt("غرفة النوم",-95,35,16);
- txt("غرفة الجلوس",95,35,16);
-
- rect(-155,-65,90,35,"#795b49");
- rect(45,-65,90,35,"#879c9c");
- rect(-150,70,80,40,"#9c795d");
- rect(45,70,90,40,"#795b70");
-
- circle(player.x,player.y,9,"#d9ad83");
- txt("أنت",player.x,player.y-15,12);
-}
-
-function drawRestaurant(){
- rect(-W,-H,W*2,H*2,"#c7aa83");
- rect(-W/2,-H/2,W,H,"#b99b75");
-
- txt("مطعم كوباني",0,-190,22);
-
- [[-100,-65],[100,-65],[-100,95],[100,95]].forEach(([x,y])=>{
-  rect(x-35,y-20,70,40,"#80563a");
-  circle(x-43,y,9,"#554334");
-  circle(x+43,y,9,"#554334");
-  circle(x,y-3,8,"#d4a84e");
- });
-
- rect(-45,-165,90,35,"#56595d");
- rect(-35,-160,25,20,"#d2d3d4");
- rect(10,-160,25,20,"#a34d35");
-
- txt("المطبخ",0,-173,13);
- person(0,-115,"#eee8df");
- txt("الطباخ",0,-132,13);
-
- restaurantCustomers.forEach((p,i)=>{
-  person(p.x,p.y,["#426b94","#a15c78","#477b54"][i]);
- });
-
- person(player.x,player.y,"#284f9b");
-}
-
 function draw(){
- if(!ctx||!W)return;
-
- startDraw();
-
- if(scene==="street")street();
- if(scene==="market")drawMarket();
- if(scene==="home")drawHome();
- if(scene==="restaurant")drawRestaurant();
+ ctx.setTransform(scale,0,0,scale,0,0);
+ ctx.clearRect(0,0,innerWidth,innerHeight);
+ ctx.save();
+ ctx.translate(innerWidth/2-player.x, (innerHeight-55)/2-player.y);
+ drawCity();
+ ctx.restore();
+ requestAnimationFrame(draw);
 }
-
 function move(dx,dy){
- const speed=carMode?24:13;
-
- player.x+=dx*speed;
- player.y+=dy*speed;
-
- player.x=Math.max(-W/2+35,Math.min(W/2-35,player.x));
- player.y=Math.max(-H/2+35,Math.min(H/2-35,player.y));
-
- draw();
+ player.x+=dx;player.y+=dy;
+ player.x=Math.max(-700,Math.min(700,player.x));
+ player.y=Math.max(-500,Math.min(500,player.y));
 }
-
-function panel(s){
- document.getElementById("panel").textContent=s;
+function hold(id,dx,dy){
+ const b=document.getElementById(id);
+ let timer=null;
+ const start=e=>{e.preventDefault();if(timer)return;move(dx,dy);timer=setInterval(()=>move(dx,dy),35)};
+ const stop=()=>{clearInterval(timer);timer=null};
+ b.addEventListener('pointerdown',start);
+ b.addEventListener('pointerup',stop);
+ b.addEventListener('pointerleave',stop);
+ b.addEventListener('pointercancel',stop);
 }
-
-function market(){
- if(scene==="market"){
-  scene="street";
-  player.x=170;
-  player.y=170;
-  panel("خرجت إلى شارع كوباني");
- }else{
-  scene="market";
-  carMode=false;
-  player.x=0;
-  player.y=120;
-  panel("داخل سوق كوباني — اقترب من البائع");
- }
- draw();
-}
-
-function home(){
- if(scene==="home"){
-  scene="street";
-  player.x=-170;
-  player.y=170;
-  panel("عدت إلى الشارع");
- }else{
-  scene="home";
-  carMode=false;
-  player.x=-90;
-  player.y=-40;
-  panel("داخل المنزل — استكشف الغرف");
- }
- draw();
-}
-
-function restaurant(){
- if(scene==="restaurant"){
-  scene="street";
-  player.x=170;
-  player.y=-170;
-  panel("خرجت من المطعم إلى الشارع");
- }else{
-  scene="restaurant";
-  carMode=false;
-  player.x=0;
-  player.y=145;
-  panel("أهلاً بك في مطعم كوباني");
- }
- draw();
-}
-
-function drive(){
- if(scene!=="street"){
-  panel("السيارة متاحة في الشارع فقط");
-  return;
- }
-
- carMode=!carMode;
- panel(carMode?"أنت تقود السيارة — استخدم الأسهم":"أنت تمشي في الشارع");
- draw();
-}
-
-function showTalk(title,message,buttons=[]){
- document.getElementById("talkTitle").textContent=title;
- document.getElementById("talkText").textContent=message;
-
- const area=document.getElementById("talkActions");
- area.innerHTML="";
-
- buttons.forEach(b=>{
-  const btn=document.createElement("button");
-  btn.textContent=b.label;
-  btn.onclick=b.action;
-  area.appendChild(btn);
- });
-
- document.getElementById("talk").style.display="block";
-}
-
-function talk(){
- if(scene==="market"){
-  showTalk("البائع","أهلاً وسهلاً! لدينا خضار وفواكه ومواد غذائية.",[
-   {label:"شراء سلة أغراض - 20",action:buy}
-  ]);
- }else if(scene==="restaurant"){
-  showTalk("الطباخ","أهلاً بك! ماذا تريد أن تطلب؟",[
-   {label:"🍲 شوربة - 15",action:()=>order("شوربة",15)},
-   {label:"🍚 رز - 20",action:()=>order("رز",20)},
-   {label:"🥗 سلطة - 10",action:()=>order("سلطة",10)}
-  ]);
- }else if(scene==="home"){
-  showTalk("أهل البيت","أهلاً بك في بيتنا في كوباني. كيف حالك اليوم؟");
- }else{
-  showTalk("أحد سكان كوباني","أهلاً! السوق والمطعم قريبان من هنا.");
- }
-}
-
-function updateMoney(){
- document.getElementById("money").textContent="الرصيد: "+money;
-}
-
-function order(name,price){
- if(money<price){
-  showTalk("الرصيد","رصيدك التجريبي لا يكفي لهذا الطلب.");
-  return;
- }
-
- money-=price;
- orders++;
- updateMoney();
-
- showTalk("تم الطلب","طلبت "+name+" بنجاح! رقم طلبك: "+orders);
-}
-
-function buy(){
- if(scene!=="market"){
-  panel("اذهب إلى السوق أولاً لتجربة الشراء");
-  return;
- }
-
- if(money>=20){
-  money-=20;
-  shopping++;
-  updateMoney();
-
-  showTalk("تم الشراء","اشتريت سلة أغراض تجريبية بقيمة 20. عدد مشترياتك: "+shopping);
- }else{
-  showTalk("الرصيد","رصيدك التجريبي لا يكفي للشراء.");
- }
-}
-
-function closeTalk(){
- document.getElementById("talk").style.display="none";
-}
-
-function animate(){
- if(scene==="street"){
-  cars.forEach(c=>{
-   c.x+=c.v;
-   if(c.x>W/2+60)c.x=-W/2-60;
-   if(c.x< -W/2-60)c.x=W/2+60;
-  });
- }
-
- if(scene==="market"){
-  customers.forEach(p=>{
-   p.x+=p.v;
-   if(p.x>140||p.x< -140)p.v*=-1;
-  });
- }
-
- if(scene==="restaurant"){
-  restaurantCustomers.forEach(p=>{
-   p.x+=p.v;
-   if(p.x>125||p.x< -125)p.v*=-1;
-  });
- }
-
- draw();
- requestAnimationFrame(animate);
-}
-
-resize();
-animate();
+hold('up',0,-9);hold('down',0,9);hold('left',-9,0);hold('right',9,0);
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowUp'||e.key==='w')move(0,-9);
+ if(e.key==='ArrowDown'||e.key==='s')move(0,9);
+ if(e.key==='ArrowLeft'||e.key==='a')move(-9,0);
+ if(e.key==='ArrowRight'||e.key==='d')move(9,0);
+});
+setInterval(()=>{
+ cars.forEach(c=>{c.x+=c.speed;if(c.x>700)c.x=-700});
+ people.forEach(p=>{p.x+=(Math.random()-.5)*2;p.y+=(Math.random()-.5)*2});
+},100);
+draw();
+msg('أهلاً بك في كوباني! تحرك بالأسهم');
 </script>
 </body>
 </html>
