@@ -3,254 +3,169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V46</title>
+<title>WORLD ALIVE - KOBANI V47</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc6df;font-family:Arial,sans-serif;touch-action:none}
-canvas{display:block}
-#menu{position:fixed;inset:0;z-index:5;background:linear-gradient(#142b48,#263e5a);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px}
-h1{font-size:23px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(400px,100%);margin:18px 0}
-button,select{font-family:Arial}.choices button,#start{padding:15px 7px;border-radius:12px;border:1px solid #aac2d4;background:#304e70;color:white;font-size:16px}
-.choices button.selected{background:#167c78;border:2px solid white}#start{width:min(400px,100%);background:#138b71;font-weight:bold}
-#hud{position:fixed;z-index:2;top:10px;left:10px;right:10px;display:none;justify-content:space-between;align-items:start;pointer-events:none;color:white;text-shadow:1px 2px 3px #000}
-#info{background:#142b48cc;padding:9px 12px;border-radius:10px;font-size:13px}#lang{pointer-events:auto;background:#142b48;color:white;border:0;border-radius:8px;padding:8px}
-#controls{position:fixed;z-index:3;bottom:15px;left:15px;right:15px;display:none;justify-content:space-between;align-items:end;pointer-events:none}
-.pad{display:grid;grid-template-columns:56px 56px 56px;grid-template-rows:56px 56px 56px;gap:3px;pointer-events:auto}
-.ctrl{border:1px solid #ffffff99;border-radius:13px;background:#173653dd;color:white;font-size:24px;touch-action:none}
-.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
-#run{pointer-events:auto;width:76px;height:76px;border-radius:50%;background:#137d69;color:white;border:2px solid white;font-size:16px;touch-action:none}
-#status{position:fixed;z-index:4;bottom:125px;left:10px;right:10px;text-align:center;color:white;text-shadow:1px 1px 3px #000;font-size:12px;pointer-events:none}
-#error{display:none;position:fixed;inset:0;z-index:10;background:#172d45;color:white;padding:25px;text-align:center;align-items:center;justify-content:center}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9eb5c2;font-family:Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.pill{background:#101b31dc;color:white;padding:9px 12px;border-radius:12px;font-size:13px;box-shadow:0 2px 8px #0004}
+#status{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#101b31dc;color:white;border-radius:12px;padding:8px 12px;font-size:12px;white-space:nowrap;pointer-events:none}
+#controls{position:fixed;bottom:48px;left:16px;display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px;direction:ltr}
+.ctrl{border:1px solid #ffffff88;border-radius:14px;background:#12213bd9;color:white;font-size:23px;touch-action:none;user-select:none}
+#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#run{position:fixed;bottom:55px;right:16px;width:66px;height:66px;border-radius:50%;background:#167c58e8;color:white;border:2px solid #ffffff99;font-weight:bold}
+#start{position:fixed;inset:0;background:linear-gradient(#0b1738d9,#101a2beF);display:flex;align-items:center;justify-content:center;padding:20px;color:white}
+.panel{width:min(440px,100%);background:#172640f2;border:1px solid #7184a5;border-radius:20px;padding:22px;text-align:center;box-shadow:0 15px 50px #0008}
+.panel h1{font-size:23px;margin:0 0 8px}.panel p{color:#d4deed;font-size:14px;line-height:1.7}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
+.choice{background:#263b5d;color:white;border:1px solid #7186a8;border-radius:12px;padding:13px 6px;font-size:14px}
+.choice.active{background:#17664f;border-color:#65d5a5}
+#go{width:100%;border:0;border-radius:13px;padding:14px;background:#21845f;color:white;font-size:17px;font-weight:bold}
+#hint{font-size:11px;color:#b9c9dd;margin-top:12px}
+@media(max-width:500px){.pill{font-size:11px;padding:8px}.panel{padding:18px}}
 </style>
 </head>
 <body>
-<div id="menu">
-<h1>🌍 WORLD ALIVE – KOBANI V46</h1>
-<p>كوباني | شارع 48 | دوار آرين ميركان</p>
-<p>اختر شخصيتك</p>
-<div class="choices">
-<button class="selected" data-person="ypj">👩 فتاة بلباس YPJ</button>
-<button data-person="ypg">🧑 شاب بلباس YPG</button>
-<button data-person="civilian">🚶 شاب مدني</button>
-<button data-person="kurdish">👩 زي كردي تقليدي</button>
-</div>
-<button id="start">ابدأ اللعبة</button>
-<p style="font-size:12px">استكشاف المدينة والحياة اليومية</p>
-</div>
-<div id="hud">
-<div id="info">🌍 كوباني – شارع 48<br>استكشاف المدينة</div>
-<select id="lang">
-<option value="ar">العربية</option><option value="ku">Kurdî</option><option value="en">English</option>
-</select>
-</div>
+<div id="game"></div>
+<div id="top"><div class="pill">🌍 WORLD ALIVE – KOBANI V47</div><div class="pill" id="place">كوباني | شارع 48</div></div>
 <div id="controls">
-<div class="pad">
-<button class="ctrl up" data-dir="up">▲</button>
-<button class="ctrl left" data-dir="left">◀</button>
-<button class="ctrl down" data-dir="down">▼</button>
-<button class="ctrl right" data-dir="right">▶</button>
+<button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button>
 </div>
 <button id="run">ركض</button>
+<div id="status">استكشف المدينة — استخدم الأسهم للمشي</div>
+<div id="start"><div class="panel">
+<h1>WORLD ALIVE – KOBANI V47</h1>
+<p>نسخة استكشاف مدني لكوباني: شارع باتجاهين، جزيرة وسطية، مبانٍ ومحلات وأشجار وسيارات ومشاة.</p>
+<div class="choices">
+<button class="choice active" data-kind="ypj">فتاة بزي YPJ</button>
+<button class="choice" data-kind="ypg">شاب بزي YPG</button>
+<button class="choice" data-kind="civilian">شاب مدني</button>
+<button class="choice" data-kind="kurdish">فتاة بالزي الكردي</button>
 </div>
-<div id="status">استخدم الأسهم للتحرك والركض لاستكشاف المدينة</div>
-<div id="error">تعذر تحميل محرك اللعبة ثلاثي الأبعاد.<br>تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.</div>
+<button id="go">ابدأ اللعبة</button>
+<div id="hint">ملاحظة: تخطيط المدينة نموذج ثلاثي الأبعاد تقريبي، وليس خريطة مساحية مطابقة للمدينة الحقيقية.</div>
+</div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9fc6df);
-scene.fog = new THREE.Fog(0x9fc6df, 100, 360);
-const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, 0.1, 700);
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x68745c,2));
-const sun = new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(-80,120,70); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
-
-const mat = c => new THREE.MeshStandardMaterial({color:c,roughness:.9});
-function box(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-function cyl(rt,rb,h,x,y,z,m,n=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
-
-box(600,1,600,0,-.6,0,mat(0xb7b49d));
-// شارع 48 باتجاهين وجزيرة وسطية
-box(600,.12,24,0,.05,0,mat(0x45494c));
-box(600,.05,.3,0,.14,0,mat(0xe7dfbd));
-for(let x=-290;x<300;x+=13){box(6,.05,.22,x,.15,-5,mat(0xe7dfbd));box(6,.05,.22,x,.15,5,mat(0xe7dfbd))}
-box(600,.16,2,0,.1,15,mat(0xaaa98f));
-for(let x=-290;x<300;x+=18)cyl(.45,.45,1,x,.8,15,mat(0x527b4c),8);
-// شارع عمودي
-box(24,.13,600,0,.08,0,mat(0x45494c));
-box(.3,.05,600,0,.17,0,mat(0xe7dfbd));
-for(let z=-290;z<300;z+=13){box(.22,.05,6,-5,.17,z,mat(0xe7dfbd));box(.22,.05,6,5,.17,z,mat(0xe7dfbd))}
-// دوار آرين ميركان: نموذج تقريبي وليس مسحاً مطابقاً للموقع
-cyl(15,15,.3,0,.25,0,mat(0x45494c),64);
-cyl(10,10,.45,0,.45,0,mat(0xa6aa91),64);
-cyl(6,6,.5,0,.65,0,mat(0x638653),48);
-cyl(1.5,1.5,1.4,0,1.4,0,mat(0xc5b99c),32);
-
-// مبانٍ محلية بسيطة
-const buildingColors=[0xbba58c,0xc8b69e,0xa99a85,0xd0c2aa,0x9f927e];
-function building(x,z,w,d){
- const h=5+Math.random()*4.5, wall=mat(buildingColors[Math.floor(Math.random()*buildingColors.length)]);
- box(w,h,d,x,h/2,z,wall);box(w+.2,.35,d+.2,x,h+.12,z,mat(0x776b5b));
- for(let wx=x-w/2+2;wx<x+w/2-1;wx+=3.5){
-  for(let wy=2;wy<h-1;wy+=2.6)box(1.1,1.1,.12,wx,wy,z+d/2+.07,mat(0x526d7c));
+const root=document.getElementById('game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9eb7c8);
+scene.fog=new THREE.Fog(0x9eb7c8,75,220);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5f2ff,0x776b56,2.0));
+const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground= new THREE.Mesh(new THREE.PlaneGeometry(300,300),mat(0xb7ad94));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function cyl(rt,rb,h,m,x,y,z,n=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+const asphalt=mat(0x41464a),line=mat(0xf0e8d1),sidewalk=mat(0xaaa18e),soil=mat(0x9a8d70);
+function road(x,z,w,d){box(w,.12,d,asphalt,x,.06,z)}
+// Main Street 48: two carriageways with central planted median.
+road(0,0,18,190);
+box(1.7,.22,190,sidewalk,0,.18,0);
+for(let z=-88;z<=88;z+=12){
+ box(.12,.015,5,line,-4.6,.135,z);
+ box(.12,.015,5,line,4.6,.135,z);
+}
+box(1.1,.3,190,soil,0,.22,0);
+for(let z=-82;z<=82;z+=16){cyl(.55,.7,.25,mat(0x766b54),0,.45,z);cyl(.08,.08,2.8,mat(0x6a4930),0,1.9,z);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.05,10,8),mat(0x54764b));crown.position.set(0,3.35,z);crown.scale.set(1,1.2,1);crown.castShadow=true;scene.add(crown)}
+// Sidewalks and city blocks.
+box(2,.35,190,sidewalk,-10,.18,0);box(2,.35,190,sidewalk,10,.18,0);
+const wallColors=[0xd5c4a4,0xc8b89b,0xe0d4bd,0xbcae96,0xd1c9b8];
+function makeBuilding(x,z,w,d,h,idx){
+ const wall=mat(wallColors[idx%wallColors.length]),roof=mat(0x8c8274),glass=mat(0x54717c,.35),door=mat(0x594638);
+ box(w,h,d,wall,x,h/2,z);box(w+.15,.25,d+.15,roof,x,h+.12,z);
+ const front=x<0?x+w/2+.02:x-w/2-.02;
+ for(let yy=1.35;yy<h-0.4;yy+=1.55){
+  for(let zz=z-d/2+1.1;zz<z+d/2-.5;zz+=2.7){
+   box(.08,.95,1.25,glass,front,yy,zz);
+   box(.1,1.05,1.35,mat(0xeee4d0),front+(x<0?-.035:.035),yy,zz);
+  }
  }
- box(1.3,2.4,.15,x,1.2,z+d/2+.14,mat(0x65513f));
+ // ground-floor shopfront and sign panel
+ box(.12,1.8,Math.min(4,w*.65),glass,front,1.15,z);
+ box(.18,.42,Math.min(4.5,w*.72),mat([0x31516a,0x6b4937,0x52654d][idx%3]),front,2.45,z);
+ return {x,z,w,d,h};
 }
-for(let x=-270;x<=270;x+=28){
- for(const z of [-55,-85,55,85])if(Math.abs(x)>35)building(x+Math.random()*4,z+Math.random()*5,17,17);
+const buildings=[];
+for(let z=-82,i=0;z<=82;z+=13,i++){
+ buildings.push(makeBuilding(-17,z,9,10,5+(i%3),i));
+ buildings.push(makeBuilding(17,z+5,10,10,5.5+((i+1)%3),i+2));
 }
-for(let z=-250;z<=250;z+=30){
- for(const x of [-55,-85,55,85])if(Math.abs(z)>35)building(x+Math.random()*4,z+Math.random()*5,17,18);
+// Roundabout, deliberately modeled as a recognizable civic plaza, not claimed exact.
+const round=new THREE.Mesh(new THREE.CylinderGeometry(10.5,10.5,.18,48),mat(0x77766b));round.position.set(0,.17,-58);round.receiveShadow=true;scene.add(round);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(8.7,.22,8,48),mat(0xe4d9c1));ring.rotation.x=Math.PI/2;ring.position.set(0,.4,-58);scene.add(ring);
+cyl(2.4,2.8,.65,mat(0xb4a68d),0,.55,-58,24);
+// Abstract memorial sculpture, non-combatant/civic landmark.
+const stone=mat(0x9b8d78);const plinth=box(1.5,2.7,1.1,stone,0,2.1,-58);plinth.rotation.z=-.12;
+const wing1=box(.35,3.5,.45,mat(0xc3b69e),-.8,3,-58);wing1.rotation.z=.24;
+const wing2=box(.35,3.5,.45,mat(0xc3b69e),.8,3,-58);wing2.rotation.z=-.24;
+// paths around the roundabout and small planted beds
+for(let a=0;a<12;a++){let t=a*Math.PI/6;let x=Math.cos(t)*7,z=-58+Math.sin(t)*7;cyl(.55,.6,.25,soil,x,.45,z);cyl(.07,.07,1.8,mat(0x65462f),x,1.35,z);let crown=new THREE.Mesh(new THREE.SphereGeometry(.65,8,7),mat(0x52734c));crown.position.set(x,2.25,z);scene.add(crown)}
+// trees on sidewalks
+function tree(x,z,s=1){cyl(.12*s,.18*s,1.8*s,mat(0x684a32),x,.9*s,z);let c=new THREE.Mesh(new THREE.SphereGeometry(.85*s,10,8),mat(0x52764c));c.position.set(x,2.1*s,z);c.castShadow=true;scene.add(c)}
+for(let z=-85;z<=85;z+=11){tree(-11.5,z,.9);tree(11.5,z+4,.85)}
+// Vehicles parked along side streets; simple civilian cars and pickup.
+function car(x,z,color=0xeeeeea,pickup=false){
+ const body=mat(color),dark=mat(0x20272c),windowMat=mat(0x526d7b,.3);
+ box(pickup?2.1:1.9,.65,pickup?4.8:3.7,body,x,.85,z);
+ box(1.55,.72,1.75,windowMat,x,1.48,z-.35);
+ if(pickup){box(1.8,.65,1.7,body,x,1.05,z+1.45);box(1.7,.08,1.5,dark,x,1.4,z+1.45)}
+ else box(1.65,.35,1.8,body,x,1.25,z+.65);
+ for(const dx of [-.95,.95])for(const dz of [-1.25,1.25]){let w=cyl(.38,.38,.2,dark,x+dx,.55,z+dz,12);w.rotation.z=Math.PI/2}
 }
-
-// أشجار ظل عادية، دون نخيل
-function tree(x,z){
- cyl(.35,.5,3,x,1.5,z,mat(0x725039),8);
- const crown=cyl(.2,2,4,x,4.5,z,mat(0x527b4c),9);crown.rotation.x=.08;
+car(-8.2,-28,0xd9d8d1);car(8.2,22,0x31536d);car(-8.2,57,0xb9b6aa);car(8.2,-78,0x777b80,true);
+// Human figures with simple clothing and animated walking.
+const people=[];
+function person(x,z,shirt=0x354e6d,scale=1){
+ const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CylinderGeometry(.28*scale,.34*scale,.95*scale,8),mat(shirt));torso.position.y=1.05*scale;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.23*scale,12,10),mat(0xb88768));head.position.y=1.72*scale;g.add(head);
+ const legs=[];for(const dx of [-.16,.16]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.11*scale,.12*scale,.72*scale,8),mat(0x333a43));l.position.set(dx,.38*scale,0);g.add(l);legs.push(l)}
+ g.position.set(x,0,z);scene.add(g);people.push({g,legs,phase:Math.random()*6});return g;
 }
-for(let x=-270;x<=270;x+=35)for(const z of [-35,35])tree(x,z);
-for(let z=-250;z<=250;z+=35)for(const x of [-35,35])tree(x,z);
-
-// شخصية اللاعب
-const player=new THREE.Group();scene.add(player);
-const skin=mat(0xd5a47f), bodyMat=mat(0x405b48), pantsMat=mat(0x303b42);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),skin);head.position.y=2.35;player.add(head);
-const body=new THREE.Mesh(new THREE.CylinderGeometry(.48,.55,1.25,12),bodyMat);body.position.y=1.45;player.add(body);
-const legL=new THREE.Mesh(new THREE.BoxGeometry(.32,.9,.35),pantsMat);legL.position.set(-.23,.45,0);player.add(legL);
-const legR=new THREE.Mesh(new THREE.BoxGeometry(.32,.9,.35),pantsMat);legR.position.set(.23,.45,0);player.add(legR);
-player.position.set(0,0,32);
-function setCharacter(type){
- const colors={ypj:0x405b48,ypg:0x526044,civilian:0x426b86,kurdish:0x984d43};
- body.material=mat(colors[type]||colors.ypj);
-}
-
-// سيارات تتحرك على شارع 48
-const cars=[];
-function makeCar(x,z,color,dir){
+person(-7.3,-8,0x5d6e80);person(7.3,40,0x7b5544);person(-7.3,75,0x4c7259);person(7.3,-43,0x8a6c45);
+// Player character.
+let selected='ypj';let player,legs=[],clock=new THREE.Clock();let moving={};let running=false;
+function makePlayer(kind){
+ if(player)scene.remove(player);
  const g=new THREE.Group();
- const base=new THREE.Mesh(new THREE.BoxGeometry(4,1.2,2),mat(color));base.position.y=.9;g.add(base);
- const top=new THREE.Mesh(new THREE.BoxGeometry(2.1,1,1.7),mat(0x7895a3));top.position.set(0,1.8,0);g.add(top);
- g.position.set(x,0,z);scene.add(g);cars.push({group:g,dir});
+ let outfit=kind==='ypj'?0x536d43:kind==='ypg'?0x586b43:kind==='kurdish'?0x8d3f43:0x34506b;
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,1.05,10),mat(outfit));torso.position.y=1.12;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.25,14,12),mat(0xb98768));head.position.y=1.85;g.add(head);
+ if(kind==='ypj'||kind==='ypg'){const cap=new THREE.Mesh(new THREE.SphereGeometry(.27,12,8,0,Math.PI*2,0,Math.PI/2),mat(0x35452e));cap.position.y=2.03;g.add(cap)}
+ if(kind==='kurdish'){const scarf=new THREE.Mesh(new THREE.TorusGeometry(.29,.09,8,16),mat(0xe1b84e));scarf.position.y=1.83;g.add(scarf)}
+ legs=[];for(const dx of [-.17,.17]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.78,8),mat(kind==='kurdish'?0x292a37:0x343b3c));l.position.set(dx,.39,0);g.add(l);legs.push(l)}
+ player=g;player.position.set(0,0,12);scene.add(player);
 }
-for(let i=0;i<8;i++){
- makeCar(-250+i*65,-8,[0xe3e0d7,0x263b4b,0xb4a18b,0xa53e32][i%4],1);
- makeCar(250-i*65,8,[0xe3e0d7,0x263b4b,0xb4a18b,0xa53e32][i%4],-1);
-}
-
-// مشاة مدنيون
-const walkers=[];
-for(let i=0;i<18;i++){
- const g=new THREE.Group();
- const h=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),skin);h.position.y=1.8;g.add(h);
- const torso=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,1,10),mat(0x526b78));torso.position.y=1;g.add(torso);
- g.position.set(-100+Math.random()*200,0,-70+Math.random()*140);scene.add(g);
- walkers.push({group:g,phase:Math.random()*6});
-}
-
-// تحكم الهاتف ولوحة المفاتيح
-const keys={up:false,down:false,left:false,right:false,run:false};
-document.querySelectorAll('[data-dir]').forEach(b=>{
- const d=b.dataset.dir;
- b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true;b.setPointerCapture(e.pointerId)});
- b.addEventListener('pointerup',()=>keys[d]=false);
- b.addEventListener('pointercancel',()=>keys[d]=false);
- b.addEventListener('lostpointercapture',()=>keys[d]=false);
-});
-const runButton=document.getElementById('run');
-runButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.run=true;runButton.setPointerCapture(e.pointerId)});
-runButton.addEventListener('pointerup',()=>keys.run=false);
-runButton.addEventListener('pointercancel',()=>keys.run=false);
-runButton.addEventListener('lostpointercapture',()=>keys.run=false);
-addEventListener('keydown',e=>{
- if(e.key==='ArrowUp'||e.key==='w')keys.up=true;
- if(e.key==='ArrowDown'||e.key==='s')keys.down=true;
- if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
- if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
- if(e.key==='Shift')keys.run=true;
-});
-addEventListener('keyup',e=>{
- if(e.key==='ArrowUp'||e.key==='w')keys.up=false;
- if(e.key==='ArrowDown'||e.key==='s')keys.down=false;
- if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
- if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
- if(e.key==='Shift')keys.run=false;
-});
-
-let selected='ypj',started=false;
-document.querySelectorAll('[data-person]').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('[data-person]').forEach(x=>x.classList.remove('selected'));
- b.classList.add('selected');selected=b.dataset.person;
-}));
-document.getElementById('start').addEventListener('click',()=>{
- setCharacter(selected);started=true;
- document.getElementById('menu').style.display='none';
- document.getElementById('hud').style.display='flex';
- document.getElementById('controls').style.display='flex';
- document.getElementById('status').textContent='استكشف شوارع كوباني';
-});
-
-// كاميرا تتبع من خلف الشخصية
-const desiredCamera=new THREE.Vector3();
-const lookTarget=new THREE.Vector3();
-let walkTime=0;
+makePlayer(selected);
+const cameraOffset=new THREE.Vector3(0,5.5,9.5);
+function setMove(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();moving[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>moving[key]=false))}
+setMove('up','forward');setMove('down','back');setMove('left','left');setMove('right','right');
+document.getElementById('run').addEventListener('pointerdown',e=>{running=true;e.currentTarget.setPointerCapture(e.pointerId)});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>document.getElementById('run').addEventListener(ev,()=>running=false));
+window.addEventListener('keydown',e=>{const m={ArrowUp:'forward',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right',w:'forward',s:'back',a:'left',d:'right'};if(m[e.key])moving[m[e.key]]=true});
+window.addEventListener('keyup',e=>{const m={ArrowUp:'forward',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right',w:'forward',s:'back',a:'left',d:'right'};if(m[e.key])moving[m[e.key]]=false});
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{document.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));b.classList.add('active');selected=b.dataset.kind;makePlayer(selected)});
+document.getElementById('go').onclick=()=>{document.getElementById('start').style.display='none';makePlayer(selected)};
 function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.05);
- if(started){
-  let forward=(keys.up?1:0)-(keys.down?1:0);
-  let side=(keys.right?1:0)-(keys.left?1:0);
-  const moving=forward!==0||side!==0;
-  if(moving){
-   const len=Math.hypot(forward,side);forward/=len;side/=len;
-   const speed=keys.run?10:5.5;
-   // اتجاه الحركة بالنسبة إلى اتجاه الشخصية
-   player.rotation.y=Math.atan2(side,forward);
-   player.position.x+=Math.sin(player.rotation.y)*speed*dt;
-   player.position.z+=Math.cos(player.rotation.y)*speed*dt;
-   player.position.x=THREE.MathUtils.clamp(player.position.x,-285,285);
-   player.position.z=THREE.MathUtils.clamp(player.position.z,-285,285);
-   walkTime+=dt*(keys.run?12:8);
-   legL.rotation.x=Math.sin(walkTime)*.55;
-   legR.rotation.x=-Math.sin(walkTime)*.55;
-  }else{legL.rotation.x*=.8;legR.rotation.x*=.8}
-  // الكاميرا خلف اللاعب
-  const back=new THREE.Vector3(0,5,10).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
-  desiredCamera.copy(player.position).add(back);
-  camera.position.lerp(desiredCamera,.09);
-  lookTarget.copy(player.position);lookTarget.y+=1.5;
-  camera.lookAt(lookTarget);
- }
- cars.forEach(c=>{
-  c.group.position.x+=c.dir*dt*9;
-  if(c.group.position.x>310)c.group.position.x=-310;
-  if(c.group.position.x<-310)c.group.position.x=310;
- });
- walkers.forEach(w=>{
-  w.phase+=dt;
-  w.group.position.x+=Math.sin(w.phase)*dt*.6;
-  w.group.position.z+=Math.cos(w.phase)*dt*.6;
- });
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ let dx=(moving.right?1:0)-(moving.left?1:0),dz=(moving.back?1:0)-(moving.forward?1:0);
+ const movingNow=dx!==0||dz!==0;
+ if(movingNow){const len=Math.hypot(dx,dz);dx/=len;dz/=len;const speed=running?8:4.2;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);legs.forEach((l,i)=>l.rotation.x=Math.sin(performance.now()*.012+i*Math.PI)*.55)}
+ else legs.forEach(l=>l.rotation.x=0);
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-8.5,8.5);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-96,96);
+ const target=player.position.clone().add(new THREE.Vector3(0,1.3,0));
+ const desired=player.position.clone().add(cameraOffset.clone().applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y));
+ camera.position.lerp(desired,.09);camera.lookAt(target);
+ people.forEach(p=>{p.phase+=dt*3;p.legs[0].rotation.x=Math.sin(p.phase)*.18;p.legs[1].rotation.x=-Math.sin(p.phase)*.18});
  renderer.render(scene,camera);
 }
-const clock=new THREE.Clock();
-camera.position.set(0,7,42);camera.lookAt(player.position);
 animate();
-
-document.getElementById('lang').addEventListener('change',e=>{
- const v=e.target.value,info=document.getElementById('info'),run=document.getElementById('run');
- if(v==='ar'){info.innerHTML='🌍 كوباني – شارع 48<br>استكشاف المدينة';run.textContent='ركض'}
- if(v==='ku'){info.innerHTML='🌍 Kobanê – Şeqama 48<br>Gerrîna bajêr';run.textContent='Bez'}
- if(v==='en'){info.innerHTML='🌍 Kobani – Street 48<br>Explore the city';run.textContent='Run'}
-});
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
-});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
-</body>
-</html>
+</body></html>
