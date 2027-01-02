@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V68</title>
+<title>WORLD ALIVE - KOBANI V69</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101b2c;color:white;font-family:Arial;overflow:hidden}
@@ -16,12 +16,13 @@ button{border:0;border-radius:10px;padding:10px 7px;background:#315d88;color:whi
 #controls{height:52px;display:flex;justify-content:center;gap:15px}
 #controls button{width:52px;height:48px;font-size:21px;padding:0}
 #talk{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#172b46;border:2px solid #e5b34d;border-radius:15px;padding:18px;width:85%;max-width:350px;text-align:center;display:none;z-index:5}
+#talk button{margin-top:10px}
 </style>
 </head>
 <body>
 <header>
 <span>WORLD ALIVE</span>
-<span>KOBANI V68</span>
+<span>KOBANI V69</span>
 <span id="money">الرصيد: 500</span>
 </header>
 <canvas id="game"></canvas>
@@ -29,8 +30,8 @@ button{border:0;border-radius:10px;padding:10px 7px;background:#315d88;color:whi
 <div id="buttons">
 <button onclick="market()">🛒 السوق</button>
 <button onclick="home()">🏠 البيت</button>
+<button onclick="restaurant()">🍽️ المطعم</button>
 <button onclick="talk()">💬 تحدث</button>
-<button onclick="buy()">🧺 شراء</button>
 <button onclick="drive()">🚙 السيارة</button>
 </div>
 <div id="controls">
@@ -42,19 +43,20 @@ button{border:0;border-radius:10px;padding:10px 7px;background:#315d88;color:whi
 <div id="talk">
 <h3 id="talkTitle">حديث</h3>
 <p id="talkText"></p>
+<div id="talkActions"></div>
 <button onclick="closeTalk()">إغلاق</button>
 </div>
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-let W,H,dpr;
+let W=0,H=0,dpr=1;
 let scene="street",carMode=false,money=500;
 let player={x:0,y:0};
 let people=[
-{x:-170,y:-45,c:"#d5a56d",name:"أحمد"},
-{x:140,y:65,c:"#8c5c9e",name:"روج"},
-{x:50,y:-130,c:"#477e69",name:"علي"},
-{x:-90,y:140,c:"#b47748",name:"سارة"}
+{x:-170,y:-45,c:"#d5a56d"},
+{x:140,y:65,c:"#8c5c9e"},
+{x:50,y:-130,c:"#477e69"},
+{x:-90,y:140,c:"#b47748"}
 ];
 let cars=[
 {x:-240,y:100,v:1.2,c:"#d5d8dc"},
@@ -65,7 +67,12 @@ let customers=[
 {x:90,y:65,v:-.4},
 {x:20,y:-60,v:.35}
 ];
-let doorOpen=false,windowOpen=false;
+let restaurantCustomers=[
+{x:-100,y:-40,v:.5},
+{x:100,y:60,v:-.4},
+{x:0,y:100,v:.3}
+];
+let orders=0;
 function resize(){
  dpr=Math.min(devicePixelRatio||1,2);
  W=canvas.clientWidth;H=canvas.clientHeight;
@@ -124,10 +131,6 @@ function street(){
  building(180,-175,"مبنى سكني","#c2ad91");
  building(-180,180,"منزل","#b89c7c");
  building(185,175,"محلات السوق","#d2b88b");
- for(let x=-270;x<=270;x+=90){
-  circle(x,-250,17,"#477c4e");
-  circle(x,250,17,"#477c4e");
- }
  people.forEach(p=>person(p.x,p.y,p.c));
  cars.forEach(c=>car(c.x,c.y,c.c));
  if(carMode)car(player.x,player.y,"#d5a52f");
@@ -163,8 +166,30 @@ function drawHome(){
  rect(45,70,90,40,"#795b70");
  circle(player.x,player.y,9,"#d9ad83");
  txt("أنت",player.x,player.y-15,12);
- txt("الباب: "+(doorOpen?"مفتوح":"مغلق"),0,190,14);
- txt("النافذة: "+(windowOpen?"مفتوحة":"مغلقة"),0,210,14);
+}
+function drawRestaurant(){
+ rect(-W,-H,W*2,H*2,"#c7aa83");
+ rect(-W/2,-H/2,W,H,"#b99b75");
+ txt("مطعم كوباني",0,-190,22);
+ // طاولات
+ [[-100,-65],[100,-65],[-100,95],[100,95]].forEach(([x,y])=>{
+  rect(x-35,y-20,70,40,"#80563a");
+  circle(x-43,y,9,"#554334");
+  circle(x+43,y,9,"#554334");
+  circle(x,y-3,8,"#d4a84e");
+ });
+ // المطبخ
+ rect(-45,-165,90,35,"#56595d");
+ rect(-35,-160,25,20,"#d2d3d4");
+ rect(10,-160,25,20,"#a34d35");
+ txt("المطبخ",0,-173,13);
+ // الطباخ
+ person(0,-115,"#eee8df");
+ txt("الطباخ",0,-132,13);
+ restaurantCustomers.forEach((p,i)=>{
+  person(p.x,p.y,["#426b94","#a15c78","#477b54"][i]);
+ });
+ person(player.x,player.y,"#284f9b");
 }
 function draw(){
  if(!ctx||!W)return;
@@ -172,12 +197,16 @@ function draw(){
  if(scene==="street")street();
  if(scene==="market")drawMarket();
  if(scene==="home")drawHome();
+ if(scene==="restaurant")drawRestaurant();
 }
 function move(dx,dy){
  player.x+=dx*13;player.y+=dy*13;
  player.x=Math.max(-W/2+35,Math.min(W/2-35,player.x));
  player.y=Math.max(-H/2+35,Math.min(H/2-35,player.y));
  draw();
+}
+function panel(s){
+ document.getElementById("panel").textContent=s;
 }
 function market(){
  if(scene==="market"){
@@ -199,6 +228,16 @@ function home(){
  }
  draw();
 }
+function restaurant(){
+ if(scene==="restaurant"){
+  scene="street";player.x=170;player.y=-170;
+  panel("خرجت من المطعم إلى الشارع");
+ }else{
+  scene="restaurant";player.x=0;player.y=145;
+  panel("أهلاً بك في مطعم كوباني");
+ }
+ draw();
+}
 function drive(){
  if(scene!=="street"){
   panel("السيارة متاحة في الشارع فقط");return;
@@ -207,25 +246,43 @@ function drive(){
  panel(carMode?"أنت تقود السيارة — استخدم الأسهم":"أنت تمشي في الشارع");
  draw();
 }
-function panel(s){
- document.getElementById("panel").textContent=s;
-}
-function showTalk(title,message){
+function showTalk(title,message,buttons=[]){
  document.getElementById("talkTitle").textContent=title;
  document.getElementById("talkText").textContent=message;
+ const area=document.getElementById("talkActions");
+ area.innerHTML="";
+ buttons.forEach(b=>{
+  const btn=document.createElement("button");
+  btn.textContent=b.label;
+  btn.onclick=b.action;
+  area.appendChild(btn);
+ });
  document.getElementById("talk").style.display="block";
 }
 function talk(){
  if(scene==="market"){
   showTalk("البائع","أهلاً وسهلاً! لدينا خضار وفواكه ومواد غذائية.");
+ }else if(scene==="restaurant"){
+  showTalk("الطباخ","أهلاً بك! ماذا تريد أن تطلب؟",[
+   {label:"🍲 شوربة - 15",action:()=>order("شوربة",15)},
+   {label:"🍚 رز - 20",action:()=>order("رز",20)},
+   {label:"🥗 سلطة - 10",action:()=>order("سلطة",10)}
+  ]);
  }else if(scene==="home"){
   showTalk("أهل البيت","أهلاً بك في بيتنا في كوباني. كيف حالك اليوم؟");
  }else{
-  showTalk("أحد سكان كوباني","أهلاً! السوق قريب من هنا، والناس يتجولون في شارع 48.");
+  showTalk("أحد سكان كوباني","أهلاً! السوق والمطعم قريبان من هنا.");
  }
 }
-function closeTalk(){
- document.getElementById("talk").style.display="none";
+function order(name,price){
+ if(money<price){
+  showTalk("الرصيد","رصيدك التجريبي لا يكفي لهذا الطلب.");
+  return;
+ }
+ money-=price;
+ orders++;
+ document.getElementById("money").textContent="الرصيد: "+money;
+ showTalk("تم الطلب","طلبت "+name+" بنجاح! رقم طلبك التجريبي: "+orders);
 }
 function buy(){
  if(scene!=="market"){
@@ -234,10 +291,13 @@ function buy(){
  if(money>=20){
   money-=20;
   document.getElementById("money").textContent="الرصيد: "+money;
-  showTalk("تمت عملية الشراء","اشتريت سلة أغراض تجريبية بقيمة 20. الرصيد افتراضي داخل اللعبة.");
+  showTalk("تم الشراء","اشتريت سلة أغراض تجريبية بقيمة 20.");
  }else{
   showTalk("الرصيد","رصيدك التجريبي لا يكفي للشراء.");
  }
+}
+function closeTalk(){
+ document.getElementById("talk").style.display="none";
 }
 function animate(){
  if(scene==="street"){
@@ -248,9 +308,15 @@ function animate(){
   });
  }
  if(scene==="market"){
-  customers.forEach((p,i)=>{
+  customers.forEach(p=>{
    p.x+=p.v;
    if(p.x>140||p.x< -140)p.v*=-1;
+  });
+ }
+ if(scene==="restaurant"){
+  restaurantCustomers.forEach(p=>{
+   p.x+=p.v;
+   if(p.x>125||p.x< -125)p.v*=-1;
   });
  }
  draw();
