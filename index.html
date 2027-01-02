@@ -4,36 +4,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V54</title>
+<title>WORLD ALIVE - KOBANI V55</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b25;color:white;font-family:Arial}
-#game{display:block;width:100%;height:100%;touch-action:none}
-#top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
 .panel{background:#101b25dd;border:1px solid #53677b;border-radius:12px;padding:9px 12px;font-size:13px}
-#controls{position:absolute;bottom:18px;left:18px;display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px}
-.ctrl{border:1px solid #b5c8dc;background:#172b40dd;color:white;border-radius:13px;font-size:25px;touch-action:none}
+#controls{position:absolute;bottom:15px;left:15px;display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px}
+.ctrl{border:1px solid #b5c8dc;background:#172b40e8;color:white;border-radius:13px;font-size:25px;touch-action:none}
 #up{grid-column:2;grid-row:1}
 #left{grid-column:1;grid-row:2}
 #down{grid-column:2;grid-row:2}
 #right{grid-column:3;grid-row:2}
-#run{position:absolute;bottom:30px;right:20px;width:75px;height:65px;border-radius:50%;background:#286c9c;border:2px solid white;color:white;font-weight:bold}
-#hint{position:absolute;bottom:100px;right:12px;background:#101b25dd;padding:8px 12px;border-radius:10px;font-size:12px}
+#run{position:absolute;bottom:30px;right:18px;width:70px;height:60px;border-radius:50%;background:#286c9c;border:2px solid white;color:white}
+#drive{position:absolute;right:18px;bottom:105px;background:#b47a2c;border:1px solid white;border-radius:12px;color:white;padding:12px;font-weight:bold}
+#carcontrols{display:none;position:absolute;right:15px;bottom:15px;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px}
+#carcontrols button{background:#80551e;border:1px solid white;border-radius:12px;color:white;font-size:22px;touch-action:none}
+#carup{grid-column:2;grid-row:1}
+#carleft{grid-column:1;grid-row:2}
+#cardown{grid-column:2;grid-row:2}
+#carright{grid-column:3;grid-row:2}
 #start{position:absolute;inset:0;background:linear-gradient(#071626ee,#142e45ee);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
 #startbox{max-width:340px;width:100%;background:#14263a;border:1px solid #6c879f;border-radius:20px;padding:22px}
 #start button{background:#1683bd;color:white;border:0;border-radius:12px;padding:14px 28px;font-size:18px;margin-top:16px}
-#names{font-size:12px;color:#c5d5e5;line-height:2}
+#hint{position:absolute;bottom:175px;right:12px;background:#101b25dd;padding:8px 12px;border-radius:10px;font-size:12px}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 
 <div id="top">
- <div class="panel"><b>WORLD ALIVE</b><br>KOBANI V54</div>
+ <div class="panel"><b>WORLD ALIVE</b><br>KOBANI V55</div>
  <div class="panel" id="status">كوباني – استكشاف المدينة</div>
 </div>
 
-<div id="hint">حرّك الشخصية لاستكشاف المدينة</div>
+<div id="hint">استكشف المدينة وقُد السيارة</div>
+
 <div id="controls">
  <button class="ctrl" id="up">▲</button>
  <button class="ctrl" id="left">◀</button>
@@ -41,17 +48,22 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b25;col
  <button class="ctrl" id="right">▶</button>
 </div>
 <button id="run">ركض</button>
+<button id="drive">🚙 قيادة Hilux</button>
+
+<div id="carcontrols">
+ <button id="carup">▲</button>
+ <button id="carleft">◀</button>
+ <button id="cardown">▼</button>
+ <button id="carright">▶</button>
+</div>
 
 <div id="start">
  <div id="startbox">
   <h1>WORLD ALIVE</h1>
-  <h2>كوباني V54</h2>
+  <h2>كوباني V55</h2>
   <p>مدينة للحياة والاستكشاف</p>
-  <div id="names">
-   شوارع ومبانٍ وأشجار<br>
-   سيارات ومشاة متحركون<br>
-   دوار آرين ميركان وشارع 48
-  </div>
+  <p>🚙 Toyota Hilux 2010</p>
+  <p>دوار آرين ميركان – شارع 48</p>
   <button id="enter">ابدأ اللعبة</button>
  </div>
 </div>
@@ -59,14 +71,16 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b25;col
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-let W=1000,H=700;
-let player={x:500,y:510,dir:0};
+let W=innerWidth,H=innerHeight;
+let player={x:500,y:510};
 let keys={};
+let driving=false;
 let running=false;
 let last=0;
 let cam={x:0,y:0};
 let people=[];
 let cars=[];
+let hilux={x:500,y:450,angle:0,speed:0};
 
 function resize(){
  canvas.width=innerWidth*devicePixelRatio;
@@ -77,7 +91,6 @@ function resize(){
  W=innerWidth;H=innerHeight;
 }
 addEventListener("resize",resize);
-resize();
 
 function rand(a,b){return a+Math.random()*(b-a)}
 
@@ -88,10 +101,11 @@ for(let i=0;i<32;i++){
   color:["#d6a36d","#d9dce2","#b5a0d4","#a4c5a0","#d8bd83"][i%5]
  });
 }
-for(let i=0;i<8;i++){
+for(let i=0;i<7;i++){
  cars.push({
-  x:rand(0,1000),y:rand(280,420),
-  speed:rand(1,2.2),color:["#e5e5e5","#283c52","#b8a05b","#a9b5bd"][i%4],
+  x:rand(0,1000),y:i%2===0?350:405,
+  speed:rand(.7,1.5),
+  color:["#e5e5e5","#283c52","#b8a05b","#a9b5bd"][i%4],
   lane:i%2
  });
 }
@@ -102,9 +116,8 @@ function rect(x,y,w,h,c){
 function circle(x,y,r,c){
  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();
 }
-function road(x,y,w,h){
- rect(x,y,w,h,"#424b52");
-}
+function road(x,y,w,h){rect(x,y,w,h,"#424b52")}
+
 function building(x,y,w,h,color){
  rect(x+5,y+6,w,h,"#18222b");
  rect(x,y,w,h,color);
@@ -123,15 +136,14 @@ function tree(x,y){
  circle(x-8,y,9,"#558958");
  circle(x+8,y,9,"#3d7047");
 }
+
 function drawCity(){
- // أرض المدينة
  rect(-1000,-1000,3000,3000,"#a6a18b");
 
- // شوارع المدينة
  road(-100,300,1200,120);
  road(440,-100,120,900);
 
- // شارع 48: طريق باتجاهين وجزيرة وسطية
+ // شارع 48 باتجاهين
  road(-100,335,1200,100);
  rect(-100,382,1200,6,"#d4c9a1");
  for(let x=-100;x<1100;x+=65){
@@ -139,29 +151,21 @@ function drawCity(){
   rect(x,414,32,3,"#f2e7c7");
  }
 
- // دوار آرين ميركان – رسم تخطيطي
+ // دوار آرين ميركان – نموذج تخطيطي
  circle(500,385,95,"#3c454b");
  circle(500,385,70,"#b5b09c");
  circle(500,385,57,"#5c8755");
  circle(500,385,44,"#467c4b");
  circle(500,385,15,"#d2c8a9");
- // ممرات المشاة حول الدوار
- for(let a=0;a<12;a++){
-  let t=a*Math.PI/6;
-  rect(500+Math.cos(t)*81-3,385+Math.sin(t)*81-3,6,6,"#eee3c5");
- }
 
- // طرق جانبية
  road(100,70,70,230);
  road(790,70,70,230);
  road(100,420,70,250);
  road(790,420,70,250);
 
- // الأرصفة
  rect(0,290,1000,10,"#c6bda8");
  rect(0,420,1000,10,"#c6bda8");
 
- // مبانٍ
  building(35,45,115,95,"#c9b99d");
  building(190,55,120,105,"#d5c7ac");
  building(330,45,85,110,"#bba98e");
@@ -176,20 +180,41 @@ function drawCity(){
  building(755,500,130,120,"#c8b99c");
  building(900,500,75,110,"#d3c4a8");
 
- // أشجار عادية
  for(let x=20;x<980;x+=65){tree(x,270);tree(x,455)}
  for(let y=70;y<250;y+=55){tree(175,y);tree(775,y)}
 }
+
 function drawCar(c){
  ctx.save();
  ctx.translate(c.x,c.y);
  rect(-19,-9,38,18,c.color);
  rect(-10,-13,20,8,"#9fc1ce");
- rect(-10,6,20,7,"#222a30");
  circle(-12,10,4,"#15191c");
  circle(12,10,4,"#15191c");
  ctx.restore();
 }
+
+function drawHilux(){
+ ctx.save();
+ ctx.translate(hilux.x,hilux.y);
+ ctx.rotate(hilux.angle);
+
+ // جسم الشاحنة
+ rect(-25,-13,50,26,"#b7b9b7");
+ rect(-25,-13,15,26,"#777e80");
+ rect(-10,-12,18,24,"#547b8a");
+ rect(8,-10,14,20,"#c4c6c3");
+ rect(10,-8,9,16,"#9ec3d0");
+ rect(-21,-16,10,4,"#222");
+ rect(12,-16,10,4,"#222");
+ rect(-21,12,10,4,"#222");
+ rect(12,12,10,4,"#222");
+ rect(22,-8,4,5,"#f5e6ae");
+ rect(22,4,4,5,"#f5e6ae");
+
+ ctx.restore();
+}
+
 function drawPerson(p){
  circle(p.x,p.y-7,5,p.color);
  rect(p.x-4,p.y-3,8,14,p.color);
@@ -201,51 +226,70 @@ function drawPlayer(){
  rect(player.x-6,player.y,12,18,"#315d87");
  rect(player.x-5,player.y+17,4,10,"#252b37");
  rect(player.x+2,player.y+17,4,10,"#252b37");
- circle(player.x-2,player.y-9,1,"#222");
- circle(player.x+2,player.y-9,1,"#222");
 }
+
 function update(dt){
- let speed=running?3.5:2;
- let dx=0,dy=0;
- if(keys.up)dy-=1;
- if(keys.down)dy+=1;
- if(keys.left)dx-=1;
- if(keys.right)dx+=1;
- if(dx||dy){
-  let l=Math.hypot(dx,dy);
-  player.x+=dx/l*speed*dt;
-  player.y+=dy/l*speed*dt;
-  player.dir=Math.atan2(dy,dx);
+ if(driving){
+  if(keys.carup)hilux.speed=Math.min(hilux.speed+.035*dt,3.2);
+  if(keys.cardown)hilux.speed=Math.max(hilux.speed-.045*dt,-1.5);
+  if(!keys.carup&&!keys.cardown)hilux.speed*=.96;
+  if(keys.carleft)hilux.angle-=.035*dt*(hilux.speed>=0?1:-1);
+  if(keys.carright)hilux.angle+=.035*dt*(hilux.speed>=0?1:-1);
+
+  hilux.x+=Math.cos(hilux.angle)*hilux.speed*dt;
+  hilux.y+=Math.sin(hilux.angle)*hilux.speed*dt;
+  hilux.x=Math.max(15,Math.min(985,hilux.x));
+  hilux.y=Math.max(15,Math.min(685,hilux.y));
+  player.x=hilux.x;
+  player.y=hilux.y;
+ }else{
+  let speed=running?3.5:2;
+  let dx=0,dy=0;
+  if(keys.up)dy--;
+  if(keys.down)dy++;
+  if(keys.left)dx--;
+  if(keys.right)dx++;
+  if(dx||dy){
+   let l=Math.hypot(dx,dy);
+   player.x+=dx/l*speed*dt;
+   player.y+=dy/l*speed*dt;
+  }
+  player.x=Math.max(15,Math.min(985,player.x));
+  player.y=Math.max(15,Math.min(685,player.y));
  }
- player.x=Math.max(15,Math.min(985,player.x));
- player.y=Math.max(15,Math.min(685,player.y));
 
  people.forEach(p=>{
-  p.x+=p.dx*dt;
-  p.y+=p.dy*dt;
+  p.x+=p.dx*dt;p.y+=p.dy*dt;
   if(p.x<15||p.x>985)p.dx*=-1;
   if(p.y<15||p.y>685)p.dy*=-1;
  });
 
  cars.forEach(c=>{
-  c.x+=c.lane===0?c.speed*dt:-c.speed*dt;
+  c.x+=(c.lane===0?c.speed:-c.speed)*dt;
   if(c.x>1050)c.x=-50;
   if(c.x< -50)c.x=1050;
  });
 }
+
 function frame(t){
  let dt=Math.min((t-last)/16.67,2)||1;
  last=t;
  update(dt);
+
  cam.x=player.x-W/2;
  cam.y=player.y-H/2;
+
  ctx.clearRect(0,0,W,H);
  ctx.save();
  ctx.translate(-cam.x,-cam.y);
+
  drawCity();
  cars.forEach(drawCar);
  people.forEach(drawPerson);
- drawPlayer();
+
+ if(driving)drawHilux();
+ else drawPlayer();
+
  ctx.restore();
  requestAnimationFrame(frame);
 }
@@ -265,24 +309,56 @@ bindButton("down","down");
 bindButton("left","left");
 bindButton("right","right");
 
+bindButton("carup","carup");
+bindButton("cardown","cardown");
+bindButton("carleft","carleft");
+bindButton("carright","carright");
+
 document.getElementById("run").addEventListener("pointerdown",e=>{
  e.preventDefault();running=true;
 });
 ["pointerup","pointercancel","pointerleave"].forEach(ev=>{
  document.getElementById("run").addEventListener(ev,()=>running=false);
 });
+
+document.getElementById("drive").onclick=()=>{
+ if(!driving){
+  const distance=Math.hypot(player.x-hilux.x,player.y-hilux.y);
+  if(distance<75){
+   driving=true;
+   document.getElementById("controls").style.display="none";
+   document.getElementById("run").style.display="none";
+   document.getElementById("carcontrols").style.display="grid";
+   document.getElementById("drive").textContent="🚶 النزول من السيارة";
+   document.getElementById("status").textContent="أنت تقود Hilux 2010";
+  }else{
+   document.getElementById("status").textContent="اقترب من سيارة Hilux أولاً";
+  }
+ }else{
+  driving=false;
+  player.x=hilux.x+38;
+  player.y=hilux.y+25;
+  document.getElementById("controls").style.display="grid";
+  document.getElementById("run").style.display="block";
+  document.getElementById("carcontrols").style.display="none";
+  document.getElementById("drive").textContent="🚙 قيادة Hilux";
+  document.getElementById("status").textContent="استكشاف المدينة";
+ }
+};
+
 addEventListener("keydown",e=>{
- if(e.key==="ArrowUp"||e.key==="w")keys.up=true;
- if(e.key==="ArrowDown"||e.key==="s")keys.down=true;
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+ if(e.key==="ArrowUp")keys.up=true;
+ if(e.key==="ArrowDown")keys.down=true;
+ if(e.key==="ArrowLeft")keys.left=true;
+ if(e.key==="ArrowRight")keys.right=true;
 });
 addEventListener("keyup",e=>{
- if(e.key==="ArrowUp"||e.key==="w")keys.up=false;
- if(e.key==="ArrowDown"||e.key==="s")keys.down=false;
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+ if(e.key==="ArrowUp")keys.up=false;
+ if(e.key==="ArrowDown")keys.down=false;
+ if(e.key==="ArrowLeft")keys.left=false;
+ if(e.key==="ArrowRight")keys.right=false;
 });
+
 document.getElementById("enter").onclick=()=>{
  document.getElementById("start").style.display="none";
 };
