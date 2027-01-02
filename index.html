@@ -4,24 +4,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V65</title>
+<title>WORLD ALIVE - KOBANI V66</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101b2c;color:white;font-family:Arial}
 header{text-align:center;background:#182d48;padding:10px}
 h2{margin:3px;color:#f5d58b}
 #info{font-size:13px;color:#d4e0ee}
-canvas{display:block;width:100%;height:62vh;touch-action:none}
+canvas{display:block;width:100%;height:58vh;touch-action:none}
 .controls{display:grid;grid-template-columns:repeat(3,62px);justify-content:center;gap:6px;padding:8px}
-button{border:0;border-radius:12px;padding:12px;background:#31557c;color:white;font-size:16px}
+button{border:0;border-radius:12px;padding:12px;background:#31557c;color:white;font-size:15px}
 .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;padding:6px}
 #message{text-align:center;padding:9px;color:#ffe4a8;min-height:32px}
 </style>
 </head>
 <body>
 <header>
-<h2>WORLD ALIVE – KOBANI V65</h2>
-<div id="info">كوباني • حياة المدينة اليومية</div>
+<h2>WORLD ALIVE – KOBANI V66</h2>
+<div id="info">كوباني • السوق والحياة اليومية</div>
 </header>
 
 <canvas id="game"></canvas>
@@ -33,13 +33,13 @@ button{border:0;border-radius:12px;padding:12px;background:#31557c;color:white;f
 
 <div class="actions">
 <button onclick="toggleCar()">🚙 السيارة</button>
-<button onclick="interact()">🏠 البيت</button>
+<button onclick="enterHome()">🏠 البيت</button>
+<button onclick="enterMarket()">🛒 السوق</button>
 <button onclick="talk()">🗣️ تحدث</button>
-<button onclick="toggleDoor()">🚪 الباب</button>
-<button onclick="sound()">🔊 الصوت</button>
+<button onclick="buy()">🧺 شراء</button>
 <button onclick="resetGame()">↩ رجوع</button>
 </div>
-<div id="message">مرحباً بك في كوباني. ابدأ استكشاف المدينة.</div>
+<div id="message">مرحباً بك في كوباني. استكشف السوق والمدينة.</div>
 
 <script>
 const canvas=document.getElementById("game");
@@ -59,12 +59,10 @@ resize();
 
 let player={x:120,y:150};
 let car={x:W*.7,y:H*.72};
-let driving=false;
-let inside=false;
-let doorOpen=false;
-let room=0;
+let driving=false,inside=false,inMarket=false;
+let doorOpen=false,room=0;
 let keys={};
-let frame=0;
+let money=500;
 let message=document.getElementById("message");
 
 let people=[
@@ -81,21 +79,16 @@ let traffic=[
 ];
 
 function rect(x,y,w,h,c){
- ctx.fillStyle=c;
- ctx.fillRect(x,y,w,h);
+ ctx.fillStyle=c;ctx.fillRect(x,y,w,h);
 }
 function circle(x,y,r,c){
  ctx.fillStyle=c;
- ctx.beginPath();
- ctx.arc(x,y,r,0,Math.PI*2);
- ctx.fill();
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function label(t,x,y,size=14,color="#fff"){
+ ctx.fillStyle=color;ctx.font=size+"px Arial";ctx.fillText(t,x,y);
 }
 function say(s){message.textContent=s}
-function label(t,x,y,size=14,color="#fff"){
- ctx.fillStyle=color;
- ctx.font=size+"px Arial";
- ctx.fillText(t,x,y);
-}
 
 function tree(x,y){
  circle(x,y,13,"#397449");
@@ -109,19 +102,24 @@ function building(x,y,w,h){
  rect(x+w/2-12,y+h-35,24,35,"#684832");
  rect(x+15,y+18,24,24,"#79b8c5");
  rect(x+w-39,y+18,24,24,"#79b8c5");
- rect(x+12,y+h-8,w-24,5,"#76634f");
+}
+
+function shop(x,y,w,h,name,color){
+ rect(x,y,w,h,"#b58c66");
+ rect(x+5,y+5,w-10,h-10,color);
+ rect(x+8,y+8,w-16,25,"#5a4432");
+ label(name,x+12,y+26,12,"#fff");
+ rect(x+12,y+42,w-24,h-50,"#b8d1d0");
+ rect(x+w/2-12,y+h-38,24,38,"#654b35");
 }
 
 function street(){
  rect(0,0,W,H,"#a9bd91");
-
- // شارع 48 باتجاهين
  rect(0,H/2-58,W,116,"#555b60");
  rect(0,H/2-48,W,3,"#ddd");
  rect(0,H/2+45,W,3,"#ddd");
  rect(0,H/2-2,W,4,"#e8dba4");
 
- // دوار آرين ميركان - تمثيل تخطيطي
  circle(W/2,H/2,73,"#555b60");
  circle(W/2,H/2,58,"#83a96e");
  circle(W/2,H/2,28,"#c7b18b");
@@ -137,6 +135,12 @@ function street(){
   tree(30+i*75,H/2-88);
   tree(30+i*75,H/2+88);
  }
+
+ // سوق ومحلات
+ shop(300,20,105,90,"بقالية","#e3d3a9");
+ shop(420,20,105,90,"خضار","#b5c78c");
+ shop(540,20,105,90,"ملابس","#d5a5a5");
+ label("السوق",W/2-20,130,16,"#263b25");
 }
 
 function person(x,y,c){
@@ -145,22 +149,17 @@ function person(x,y,c){
  rect(x-7,y+12,5,12,"#30343a");
  rect(x+2,y+12,5,12,"#30343a");
 }
-
 function carDraw(x,y,c="#b8c5ce"){
  rect(x-24,y-12,48,25,c);
  rect(x-13,y-19,27,10,"#7eb3c5");
  circle(x-15,y+13,6,"#20252a");
  circle(x+15,y+13,6,"#20252a");
  rect(x+20,y-5,5,5,"#f7e3a1");
- rect(x-25,y-5,5,5,"#e7d2a0");
 }
 
 function drawTraffic(){
- traffic.forEach(t=>{
-  carDraw(t.x,t.y,t.c);
- });
+ traffic.forEach(t=>carDraw(t.x,t.y,t.c));
 }
-
 function updateTraffic(){
  traffic.forEach(t=>{
   t.x+=t.dx;
@@ -168,11 +167,9 @@ function updateTraffic(){
   if(t.dx<0&&t.x<-50)t.x=W+50;
  });
 }
-
 function updatePeople(){
  people.forEach(p=>{
-  p.x+=p.dx;
-  p.y+=p.dy;
+  p.x+=p.dx;p.y+=p.dy;
   if(p.x<20||p.x>W-20)p.dx*=-1;
   if(p.y<20||p.y>H-20)p.dy*=-1;
  });
@@ -181,7 +178,6 @@ function updatePeople(){
 function drawHome(){
  rect(0,0,W,H,"#d7c6a6");
  rect(10,10,W-20,H-20,"#ad9676");
-
  rect(20,20,W/2-30,H/2-30,"#e9dcc2");
  rect(W/2+10,20,W/2-30,H/2-30,"#e9dcc2");
  rect(20,H/2+10,W/2-30,H/2-30,"#e9dcc2");
@@ -191,34 +187,41 @@ function drawHome(){
   label("الصالون",35,48,18,"#333");
   rect(40,90,100,35,"#657a83");
   rect(50,130,80,25,"#806f62");
-  rect(155,80,25,55,"#444");
-  label("تلفاز",150,150,12,"#333");
  }else if(room===1){
   label("المطبخ",W/2+25,48,18,"#333");
   rect(W/2+35,85,40,65,"#bfcdd0");
   rect(W/2+90,85,60,30,"#806f62");
-  rect(W/2+90,125,60,20,"#a4a4a4");
-  label("ثلاجة",W/2+35,165,12,"#333");
  }else if(room===2){
   label("غرفة النوم",35,48,18,"#333");
   rect(40,90,100,55,"#8a6c58");
-  rect(45,95,35,20,"#e9e9df");
-  rect(150,90,25,45,"#8b745c");
  }else{
   label("غرفة الجلوس",W/2+25,48,18,"#333");
   rect(W/2+35,85,90,35,"#657a83");
-  rect(W/2+45,130,65,20,"#806f62");
  }
-
- rect(W/2-15,H/2-20,30,45,doorOpen?"#a8c58a":"#684832");
- label(doorOpen?"الباب مفتوح":"الباب مغلق",W/2-45,H/2+45,13,"#333");
  person(player.x,player.y,"#31557c");
- label("الغرفة: "+(room+1),W-100,H-30,14,"#333");
+}
+
+function drawMarket(){
+ rect(0,0,W,H,"#d7c39d");
+ rect(10,10,W-20,H-20,"#c5ad84");
+ label("سوق كوباني",W/2-55,35,22,"#45321f");
+
+ shop(25,70,W*.42,170,"بقالية","#d8c49b");
+ shop(W*.53,70,W*.42,170,"محل خضار","#c5d6a0");
+
+ // بضائع على الرفوف
+ for(let i=0;i<5;i++){
+  rect(45+i*27,135,18,25,["#bd5145","#e4c35c","#79a2b7","#71935b","#bd8d5d"][i]);
+  rect(W*.56+i*27,135,18,25,["#d24d35","#6e9a43","#e5c34c","#d98b42","#8cae56"][i]);
+ }
+ rect(30,260,W-60,80,"#aa8c65");
+ label("أهلاً بكم في سوق كوباني",W/2-95,310,16,"#fff");
+ people.forEach(p=>person(p.x,p.y,p.c));
+ person(player.x,player.y,"#263e80");
 }
 
 function update(){
- frame++;
- if(inside){
+ if(inside||inMarket){
   let speed=2.5;
   if(keys.up)player.y-=speed;
   if(keys.down)player.y+=speed;
@@ -231,25 +234,21 @@ function update(){
 
  let p=driving?car:player;
  let speed=driving?4:2.5;
-
  if(keys.up)p.y-=speed;
  if(keys.down)p.y+=speed;
  if(keys.left)p.x-=speed;
  if(keys.right)p.x+=speed;
-
  p.x=Math.max(15,Math.min(W-15,p.x));
  p.y=Math.max(15,Math.min(H-15,p.y));
-
  updatePeople();
  updateTraffic();
 }
 
 function render(){
  ctx.clearRect(0,0,W,H);
-
- if(inside){
-  drawHome();
- }else{
+ if(inside)drawHome();
+ else if(inMarket)drawMarket();
+ else{
   street();
   drawTraffic();
   people.forEach(p=>person(p.x,p.y,p.c));
@@ -265,105 +264,76 @@ render();
 function bind(id,k){
  let b=document.getElementById(id);
  b.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  keys[k]=true;
+  e.preventDefault();keys[k]=true;
  });
  ["pointerup","pointerleave","pointercancel"].forEach(ev=>{
   b.addEventListener(ev,()=>keys[k]=false);
  });
 }
-bind("up","up");
-bind("down","down");
-bind("left","left");
-bind("right","right");
+bind("up","up");bind("down","down");
+bind("left","left");bind("right","right");
 
 function toggleCar(){
- if(inside){say("اخرج إلى الشارع أولاً");return}
+ if(inside||inMarket){say("اخرج إلى الشارع أولاً");return}
  if(!driving){
   if(Math.hypot(player.x-car.x,player.y-car.y)>65){
-   say("اقترب من السيارة أولاً");
-   return;
+   say("اقترب من السيارة أولاً");return;
   }
-  driving=true;
-  say("أنت تقود السيارة الآن");
+  driving=true;say("أنت تقود السيارة الآن");
  }else{
-  player.x=car.x+40;
-  player.y=car.y;
-  driving=false;
-  say("نزلت من السيارة");
+  player.x=car.x+40;player.y=car.y;
+  driving=false;say("نزلت من السيارة");
  }
 }
 
-function interact(){
- if(driving){
-  say("انزل من السيارة أولاً");
-  return;
- }
- if(inside){
-  inside=false;
-  player.x=120;
-  player.y=150;
-  say("خرجت إلى الشارع");
- }else{
-  inside=true;
-  room=0;
-  player.x=W*.35;
-  player.y=H*.72;
-  say("دخلت البيت. تحرك بين الغرف");
- }
+function enterHome(){
+ if(driving){say("انزل من السيارة أولاً");return}
+ if(inside){inside=false;say("خرجت إلى الشارع");return}
+ if(inMarket){say("اخرج من السوق أولاً");return}
+ inside=true;room=0;
+ player.x=W*.35;player.y=H*.72;
+ say("دخلت البيت. زر تحدث يغير الغرفة");
+}
+
+function enterMarket(){
+ if(driving){say("انزل من السيارة أولاً");return}
+ if(inMarket){inMarket=false;say("خرجت من السوق");return}
+ if(inside){say("اخرج من البيت أولاً");return}
+ inMarket=true;
+ player.x=W/2;player.y=H*.75;
+ say("أهلاً بك في سوق كوباني");
 }
 
 function talk(){
  if(inside){
   room=(room+1)%4;
-  say(["أنت في الصالون","أنت في المطبخ","أنت في غرفة النوم","أنت في غرفة الجلوس"][room]);
+  say(["الصالون","المطبخ","غرفة النوم","غرفة الجلوس"][room]);
   return;
  }
- let nearest=null;
- let distance=Infinity;
+ if(inMarket){
+  say("أهلاً بك! كيف يمكننا مساعدتك؟");
+  return;
+ }
+ let nearest=null,distance=Infinity;
  people.forEach(p=>{
   let d=Math.hypot(player.x-p.x,player.y-p.y);
   if(d<distance){distance=d;nearest=p}
  });
- if(distance<90){
-  say("أهلاً بك! مرحباً في كوباني.");
- }else{
-  say("اقترب من أحد السكان للتحدث معه");
- }
+ say(distance<100?"أهلاً بك في كوباني!":"اقترب من أحد السكان للتحدث");
 }
 
-function toggleDoor(){
- if(!inside){
-  say("ادخل البيت أولاً");
-  return;
- }
- doorOpen=!doorOpen;
- say(doorOpen?"فتحت الباب":"أغلقت الباب");
+function buy(){
+ if(!inMarket){say("اذهب إلى السوق أولاً");return}
+ if(money<20){say("لا يوجد رصيد كافٍ");return}
+ money-=20;
+ say("اشتريت بعض الحاجيات. الرصيد التجريبي: "+money);
 }
 
 function resetGame(){
- inside=false;
- driving=false;
- player.x=120;
- player.y=150;
+ inside=false;inMarket=false;driving=false;
+ player.x=120;player.y=150;
  room=0;
  say("رجعت إلى بداية الشارع");
-}
-
-function sound(){
- try{
-  let a=new(window.AudioContext||window.webkitAudioContext)();
-  let o=a.createOscillator();
-  let g=a.createGain();
-  o.frequency.value=240;
-  g.gain.value=.07;
-  o.connect(g);
-  g.connect(a.destination);
-  o.start();
-  o.stop(a.currentTime+.4);
- }catch(e){
-  say("الصوت غير متاح في هذا المتصفح");
- }
 }
 </script>
 </body>
