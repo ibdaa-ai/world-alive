@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V52</title>
+<title>WORLD ALIVE - KOBANI V53</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#142438;color:white;font-family:Arial;overflow:hidden}
@@ -32,7 +32,7 @@ canvas{width:100%;height:100%;display:block}
 <body>
 
 <div id="choose">
-<h1>WORLD ALIVE – KOBANI V52</h1>
+<h1>WORLD ALIVE – KOBANI V53</h1>
 <p>اختر شخصيتك لاستكشاف مدينة كوباني</p>
 <div class="people">
 <div class="person selected" data-type="girl"><span class="avatar">👩🏻</span>بنت بالزي الكردي</div>
@@ -61,30 +61,31 @@ const ctx=canvas.getContext("2d");
 let W=innerWidth,H=innerHeight;
 let player={x:0,y:0};
 let selected="girl",keys={},running=false;
-let people=[
-{x:-350,y:-180,e:"👨🏻"},{x:330,y:-220,e:"👩🏻"},
-{x:-400,y:220,e:"🧒🏻"},{x:390,y:250,e:"👵🏻"},
-{x:180,y:-350,e:"👨🏻"},{x:-170,y:350,e:"👩🏻"}
-];
+
 function resize(){
  W=innerWidth;H=innerHeight;
  canvas.width=W*devicePixelRatio;
  canvas.height=H*devicePixelRatio;
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
 }
-addEventListener("resize",resize);resize();
+addEventListener("resize",resize);
+resize();
 
 document.querySelectorAll(".person").forEach(el=>{
  el.onclick=()=>{
   document.querySelectorAll(".person").forEach(p=>p.classList.remove("selected"));
-  el.classList.add("selected");selected=el.dataset.type;
+  el.classList.add("selected");
+  selected=el.dataset.type;
  };
 });
+
 document.getElementById("start").onclick=()=>{
  document.getElementById("choose").style.display="none";
  document.getElementById("game").style.display="block";
- player={x:0,y:0};resize();
+ player={x:0,y:0};
+ resize();
 };
+
 document.getElementById("back").onclick=()=>{
  document.getElementById("game").style.display="none";
  document.getElementById("choose").style.display="flex";
@@ -93,19 +94,24 @@ document.getElementById("back").onclick=()=>{
 function hold(id,key){
  const b=document.getElementById(id);
  b.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[key]=true;
+  e.preventDefault();
+  keys[key]=true;
   b.setPointerCapture(e.pointerId);
  });
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
   b.addEventListener(ev,()=>keys[key]=false);
  });
 }
-hold("up","up");hold("down","down");
-hold("left","left");hold("right","right");
+hold("up","up");
+hold("down","down");
+hold("left","left");
+hold("right","right");
+
 const run=document.getElementById("run");
 run.onpointerdown=()=>running=true;
 run.onpointerup=()=>running=false;
 run.onpointercancel=()=>running=false;
+run.onpointerleave=()=>running=false;
 
 addEventListener("keydown",e=>{
  const k={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"}[e.key];
@@ -119,10 +125,14 @@ addEventListener("keyup",e=>{
 });
 
 function rect(x,y,w,h,c){
- ctx.fillStyle=c;ctx.fillRect(x,y,w,h);
+ ctx.fillStyle=c;
+ ctx.fillRect(x,y,w,h);
 }
 function circle(x,y,r,c){
- ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=c;
+ ctx.beginPath();
+ ctx.arc(x,y,r,0,Math.PI*2);
+ ctx.fill();
 }
 function building(x,y,w,h,c){
  rect(x+6,y+7,w,h,"#303a3d");
@@ -142,59 +152,87 @@ function tree(x,y){
 function drawPerson(x,y,e){
  circle(x,y,8,"#d7ad87");
  rect(x-6,y+7,12,17,"#526d86");
- ctx.font="17px Arial";ctx.fillStyle="white";
+ ctx.font="17px Arial";
+ ctx.fillStyle="white";
  ctx.fillText(e,x-9,y+5);
 }
-function drawCar(x,y,color,hilux=false){
+function drawCar(x,y,color,hilux){
  rect(x-22,y-11,44,22,color);
  rect(x-12,y-9,19,18,"#9eb8c2");
  rect(x-24,y-8,5,7,"#252525");
  rect(x+19,y-8,5,7,"#252525");
  if(hilux)rect(x+5,y-10,14,20,"#6e777c");
 }
-function world(){
- let ox=W/2-player.x,oy=H/2-player.y;
- ctx.fillStyle="#a5a18a";ctx.fillRect(0,0,W,H);
- ctx.save();ctx.translate(ox,oy);
+function drawWorld(){
+ let ox=W/2-player.x;
+ let oy=H/2-player.y;
+ rect(0,0,W,H,"#aaa58e");
+ ctx.save();
+ ctx.translate(ox,oy);
 
- // شوارع المدينة
- rect(-1200,-65,2400,130,"#555b5e");
- rect(-65,-1000,130,2000,"#555b5e");
- ctx.strokeStyle="#e8dfb9";ctx.lineWidth=3;
+ // شارع 48 باتجاهين
+ rect(-1300,-68,2600,136,"#555b5e");
+ rect(-1300,-5,2600,10,"#b5aa88");
+ ctx.strokeStyle="#e8dfb9";
+ ctx.lineWidth=3;
  ctx.setLineDash([25,20]);
- ctx.beginPath();ctx.moveTo(-1200,0);ctx.lineTo(1200,0);ctx.stroke();
- ctx.beginPath();ctx.moveTo(0,-1000);ctx.lineTo(0,1000);ctx.stroke();
+ ctx.beginPath();
+ ctx.moveTo(-1300,-34);
+ ctx.lineTo(2600,-34);
+ ctx.moveTo(-1300,34);
+ ctx.lineTo(2600,34);
+ ctx.stroke();
  ctx.setLineDash([]);
 
- // جزيرة وسطية في شارع 48
- rect(-1200,-7,2400,14,"#b2aa87");
- for(let x=-1100;x<1100;x+=100)tree(x,0);
+ // شارع جانبي
+ rect(-65,-1100,130,2200,"#555b5e");
+ ctx.strokeStyle="#e8dfb9";
+ ctx.setLineDash([22,18]);
+ ctx.beginPath();
+ ctx.moveTo(0,-1100);
+ ctx.lineTo(0,1100);
+ ctx.stroke();
+ ctx.setLineDash([]);
 
- // دوار آرين ميركان - رسم تجريبي
- circle(0,0,75,"#555b5e");
- circle(0,0,58,"#d1c5a0");
- circle(0,0,42,"#568052");
- circle(0,0,25,"#b7b08c");
- circle(0,0,8,"#e4d8b5");
+ // دوار آرين ميركان - تصميم تجريبي
+ circle(0,0,83,"#555b5e");
+ circle(0,0,67,"#c4b995");
+ circle(0,0,49,"#568052");
+ circle(0,0,28,"#b9ad86");
+ circle(0,0,8,"#e8d9b0");
 
- // مباني وأحياء
- for(let x=-850;x<=850;x+=180){
-  for(let y=-650;y<=650;y+=180){
+ // بيوت وأحياء
+ const colors=["#c9b89a","#b9aa91","#d0c3a9","#a99b83"];
+ for(let x=-900;x<=900;x+=180){
+  for(let y=-720;y<=720;y+=180){
    if(Math.abs(x)<160||Math.abs(y)<160)continue;
-   building(x,y,105,90,
-    ["#c9b89a","#b9aa91","#d0c3a9","#a99b83"][(Math.abs(x+y)/180)%4|0]);
+   let n=Math.abs(Math.floor(x/180)+Math.floor(y/180));
+   building(x,y,105,90,colors[n%colors.length]);
    tree(x+125,y+25);
   }
  }
 
- // أشخاص مدنيون
- people.forEach(p=>drawPerson(p.x,p.y,p.e));
+ // أشجار على أطراف الشوارع
+ for(let x=-1100;x<=1100;x+=110){
+  if(Math.abs(x)>100)tree(x,-110);
+  if(Math.abs(x)>100)tree(x,110);
+ }
+
+ // أشخاص في الحي
+ const citizens=[
+ [-350,-190,"👨🏻"],[350,-220,"👩🏻"],
+ [-410,220,"🧒🏻"],[410,260,"👵🏻"],
+ [190,-350,"👨🏻"],[-190,360,"👩🏻"],
+ [570,410,"🧑🏻"],[-570,-410,"👩🏻"]
+ ];
+ citizens.forEach(p=>drawPerson(p[0],p[1],p[2]));
 
  // سيارات
- drawCar(-280,-35,"#d9d9d9");
- drawCar(260,35,"#b7b9ba");
- drawCar(-160,90,"#b49a72",true);
- drawCar(170,-90,"#777f85");
+ drawCar(-280,-35,"#d9d9d9",false);
+ drawCar(260,35,"#b7b9ba",false);
+ drawCar(-160,100,"#b49a72",true);
+ drawCar(170,-100,"#777f85",false);
+ drawCar(540,80,"#ded2b7",false);
 
  // اللاعب
  if(selected==="girl"){
@@ -208,10 +246,11 @@ function world(){
  }else{
   circle(player.x,player.y-15,10,"#d7ad87");
   rect(player.x-9,player.y-5,18,24,"#456c83");
-  rect(player.x-10,player.y+16,20,7,"#333");
+  rect(player.x-10,player.y+16,20,7,"#333333");
  }
  ctx.restore();
 }
+
 function loop(){
  if(document.getElementById("game").style.display==="block"){
   let speed=running?4:2.2;
@@ -219,7 +258,7 @@ function loop(){
   if(keys.down)player.y+=speed;
   if(keys.left)player.x-=speed;
   if(keys.right)player.x+=speed;
-  world();
+  drawWorld();
  }
  requestAnimationFrame(loop);
 }
