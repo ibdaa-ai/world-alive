@@ -3,326 +3,257 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V56</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>WORLD ALIVE - KOBANI V57</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b25;color:white;font-family:Arial}
-canvas{display:block;width:100%;height:100%;touch-action:none}
+body{margin:0;background:#101b2a;color:white;font-family:Arial;overflow:hidden}
+button{border:0;border-radius:12px;padding:12px;background:#315b91;color:white;font-size:16px;font-weight:bold}
+#game{display:block;width:100vw;height:100dvh;background:#9cbd91}
 #top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
-.panel{background:#101b25e8;border:1px solid #53677b;border-radius:12px;padding:9px 12px;font-size:13px}
-#controls,#carcontrols{position:absolute;bottom:15px;left:15px;display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px}
-.ctrl{border:1px solid #b5c8dc;background:#172b40e8;color:white;border-radius:13px;font-size:25px;touch-action:none}
-#up,#carup{grid-column:2;grid-row:1}
-#left,#carleft{grid-column:1;grid-row:2}
-#down,#cardown{grid-column:2;grid-row:2}
-#right,#carright{grid-column:3;grid-row:2}
-#run{position:absolute;bottom:30px;right:18px;width:70px;height:60px;border-radius:50%;background:#286c9c;border:2px solid white;color:white}
-#drive,#enterbuilding{position:absolute;right:18px;bottom:105px;background:#a86f27;border:1px solid white;border-radius:12px;color:white;padding:12px;font-weight:bold}
-#enterbuilding{bottom:165px;background:#287b65}
-#carcontrols{display:none;left:auto;right:15px}
-#start{position:absolute;inset:0;background:linear-gradient(#071626ee,#142e45ee);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-#startbox{max-width:340px;width:100%;background:#14263a;border:1px solid #6c879f;border-radius:20px;padding:22px}
-#start button{background:#1683bd;color:white;border:0;border-radius:12px;padding:14px 28px;font-size:18px;margin-top:16px}
-#inside{display:none;position:absolute;inset:0;background:#292b30ee;align-items:center;justify-content:center;text-align:center;padding:20px}
-#insidebox{background:#343e48;border:1px solid #aeb9c4;border-radius:18px;padding:25px;width:90%;max-width:330px}
-#inside button{background:#1683bd;color:white;border:0;border-radius:10px;padding:12px 20px;font-size:16px}
-#hint{position:absolute;bottom:225px;right:12px;background:#101b25dd;padding:8px 12px;border-radius:10px;font-size:12px}
+#top button{pointer-events:auto;font-size:13px;padding:9px}
+#menu{position:absolute;inset:0;background:#101b2a;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.panel{width:min(420px,100%);background:#1b2c43;border-radius:20px;padding:22px}
+.panel h1{color:#f5cf72}
+.characters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.characters button{background:#304968}
+#controls{position:absolute;bottom:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px;pointer-events:auto}
+.pad button{height:45px;padding:0;background:#172b49dd}
+.actions{display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.actions button{background:#183c66dd;font-size:13px}
+#message{position:absolute;top:65px;left:10px;right:10px;text-align:center;color:#fff;text-shadow:1px 2px 3px #000;pointer-events:none}
+#inside{position:absolute;inset:0;background:#d9c5a1;display:none;color:#332719;text-align:center;padding:20px}
+#inside h2{margin-top:15px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:450px;margin:25px auto}
+.rooms button{height:105px;background:#866344;border:4px solid #c9a477;color:white}
+#inside button{margin:5px}
 </style>
 </head>
 <body>
+
 <canvas id="game"></canvas>
 
-<div id="top">
- <div class="panel"><b>WORLD ALIVE</b><br>KOBANI V56</div>
- <div class="panel" id="status">كوباني – استكشاف المدينة</div>
+<div id="menu">
+ <div class="panel">
+  <h1>WORLD ALIVE</h1>
+  <h2>كوباني V57</h2>
+  <p>مدينة كوباني — تجربة استكشاف مدنية</p>
+  <p>اختر شخصيتك</p>
+  <div class="characters">
+   <button onclick="choose('شاب من كوباني')">شاب من كوباني</button>
+   <button onclick="choose('بنت بالزي الكردي')">بنت بالزي الكردي</button>
+   <button onclick="choose('امرأة من كوباني')">امرأة من كوباني</button>
+   <button onclick="choose('شاب بالزي التقليدي')">شاب بالزي التقليدي</button>
+  </div>
+  <button onclick="startGame()" style="width:100%">ابدأ اللعبة</button>
+  <p id="chosen">لم يتم اختيار الشخصية</p>
+ </div>
 </div>
 
-<div id="hint">اقترب من باب البيت واضغط دخول المبنى</div>
+<div id="top">
+ <button onclick="toggleCar()">🚙 سيارة / مشي</button>
+ <button onclick="showMessage('WORLD ALIVE — KOBANI V57')">🌍 كوباني</button>
+</div>
+<div id="message">استكشف المدينة بحرية</div>
 
 <div id="controls">
- <button class="ctrl" id="up">▲</button>
- <button class="ctrl" id="left">◀</button>
- <button class="ctrl" id="down">▼</button>
- <button class="ctrl" id="right">▶</button>
-</div>
-
-<button id="run">ركض</button>
-<button id="drive">🚙 قيادة Hilux</button>
-<button id="enterbuilding">🏠 دخول المبنى</button>
-
-<div id="carcontrols">
- <button class="ctrl" id="carup">▲</button>
- <button class="ctrl" id="carleft">◀</button>
- <button class="ctrl" id="cardown">▼</button>
- <button class="ctrl" id="carright">▶</button>
-</div>
-
-<div id="start">
- <div id="startbox">
-  <h1>WORLD ALIVE</h1>
-  <h2>كوباني V56</h2>
-  <p>مدينة للحياة والاستكشاف</p>
-  <p>🏠 بيوت ومحلات يمكن دخولها</p>
-  <p>🚙 Toyota Hilux 2010</p>
-  <p>دوار آرين ميركان – شارع 48</p>
-  <button id="startbutton">ابدأ اللعبة</button>
+ <div class="pad">
+  <span></span><button data-key="up">▲</button><span></span>
+  <button data-key="left">◀</button><button data-key="down">▼</button><button data-key="right">▶</button>
+ </div>
+ <div class="actions">
+  <button onclick="enterBuilding()">🏠 دخول المبنى</button>
+  <button onclick="toggleCar()">🚙 قيادة السيارة</button>
  </div>
 </div>
 
 <div id="inside">
- <div id="insidebox">
-  <h2 id="insideTitle">داخل المبنى</h2>
-  <p>أنت الآن داخل مبنى في مدينة كوباني.</p>
-  <p>يمكنك العودة إلى الشارع من الباب.</p>
-  <button id="exitbuilding">العودة إلى الشارع</button>
+ <h2 id="insideTitle">داخل البيت</h2>
+ <p>اختر الغرفة التي تريد زيارتها</p>
+ <div class="rooms">
+  <button onclick="room('الصالون','🛋️')">🛋️<br>الصالون</button>
+  <button onclick="room('المطبخ','🍽️')">🍽️<br>المطبخ</button>
+  <button onclick="room('غرفة النوم','🛏️')">🛏️<br>غرفة النوم</button>
+  <button onclick="room('غرفة الجلوس','🪑')">🪑<br>غرفة الجلوس</button>
  </div>
+ <button onclick="leaveRoom()">↩ العودة إلى البيت</button>
+ <button onclick="leaveBuilding()">🚶 العودة إلى الشارع</button>
 </div>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-let W=innerWidth,H=innerHeight;
-let player={x:500,y:510};
-let keys={};
-let driving=false,running=false,inside=false;
-let last=0,cam={x:0,y:0};
-let people=[],cars=[];
-let hilux={x:500,y:450,angle:0,speed:0};
-let buildings=[
- {x:35,y:45,w:115,h:95,name:"منزل كوباني",doorX:92,doorY:140},
- {x:190,y:55,w:120,h:105,name:"متجر المدينة",doorX:250,doorY:160},
- {x:330,y:45,w:85,h:110,name:"منزل عائلي",doorX:372,doorY:155},
- {x:610,y:45,w:120,h:100,name:"محل تجاري",doorX:670,doorY:145},
- {x:760,y:50,w:130,h:100,name:"منزل كوباني",doorX:825,doorY:150},
- {x:35,y:490,w:120,h:110,name:"منزل عائلي",doorX:95,doorY:490},
- {x:200,y:510,w:100,h:95,name:"متجر صغير",doorX:250,doorY:510},
- {x:330,y:510,w:100,h:120,name:"منزل كوباني",doorX:380,doorY:510},
- {x:610,y:510,w:110,h:110,name:"منزل عائلي",doorX:665,doorY:510},
- {x:755,y:500,w:130,h:120,name:"محل تجاري",doorX:820,doorY:500}
-];
-
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+let W=0,H=0;
 function resize(){
- canvas.width=innerWidth*devicePixelRatio;
- canvas.height=innerHeight*devicePixelRatio;
- canvas.style.width=innerWidth+"px";
- canvas.style.height=innerHeight+"px";
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
- W=innerWidth;H=innerHeight;
 }
-addEventListener("resize",resize);resize();
-function rand(a,b){return a+Math.random()*(b-a)}
+addEventListener('resize',resize);resize();
 
-for(let i=0;i<28;i++){
- people.push({x:rand(80,920),y:rand(60,640),dx:rand(-.3,.3),dy:rand(-.3,.3),color:["#d6a36d","#d9dce2","#b5a0d4","#a4c5a0"][i%4]});
-}
-for(let i=0;i<7;i++){
- cars.push({x:rand(0,1000),y:i%2===0?350:405,speed:rand(.7,1.5),color:["#e5e5e5","#283c52","#b8a05b","#a9b5bd"][i%4],lane:i%2});
-}
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}
-function road(x,y,w,h){rect(x,y,w,h,"#424b52")}
+let player={x:innerWidth/2,y:innerHeight/2,speed:2.7};
+let keys={up:false,down:false,left:false,right:false};
+let selected='شاب من كوباني';
+let started=false,carMode=false,inside=false;
+let car={x:innerWidth/2+100,y:innerHeight/2+80};
+let roomName='';
+let worldTime=0;
 
-function tree(x,y){
- rect(x-3,y,6,16,"#71523a");
- circle(x,y-5,13,"#477b4e");
- circle(x-8,y,9,"#558958");
- circle(x+8,y,9,"#3d7047");
+function choose(name){
+ selected=name;
+ document.getElementById('chosen').textContent='الشخصية: '+name;
 }
-function building(b){
- rect(b.x+5,b.y+6,b.w,b.h,"#18222b");
- rect(b.x,b.y,b.w,b.h,"#c9b99d");
- rect(b.x,b.y,b.w,8,"#a9a39a");
- for(let xx=b.x+12;xx<b.x+b.w-8;xx+=25){
-  for(let yy=b.y+20;yy<b.y+b.h-25;yy+=27){
-   rect(xx,yy,12,13,"#8cb8c9");
-   rect(xx+2,yy+2,8,9,"#b9d8df");
-  }
- }
- // باب واضح
- rect(b.doorX-10,b.doorY-24,20,24,"#65452e");
- rect(b.doorX+4,b.doorY-13,3,3,"#e7c56d");
+function startGame(){
+ document.getElementById('menu').style.display='none';
+ started=true;
+ showMessage('أهلاً بك في كوباني');
 }
-function drawCity(){
- rect(-1000,-1000,3000,3000,"#a6a18b");
- road(-100,300,1200,120);
- road(440,-100,120,900);
- // شارع 48 باتجاهين وجزيرة وسطية
- road(-100,335,1200,100);
- rect(-100,382,1200,6,"#d4c9a1");
- for(let x=-100;x<1100;x+=65){
-  rect(x,349,32,3,"#f2e7c7");
-  rect(x,414,32,3,"#f2e7c7");
- }
- // دوار آرين ميركان – رسم تخطيطي
- circle(500,385,95,"#3c454b");
- circle(500,385,70,"#b5b09c");
- circle(500,385,57,"#5c8755");
- circle(500,385,44,"#467c4b");
- circle(500,385,15,"#d2c8a9");
- road(100,70,70,230);road(790,70,70,230);
- road(100,420,70,250);road(790,420,70,250);
- rect(0,290,1000,10,"#c6bda8");
- rect(0,420,1000,10,"#c6bda8");
- buildings.forEach(building);
- for(let x=20;x<980;x+=65){tree(x,270);tree(x,455)}
- for(let y=70;y<250;y+=55){tree(175,y);tree(775,y)}
+function showMessage(t){
+ document.getElementById('message').textContent=t;
 }
-function drawCar(c){
- ctx.save();ctx.translate(c.x,c.y);
- rect(-19,-9,38,18,c.color);
- rect(-10,-13,20,8,"#9fc1ce");
- circle(-12,10,4,"#15191c");circle(12,10,4,"#15191c");
- ctx.restore();
-}
-function drawHilux(){
- ctx.save();ctx.translate(hilux.x,hilux.y);ctx.rotate(hilux.angle);
- rect(-25,-13,50,26,"#b7b9b7");
- rect(-25,-13,15,26,"#777e80");
- rect(-10,-12,18,24,"#547b8a");
- rect(8,-10,14,20,"#c4c6c3");
- rect(10,-8,9,16,"#9ec3d0");
- rect(-21,-16,10,4,"#222");rect(12,-16,10,4,"#222");
- rect(-21,12,10,4,"#222");rect(12,12,10,4,"#222");
- rect(22,-8,4,5,"#f5e6ae");rect(22,4,4,5,"#f5e6ae");
- ctx.restore();
-}
-function drawPerson(p){
- circle(p.x,p.y-7,5,p.color);
- rect(p.x-4,p.y-3,8,14,p.color);
- rect(p.x-5,p.y+9,3,7,"#343c49");
- rect(p.x+2,p.y+9,3,7,"#343c49");
-}
-function drawPlayer(){
- circle(player.x,player.y-8,7,"#e7c09a");
- rect(player.x-6,player.y,12,18,"#315d87");
- rect(player.x-5,player.y+17,4,10,"#252b37");
- rect(player.x+2,player.y+17,4,10,"#252b37");
-}
-
-function update(dt){
+function toggleCar(){
  if(inside)return;
- if(driving){
-  if(keys.carup)hilux.speed=Math.min(hilux.speed+.035*dt,3.2);
-  if(keys.cardown)hilux.speed=Math.max(hilux.speed-.045*dt,-1.5);
-  if(!keys.carup&&!keys.cardown)hilux.speed*=.96;
-  if(keys.carleft)hilux.angle-=.035*dt*(hilux.speed>=0?1:-1);
-  if(keys.carright)hilux.angle+=.035*dt*(hilux.speed>=0?1:-1);
-  hilux.x+=Math.cos(hilux.angle)*hilux.speed*dt;
-  hilux.y+=Math.sin(hilux.angle)*hilux.speed*dt;
-  hilux.x=Math.max(15,Math.min(985,hilux.x));
-  hilux.y=Math.max(15,Math.min(685,hilux.y));
-  player.x=hilux.x;player.y=hilux.y;
- }else{
-  let speed=running?3.5:2,dx=0,dy=0;
-  if(keys.up)dy--;if(keys.down)dy++;
-  if(keys.left)dx--;if(keys.right)dx++;
-  if(dx||dy){
-   let l=Math.hypot(dx,dy);
-   player.x+=dx/l*speed*dt;
-   player.y+=dy/l*speed*dt;
-  }
-  player.x=Math.max(15,Math.min(985,player.x));
-  player.y=Math.max(15,Math.min(685,player.y));
- }
- people.forEach(p=>{
-  p.x+=p.dx*dt;p.y+=p.dy*dt;
-  if(p.x<15||p.x>985)p.dx*=-1;
-  if(p.y<15||p.y>685)p.dy*=-1;
- });
- cars.forEach(c=>{
-  c.x+=(c.lane===0?c.speed:-c.speed)*dt;
-  if(c.x>1050)c.x=-50;
-  if(c.x< -50)c.x=1050;
- });
+ carMode=!carMode;
+ showMessage(carMode?'أنت الآن تقود السيارة':'أنت تمشي في المدينة');
 }
-function frame(t){
- let dt=Math.min((t-last)/16.67,2)||1;last=t;update(dt);
- cam.x=player.x-W/2;cam.y=player.y-H/2;
- ctx.clearRect(0,0,W,H);
- ctx.save();ctx.translate(-cam.x,-cam.y);
- drawCity();cars.forEach(drawCar);people.forEach(drawPerson);
- if(driving)drawHilux();else drawPlayer();
- ctx.restore();
- requestAnimationFrame(frame);
+function enterBuilding(){
+ if(inside)return;
+ inside=true;
+ document.getElementById('inside').style.display='block';
+ document.getElementById('controls').style.display='none';
+ showMessage('أنت داخل أحد البيوت');
 }
-requestAnimationFrame(frame);
-
-function bindButton(id,key){
- const el=document.getElementById(id);
- el.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true});
- ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false));
-}
-bindButton("up","up");bindButton("down","down");bindButton("left","left");bindButton("right","right");
-bindButton("carup","carup");bindButton("cardown","cardown");bindButton("carleft","carleft");bindButton("carright","carright");
-
-document.getElementById("run").addEventListener("pointerdown",e=>{e.preventDefault();running=true});
-["pointerup","pointercancel","pointerleave"].forEach(ev=>document.getElementById("run").addEventListener(ev,()=>running=false));
-
-document.getElementById("drive").onclick=()=>{
- if(!driving){
-  if(Math.hypot(player.x-hilux.x,player.y-hilux.y)<75){
-   driving=true;
-   document.getElementById("controls").style.display="none";
-   document.getElementById("run").style.display="none";
-   document.getElementById("carcontrols").style.display="grid";
-   document.getElementById("drive").textContent="🚶 النزول من السيارة";
-   document.getElementById("status").textContent="أنت تقود Hilux 2010";
-  }else document.getElementById("status").textContent="اقترب من سيارة Hilux أولاً";
- }else{
-  driving=false;player.x=hilux.x+38;player.y=hilux.y+25;
-  document.getElementById("controls").style.display="grid";
-  document.getElementById("run").style.display="block";
-  document.getElementById("carcontrols").style.display="none";
-  document.getElementById("drive").textContent="🚙 قيادة Hilux";
-  document.getElementById("status").textContent="استكشاف المدينة";
- }
-};
-
-document.getElementById("enterbuilding").onclick=()=>{
- if(driving){document.getElementById("status").textContent="انزل من السيارة أولاً";return}
- let nearest=null,distance=Infinity;
- buildings.forEach(b=>{
-  let d=Math.hypot(player.x-b.doorX,player.y-b.doorY);
-  if(d<distance){distance=d;nearest=b}
- });
- if(nearest&&distance<65){
-  inside=true;
-  document.getElementById("insideTitle").textContent=nearest.name;
-  document.getElementById("inside").style.display="flex";
-  document.getElementById("controls").style.display="none";
-  document.getElementById("run").style.display="none";
-  document.getElementById("drive").style.display="none";
-  document.getElementById("enterbuilding").style.display="none";
- }else{
-  document.getElementById("status").textContent="اقترب من باب منزل أو محل";
- }
-};
-document.getElementById("exitbuilding").onclick=()=>{
+function leaveBuilding(){
  inside=false;
- document.getElementById("inside").style.display="none";
- document.getElementById("controls").style.display="grid";
- document.getElementById("run").style.display="block";
- document.getElementById("drive").style.display="block";
- document.getElementById("enterbuilding").style.display="block";
- document.getElementById("status").textContent="عدت إلى شوارع كوباني";
-};
+ roomName='';
+ document.getElementById('inside').style.display='none';
+ document.getElementById('controls').style.display='flex';
+ showMessage('عدت إلى الشارع');
+}
+function room(name,emoji){
+ roomName=name;
+ document.getElementById('insideTitle').textContent=emoji+' '+name;
+ showMessage('أنت الآن في '+name);
+}
+function leaveRoom(){
+ document.getElementById('insideTitle').textContent='داخل البيت';
+ roomName='';
+}
+document.querySelectorAll('[data-key]').forEach(b=>{
+ let k=b.dataset.key;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>
+  b.addEventListener(ev,()=>keys[k]=false));
+});
+addEventListener('keydown',e=>{
+ let k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
+ if(k)keys[k]=true;
+});
+addEventListener('keyup',e=>{
+ let k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
+ if(k)keys[k]=false;
+});
 
-addEventListener("keydown",e=>{
- if(e.key==="ArrowUp")keys.up=true;
- if(e.key==="ArrowDown")keys.down=true;
- if(e.key==="ArrowLeft")keys.left=true;
- if(e.key==="ArrowRight")keys.right=true;
-});
-addEventListener("keyup",e=>{
- if(e.key==="ArrowUp")keys.up=false;
- if(e.key==="ArrowDown")keys.down=false;
- if(e.key==="ArrowLeft")keys.left=false;
- if(e.key==="ArrowRight")keys.right=false;
-});
-document.getElementById("startbutton").onclick=()=>{
- document.getElementById("start").style.display="none";
-};
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+}
+function road(x,y,w,h){
+ rect(x,y,w,h,'#55585a');
+ ctx.strokeStyle='#e7d99b';ctx.lineWidth=3;ctx.setLineDash([18,16]);
+ ctx.beginPath();
+ if(w>h){ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2)}
+ else{ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h)}
+ ctx.stroke();ctx.setLineDash([]);
+}
+function building(x,y,w,h,color){
+ rect(x+5,y+7,w,h,'#66705e');
+ rect(x,y,w,h,color);
+ rect(x+8,y+8,w-16,9,'#bca98b');
+ rect(x+w/2-9,y+h-25,18,25,'#62432c');
+ rect(x+12,y+25,20,20,'#9cc8d4');
+ rect(x+w-32,y+25,20,20,'#9cc8d4');
+}
+function tree(x,y){
+ ctx.fillStyle='#755437';ctx.fillRect(x-4,y,8,18);
+ ctx.fillStyle='#427b43';ctx.beginPath();ctx.arc(x,y-5,15,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#639456';ctx.beginPath();ctx.arc(x-8,y-11,9,0,Math.PI*2);ctx.fill();
+}
+function drawCar(x,y,color){
+ rect(x-19,y-11,38,22,color);
+ rect(x-11,y-9,22,18,'#8fbacb');
+ ctx.fillStyle='#202020';
+ ctx.fillRect(x-14,y-14,9,5);ctx.fillRect(x+7,y-14,9,5);
+ ctx.fillRect(x-14,y+9,9,5);ctx.fillRect(x+7,y+9,9,5);
+}
+function drawPerson(x,y,color){
+ ctx.fillStyle='#d5a77e';ctx.beginPath();ctx.arc(x,y-12,6,0,7);ctx.fill();
+ rect(x-6,y-6,12,17,color);
+ rect(x-7,y+10,5,9,'#343c49');rect(x+2,y+10,5,9,'#343c49');
+}
+function drawRoundabout(cx,cy){
+ ctx.fillStyle='#a5b88a';ctx.beginPath();ctx.arc(cx,cy,57,0,7);ctx.fill();
+ ctx.strokeStyle='#55585a';ctx.lineWidth=13;ctx.beginPath();ctx.arc(cx,cy,65,0,7);ctx.stroke();
+ ctx.fillStyle='#477f48';ctx.beginPath();ctx.arc(cx,cy,28,0,7);ctx.fill();
+ tree(cx,cy-5);
+ ctx.fillStyle='white';ctx.font='bold 10px Arial';ctx.textAlign='center';
+ ctx.fillText('آرين ميركان',cx,cy+43);
+}
+function drawWorld(){
+ let vw=innerWidth,vh=innerHeight;
+ rect(0,0,vw,vh,'#a8bd91');
+ // شبكة طرق تخطيطية
+ road(0,vh*.42,vw,vh*.18);
+ road(vw*.42,0,vw*.16,vh);
+ // شارع 48 وجزيرته الوسطية
+ rect(0,vh*.49,vw,vh*.035,'#b5b79b');
+ // مبانٍ محيطة
+ building(25,35,100,75,'#c7ad87');
+ building(155,35,110,75,'#d1bd9b');
+ building(vw-140,35,110,75,'#c5a986');
+ building(25,vh-145,110,95,'#d0b38b');
+ building(vw-145,vh-145,115,95,'#c7a77e');
+ building(vw*.68,vh*.16,100,75,'#d2bd98');
+ building(vw*.16,vh*.68,100,75,'#c8ad88');
+ // أشجار عادية
+ [[vw*.12,vh*.3],[vw*.26,vh*.3],[vw*.8,vh*.3],[vw*.9,vh*.7],
+ [vw*.1,vh*.75],[vw*.75,vh*.8],[vw*.34,vh*.18]].forEach(p=>tree(...p));
+ // دوار آرين ميركان التخطيطي
+ drawRoundabout(vw*.5,vh*.51);
+ // حركة سيارات مدنية
+ drawCar((worldTime*1.1)%(vw+80)-40,vh*.455,'#d8dce0');
+ drawCar(vw-((worldTime*.7)%(vw+80)),vh*.59,'#a84e3e');
+ drawCar(vw*.44,vh*.15+(worldTime*.5)%(vh*.6),'#d0c7a4');
+ // أشخاص
+ drawPerson(vw*.22,vh*.38,'#354d70');
+ drawPerson(vw*.77,vh*.65,'#80513b');
+ drawPerson(vw*.3,vh*.73,'#654c78');
+ // Hilux
+ drawCar(car.x,car.y,'#b8b8b8');
+ // اللاعب
+ if(!carMode)drawPerson(player.x,player.y,'#243b65');
+ else drawPerson(car.x,car.y,'#243b65');
+ ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.textAlign='center';
+ ctx.fillText('شارع 48',vw*.2,vh*.485);
+}
+function update(){
+ if(!started||inside)return;
+ let speed=player.speed;
+ let target=carMode?car:player;
+ if(keys.up)target.y-=speed;
+ if(keys.down)target.y+=speed;
+ if(keys.left)target.x-=speed;
+ if(keys.right)target.x+=speed;
+ target.x=Math.max(15,Math.min(innerWidth-15,target.x));
+ target.y=Math.max(20,Math.min(innerHeight-20,target.y));
+}
+function loop(){
+ ctx.clearRect(0,0,innerWidth,innerHeight);
+ worldTime++;
+ if(started){update();drawWorld()}
+ requestAnimationFrame(loop);
+}
+loop();
 </script>
 </body>
 </html>
