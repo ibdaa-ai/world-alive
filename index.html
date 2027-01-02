@@ -4,33 +4,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V67</title>
+<title>WORLD ALIVE - KOBANI V68</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101b2c;color:white;font-family:Arial;overflow:hidden}
-header{height:45px;background:#172b46;display:flex;align-items:center;justify-content:space-around;font-weight:bold;font-size:14px}
-#game{display:block;width:100%;height:calc(100dvh - 185px);background:#b8b59b;touch-action:none}
+header{height:44px;background:#172b46;display:flex;align-items:center;justify-content:space-around;font-size:14px;font-weight:bold}
+canvas{display:block;width:100%;height:calc(100dvh - 180px);background:#b8b59b;touch-action:none}
 #panel{height:58px;background:#172b46;padding:7px;text-align:center;font-size:14px}
-#buttons{height:75px;display:flex;justify-content:space-around;align-items:center;gap:3px;padding:4px}
+#buttons{height:70px;display:flex;justify-content:space-around;align-items:center;gap:3px;padding:4px}
 button{border:0;border-radius:10px;padding:10px 7px;background:#315d88;color:white;font-weight:bold;font-size:13px}
-button:active{background:#e5a83b;color:#111}
 #controls{height:52px;display:flex;justify-content:center;gap:15px}
 #controls button{width:52px;height:48px;font-size:21px;padding:0}
 #talk{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#172b46;border:2px solid #e5b34d;border-radius:15px;padding:18px;width:85%;max-width:350px;text-align:center;display:none;z-index:5}
-#talk button{margin-top:12px}
 </style>
 </head>
 <body>
 <header>
 <span>WORLD ALIVE</span>
-<span>KOBANI V67</span>
+<span>KOBANI V68</span>
 <span id="money">الرصيد: 500</span>
 </header>
 <canvas id="game"></canvas>
-<div id="panel">أهلاً بك في كوباني — استكشف المدينة والسوق</div>
+<div id="panel">أهلاً بك في كوباني — استكشف المدينة</div>
 <div id="buttons">
-<button onclick="enterMarket()">🛒 السوق</button>
-<button onclick="enterHome()">🏠 البيت</button>
+<button onclick="market()">🛒 السوق</button>
+<button onclick="home()">🏠 البيت</button>
 <button onclick="talk()">💬 تحدث</button>
 <button onclick="buy()">🧺 شراء</button>
 <button onclick="drive()">🚙 السيارة</button>
@@ -49,14 +47,7 @@ button:active{background:#e5a83b;color:#111}
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-let W=0,H=0;
-function resize(){
- W=canvas.width=innerWidth*devicePixelRatio;
- H=canvas.height=(innerHeight-185)*devicePixelRatio;
- draw();
-}
-addEventListener("resize",resize);
-
+let W,H,dpr;
 let scene="street",carMode=false,money=500;
 let player={x:0,y:0};
 let people=[
@@ -70,77 +61,75 @@ let cars=[
 {x:240,y:-100,v:-1,c:"#b84e40"}
 ];
 let customers=[
-{x:-90,y:20},{x:90,y:65},{x:20,y:-60}
+{x:-90,y:20,v:.5},
+{x:90,y:65,v:-.4},
+{x:20,y:-60,v:.35}
 ];
 let doorOpen=false,windowOpen=false;
-
-function rect(x,y,w,h,color){
- ctx.fillStyle=color;
- ctx.fillRect(x,y,w,h);
+function resize(){
+ dpr=Math.min(devicePixelRatio||1,2);
+ W=canvas.clientWidth;H=canvas.clientHeight;
+ canvas.width=W*dpr;canvas.height=H*dpr;
+ draw();
 }
-function circle(x,y,r,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.arc(x,y,r,0,Math.PI*2);
- ctx.fill();
+addEventListener("resize",resize);
+function rect(x,y,w,h,c){
+ ctx.fillStyle=c;ctx.fillRect(x,y,w,h);
 }
-function text(t,x,y,size=14,color="#222"){
- ctx.fillStyle=color;
- ctx.font=`bold ${size}px Arial`;
- ctx.textAlign="center";
- ctx.fillText(t,x,y);
+function circle(x,y,r,c){
+ ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
 }
-function person(x,y,color){
+function txt(t,x,y,size=14,c="#222"){
+ ctx.fillStyle=c;ctx.font="bold "+size+"px Arial";
+ ctx.textAlign="center";ctx.fillText(t,x,y);
+}
+function person(x,y,c){
  circle(x,y-10,7,"#d9ad83");
- rect(x-6,y-3,12,18,color);
+ rect(x-6,y-3,12,18,c);
  rect(x-5,y+14,4,9,"#333");
  rect(x+2,y+14,4,9,"#333");
 }
-function car(x,y,color){
- rect(x-24,y-12,48,24,color);
+function car(x,y,c){
+ rect(x-24,y-12,48,24,c);
  rect(x-12,y-10,23,20,"#9cc5d5");
  circle(x-14,y+12,6,"#222");
  circle(x+15,y+12,6,"#222");
 }
-function building(x,y,label,color){
- rect(x-55,y-40,110,80,color);
+function building(x,y,label,c){
+ rect(x-55,y-40,110,80,c);
  rect(x-13,y+3,26,37,"#684b38");
  rect(x-43,y-25,20,20,"#a8d1d9");
  rect(x+23,y-25,20,20,"#a8d1d9");
  rect(x-60,y-48,120,10,"#79513c");
- text(label,x,y-54,13);
+ txt(label,x,y-54,13);
 }
-function drawStreet(){
+function startDraw(){
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.setTransform(dpr,0,0,dpr,W/2,H/2);
+}
+function street(){
  rect(-W,-H,W*2,H*2,"#b8b59b");
  rect(-W/2,-65,W,130,"#55585a");
  rect(-65,-H/2,130,H,"#55585a");
  rect(-W/2,-4,W,8,"#e8dfb0");
  rect(-4,-H/2,8,H,"#e8dfb0");
-
- // دوار آرين ميركان - رسم تخطيطي
  circle(0,0,78,"#777a70");
  circle(0,0,57,"#6e9a61");
  circle(0,0,36,"#b9b8a5");
  circle(0,0,11,"#eee2cb");
- text("دوار آرين ميركان",0,-90,14);
-
- // شارع 48
- text("شارع 48",145,-78,14,"#fff");
-
+ txt("دوار آرين ميركان",0,-90,14);
+ txt("شارع 48",145,-78,14,"white");
  building(-180,-170,"منازل","#c6a37e");
  building(180,-175,"مبنى سكني","#c2ad91");
  building(-180,180,"منزل","#b89c7c");
  building(185,175,"محلات السوق","#d2b88b");
-
- // أشجار عادية
  for(let x=-270;x<=270;x+=90){
   circle(x,-250,17,"#477c4e");
   circle(x,250,17,"#477c4e");
  }
-
  people.forEach(p=>person(p.x,p.y,p.c));
  cars.forEach(c=>car(c.x,c.y,c.c));
-
  if(carMode)car(player.x,player.y,"#d5a52f");
  else person(player.x,player.y,"#284f9b");
 }
@@ -151,84 +140,75 @@ function drawMarket(){
  building(0,-100,"خضار وفواكه","#c5a36d");
  building(150,-100,"ملابس","#b88d9b");
  building(-150,120,"أدوات منزلية","#b5a27c");
-
  customers.forEach((p,i)=>{
   person(p.x,p.y,["#3b7190","#9b5b79","#548052"][i]);
  });
  person(0,20,"#d4a15b");
- text("البائع",0,5,13);
- text("سوق كوباني",0,-190,20);
- if(!carMode)person(player.x,player.y,"#284f9b");
+ txt("البائع",0,5,13);
+ txt("سوق كوباني",0,-190,20);
+ person(player.x,player.y,"#284f9b");
 }
 function drawHome(){
  rect(-W,-H,W*2,H*2,"#bca98d");
  rect(-190,-130,380,260,"#d7c6a9");
  rect(-5,-130,5,260,"#826c54");
  rect(-190,-5,380,5,"#826c54");
- text("الصالون",-95,-95,16);
- text("المطبخ",95,-95,16);
- text("غرفة النوم",-95,35,16);
- text("غرفة الجلوس",95,35,16);
+ txt("الصالون",-95,-95,16);
+ txt("المطبخ",95,-95,16);
+ txt("غرفة النوم",-95,35,16);
+ txt("غرفة الجلوس",95,35,16);
  rect(-155,-65,90,35,"#795b49");
  rect(45,-65,90,35,"#879c9c");
  rect(-150,70,80,40,"#9c795d");
  rect(45,70,90,40,"#795b70");
  circle(player.x,player.y,9,"#d9ad83");
- text("أنت",player.x,player.y-15,12);
- text("الباب: "+(doorOpen?"مفتوح":"مغلق"),0,190,14);
- text("النافذة: "+(windowOpen?"مفتوحة":"مغلقة"),0,210,14);
+ txt("أنت",player.x,player.y-15,12);
+ txt("الباب: "+(doorOpen?"مفتوح":"مغلق"),0,190,14);
+ txt("النافذة: "+(windowOpen?"مفتوحة":"مغلقة"),0,210,14);
 }
 function draw(){
- if(!ctx)return;
- ctx.setTransform(1,0,0,1,0,0);
- ctx.clearRect(0,0,W,H);
- ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,W/2,H/2);
- if(scene==="street")drawStreet();
+ if(!ctx||!W)return;
+ startDraw();
+ if(scene==="street")street();
  if(scene==="market")drawMarket();
  if(scene==="home")drawHome();
 }
 function move(dx,dy){
- player.x+=dx*13;
- player.y+=dy*13;
- player.x=Math.max(-W/(2*devicePixelRatio)+35,
- Math.min(W/(2*devicePixelRatio)-35,player.x));
- player.y=Math.max(-H/(2*devicePixelRatio)+35,
- Math.min(H/(2*devicePixelRatio)-35,player.y));
+ player.x+=dx*13;player.y+=dy*13;
+ player.x=Math.max(-W/2+35,Math.min(W/2-35,player.x));
+ player.y=Math.max(-H/2+35,Math.min(H/2-35,player.y));
  draw();
 }
-function enterMarket(){
+function market(){
  if(scene==="market"){
-  scene="street";
-  player.x=170;player.y=170;
-  document.getElementById("panel").textContent="خرجت إلى شارع كوباني";
+  scene="street";player.x=170;player.y=170;
+  panel("خرجت إلى شارع كوباني");
  }else{
-  scene="market";
-  player.x=0;player.y=120;
-  document.getElementById("panel").textContent="داخل سوق كوباني — اقترب من البائع";
+  scene="market";player.x=0;player.y=120;
+  panel("داخل سوق كوباني — اقترب من البائع");
  }
  draw();
 }
-function enterHome(){
+function home(){
  if(scene==="home"){
-  scene="street";
-  player.x=-170;player.y=170;
-  document.getElementById("panel").textContent="عدت إلى الشارع";
+  scene="street";player.x=-170;player.y=170;
+  panel("عدت إلى الشارع");
  }else{
-  scene="home";
-  player.x=-90;player.y=-40;
-  document.getElementById("panel").textContent="داخل المنزل — استكشف الغرف";
+  scene="home";player.x=-90;player.y=-40;
+  panel("داخل المنزل — استكشف الغرف");
  }
  draw();
 }
 function drive(){
  if(scene!=="street"){
-  document.getElementById("panel").textContent="السيارة متاحة في الشارع فقط";
-  return;
+  panel("السيارة متاحة في الشارع فقط");return;
  }
  carMode=!carMode;
- document.getElementById("panel").textContent=
- carMode?"أنت تقود السيارة — استخدم الأسهم":"أنت تمشي في الشارع";
+ panel(carMode?"أنت تقود السيارة — استخدم الأسهم":"أنت تمشي في الشارع");
  draw();
+}
+function panel(s){
+ document.getElementById("panel").textContent=s;
 }
 function showTalk(title,message){
  document.getElementById("talkTitle").textContent=title;
@@ -237,7 +217,7 @@ function showTalk(title,message){
 }
 function talk(){
  if(scene==="market"){
-  showTalk("البائع","أهلاً وسهلاً! تفضل، لدينا خضار وفواكه ومواد غذائية.");
+  showTalk("البائع","أهلاً وسهلاً! لدينا خضار وفواكه ومواد غذائية.");
  }else if(scene==="home"){
   showTalk("أهل البيت","أهلاً بك في بيتنا في كوباني. كيف حالك اليوم؟");
  }else{
@@ -249,13 +229,12 @@ function closeTalk(){
 }
 function buy(){
  if(scene!=="market"){
-  document.getElementById("panel").textContent="اذهب إلى السوق أولاً لتجربة الشراء";
-  return;
+  panel("اذهب إلى السوق أولاً لتجربة الشراء");return;
  }
  if(money>=20){
   money-=20;
   document.getElementById("money").textContent="الرصيد: "+money;
-  showTalk("تمت عملية الشراء","اشتريت سلة أغراض تجريبية بقيمة 20. هذا رصيد داخل اللعبة فقط.");
+  showTalk("تمت عملية الشراء","اشتريت سلة أغراض تجريبية بقيمة 20. الرصيد افتراضي داخل اللعبة.");
  }else{
   showTalk("الرصيد","رصيدك التجريبي لا يكفي للشراء.");
  }
@@ -264,14 +243,14 @@ function animate(){
  if(scene==="street"){
   cars.forEach(c=>{
    c.x+=c.v;
-   if(c.x>W/(2*devicePixelRatio)+60)c.x=-W/(2*devicePixelRatio)-60;
-   if(c.x< -W/(2*devicePixelRatio)-60)c.x=W/(2*devicePixelRatio)+60;
+   if(c.x>W/2+60)c.x=-W/2-60;
+   if(c.x< -W/2-60)c.x=W/2+60;
   });
  }
  if(scene==="market"){
   customers.forEach((p,i)=>{
-   p.x+=Math.sin(Date.now()/900+i)*0.45;
-   p.y+=Math.cos(Date.now()/1100+i)*0.35;
+   p.x+=p.v;
+   if(p.x>140||p.x< -140)p.v*=-1;
   });
  }
  draw();
