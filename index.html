@@ -1,33 +1,30 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V45</title>
+<title>WORLD ALIVE - KOBANI V46</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bb8d0;font-family:Arial;touch-action:none}
-canvas{display:block;width:100%;height:100%}
-#menu{position:fixed;inset:0;background:linear-gradient(#142b48,#263e5a);color:white;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
-h1{font-size:24px}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(400px,100%);margin:18px 0}
-.choices button,#start{border:1px solid #9db8d0;border-radius:12px;padding:15px 8px;background:#304e70;color:white;font-size:16px}
-.choices button.selected{background:#167c78;border:2px solid white}
-#start{background:#138b71;width:min(400px,100%);font-weight:bold}
-#hud{position:fixed;top:10px;left:10px;right:10px;display:none;justify-content:space-between;color:white;pointer-events:none}
-#info{background:#142b48cc;padding:9px;border-radius:10px}
-#lang{pointer-events:auto;padding:8px;background:#142b48;color:white;border:0;border-radius:8px}
-#controls{position:fixed;bottom:15px;left:15px;right:15px;display:none;justify-content:space-between;align-items:end;pointer-events:none}
-.pad{display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:55px 55px 55px;gap:3px;pointer-events:auto}
-.ctrl{border:1px solid white;border-radius:13px;background:#173653dd;color:white;font-size:24px;touch-action:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc6df;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block}
+#menu{position:fixed;inset:0;z-index:5;background:linear-gradient(#142b48,#263e5a);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px}
+h1{font-size:23px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(400px,100%);margin:18px 0}
+button,select{font-family:Arial}.choices button,#start{padding:15px 7px;border-radius:12px;border:1px solid #aac2d4;background:#304e70;color:white;font-size:16px}
+.choices button.selected{background:#167c78;border:2px solid white}#start{width:min(400px,100%);background:#138b71;font-weight:bold}
+#hud{position:fixed;z-index:2;top:10px;left:10px;right:10px;display:none;justify-content:space-between;align-items:start;pointer-events:none;color:white;text-shadow:1px 2px 3px #000}
+#info{background:#142b48cc;padding:9px 12px;border-radius:10px;font-size:13px}#lang{pointer-events:auto;background:#142b48;color:white;border:0;border-radius:8px;padding:8px}
+#controls{position:fixed;z-index:3;bottom:15px;left:15px;right:15px;display:none;justify-content:space-between;align-items:end;pointer-events:none}
+.pad{display:grid;grid-template-columns:56px 56px 56px;grid-template-rows:56px 56px 56px;gap:3px;pointer-events:auto}
+.ctrl{border:1px solid #ffffff99;border-radius:13px;background:#173653dd;color:white;font-size:24px;touch-action:none}
 .up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
-#run{pointer-events:auto;background:#137d69;color:white;border:2px solid white;border-radius:50%;width:75px;height:75px;font-size:16px;touch-action:none}
+#run{pointer-events:auto;width:76px;height:76px;border-radius:50%;background:#137d69;color:white;border:2px solid white;font-size:16px;touch-action:none}
+#status{position:fixed;z-index:4;bottom:125px;left:10px;right:10px;text-align:center;color:white;text-shadow:1px 1px 3px #000;font-size:12px;pointer-events:none}
+#error{display:none;position:fixed;inset:0;z-index:10;background:#172d45;color:white;padding:25px;text-align:center;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
 <div id="menu">
-<h1>🌍 WORLD ALIVE – KOBANI V45</h1>
+<h1>🌍 WORLD ALIVE – KOBANI V46</h1>
 <p>كوباني | شارع 48 | دوار آرين ميركان</p>
 <p>اختر شخصيتك</p>
 <div class="choices">
@@ -37,13 +34,12 @@ h1{font-size:24px}
 <button data-person="kurdish">👩 زي كردي تقليدي</button>
 </div>
 <button id="start">ابدأ اللعبة</button>
+<p style="font-size:12px">استكشاف المدينة والحياة اليومية</p>
 </div>
 <div id="hud">
 <div id="info">🌍 كوباني – شارع 48<br>استكشاف المدينة</div>
 <select id="lang">
-<option value="ar">العربية</option>
-<option value="ku">Kurdî</option>
-<option value="en">English</option>
+<option value="ar">العربية</option><option value="ku">Kurdî</option><option value="en">English</option>
 </select>
 </div>
 <div id="controls">
@@ -55,230 +51,206 @@ h1{font-size:24px}
 </div>
 <button id="run">ركض</button>
 </div>
-<canvas id="game"></canvas>
-<script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-let W=0,H=0;
-function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
-addEventListener("resize",resize);resize();
+<div id="status">استخدم الأسهم للتحرك والركض لاستكشاف المدينة</div>
+<div id="error">تعذر تحميل محرك اللعبة ثلاثي الأبعاد.<br>تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-let chosen="ypj",started=false;
-document.querySelectorAll(".choices button").forEach(b=>{
- b.onclick=()=>{
-  document.querySelectorAll(".choices button").forEach(x=>x.classList.remove("selected"));
-  b.classList.add("selected");chosen=b.dataset.person;
- };
-});
-document.getElementById("start").onclick=()=>{
- document.getElementById("menu").style.display="none";
- document.getElementById("hud").style.display="flex";
- document.getElementById("controls").style.display="flex";
- started=true;
-};
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fc6df);
+scene.fog = new THREE.Fog(0x9fc6df, 100, 360);
+const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, 0.1, 700);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
 
-const world={w:2400,h:1800};
-const player={x:1200,y:1050};
-let keys={up:false,down:false,left:false,right:false,run:false};
+scene.add(new THREE.HemisphereLight(0xffffff,0x68745c,2));
+const sun = new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-80,120,70); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
 
-document.querySelectorAll("[data-dir]").forEach(b=>{
- const d=b.dataset.dir;
- b.addEventListener("pointerdown",e=>{e.preventDefault();keys[d]=true;b.setPointerCapture(e.pointerId)});
- b.addEventListener("pointerup",()=>keys[d]=false);
- b.addEventListener("pointercancel",()=>keys[d]=false);
- b.addEventListener("lostpointercapture",()=>keys[d]=false);
-});
-const run=document.getElementById("run");
-run.addEventListener("pointerdown",e=>{e.preventDefault();keys.run=true;run.setPointerCapture(e.pointerId)});
-run.addEventListener("pointerup",()=>keys.run=false);
-run.addEventListener("pointercancel",()=>keys.run=false);
-run.addEventListener("lostpointercapture",()=>keys.run=false);
+const mat = c => new THREE.MeshStandardMaterial({color:c,roughness:.9});
+function box(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function cyl(rt,rb,h,x,y,z,m,n=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
 
-addEventListener("keydown",e=>{
- if(e.key==="ArrowUp"||e.key==="w")keys.up=true;
- if(e.key==="ArrowDown"||e.key==="s")keys.down=true;
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
- if(e.key==="Shift")keys.run=true;
-});
-addEventListener("keyup",e=>{
- if(e.key==="ArrowUp"||e.key==="w")keys.up=false;
- if(e.key==="ArrowDown"||e.key==="s")keys.down=false;
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
- if(e.key==="Shift")keys.run=false;
-});
+box(600,1,600,0,-.6,0,mat(0xb7b49d));
+// شارع 48 باتجاهين وجزيرة وسطية
+box(600,.12,24,0,.05,0,mat(0x45494c));
+box(600,.05,.3,0,.14,0,mat(0xe7dfbd));
+for(let x=-290;x<300;x+=13){box(6,.05,.22,x,.15,-5,mat(0xe7dfbd));box(6,.05,.22,x,.15,5,mat(0xe7dfbd))}
+box(600,.16,2,0,.1,15,mat(0xaaa98f));
+for(let x=-290;x<300;x+=18)cyl(.45,.45,1,x,.8,15,mat(0x527b4c),8);
+// شارع عمودي
+box(24,.13,600,0,.08,0,mat(0x45494c));
+box(.3,.05,600,0,.17,0,mat(0xe7dfbd));
+for(let z=-290;z<300;z+=13){box(.22,.05,6,-5,.17,z,mat(0xe7dfbd));box(.22,.05,6,5,.17,z,mat(0xe7dfbd))}
+// دوار آرين ميركان: نموذج تقريبي وليس مسحاً مطابقاً للموقع
+cyl(15,15,.3,0,.25,0,mat(0x45494c),64);
+cyl(10,10,.45,0,.45,0,mat(0xa6aa91),64);
+cyl(6,6,.5,0,.65,0,mat(0x638653),48);
+cyl(1.5,1.5,1.4,0,1.4,0,mat(0xc5b99c),32);
 
-const buildings=[];
-for(let y=100;y<world.h-100;y+=220){
- for(let x=90;x<world.w-100;x+=250){
-  if(x>650&&x<1750&&y>750&&y<1300)continue;
-  if(x>1050&&x<1450&&y>250&&y<700)continue;
-  buildings.push({x:x+Math.random()*35,y:y+Math.random()*35,w:125+Math.random()*55,h:100+Math.random()*45});
+// مبانٍ محلية بسيطة
+const buildingColors=[0xbba58c,0xc8b69e,0xa99a85,0xd0c2aa,0x9f927e];
+function building(x,z,w,d){
+ const h=5+Math.random()*4.5, wall=mat(buildingColors[Math.floor(Math.random()*buildingColors.length)]);
+ box(w,h,d,x,h/2,z,wall);box(w+.2,.35,d+.2,x,h+.12,z,mat(0x776b5b));
+ for(let wx=x-w/2+2;wx<x+w/2-1;wx+=3.5){
+  for(let wy=2;wy<h-1;wy+=2.6)box(1.1,1.1,.12,wx,wy,z+d/2+.07,mat(0x526d7c));
  }
+ box(1.3,2.4,.15,x,1.2,z+d/2+.14,mat(0x65513f));
 }
-const trees=[];
-for(let i=0;i<100;i++)trees.push({x:40+Math.random()*2300,y:40+Math.random()*1700,r:10+Math.random()*7});
-const people=[];
-for(let i=0;i<22;i++)people.push({x:200+Math.random()*2000,y:200+Math.random()*1400,phase:Math.random()*6});
+for(let x=-270;x<=270;x+=28){
+ for(const z of [-55,-85,55,85])if(Math.abs(x)>35)building(x+Math.random()*4,z+Math.random()*5,17,17);
+}
+for(let z=-250;z<=250;z+=30){
+ for(const x of [-55,-85,55,85])if(Math.abs(z)>35)building(x+Math.random()*4,z+Math.random()*5,17,18);
+}
+
+// أشجار ظل عادية، دون نخيل
+function tree(x,z){
+ cyl(.35,.5,3,x,1.5,z,mat(0x725039),8);
+ const crown=cyl(.2,2,4,x,4.5,z,mat(0x527b4c),9);crown.rotation.x=.08;
+}
+for(let x=-270;x<=270;x+=35)for(const z of [-35,35])tree(x,z);
+for(let z=-250;z<=250;z+=35)for(const x of [-35,35])tree(x,z);
+
+// شخصية اللاعب
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0xd5a47f), bodyMat=mat(0x405b48), pantsMat=mat(0x303b42);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),skin);head.position.y=2.35;player.add(head);
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.48,.55,1.25,12),bodyMat);body.position.y=1.45;player.add(body);
+const legL=new THREE.Mesh(new THREE.BoxGeometry(.32,.9,.35),pantsMat);legL.position.set(-.23,.45,0);player.add(legL);
+const legR=new THREE.Mesh(new THREE.BoxGeometry(.32,.9,.35),pantsMat);legR.position.set(.23,.45,0);player.add(legR);
+player.position.set(0,0,32);
+function setCharacter(type){
+ const colors={ypj:0x405b48,ypg:0x526044,civilian:0x426b86,kurdish:0x984d43};
+ body.material=mat(colors[type]||colors.ypj);
+}
+
+// سيارات تتحرك على شارع 48
 const cars=[];
-for(let i=0;i<12;i++)cars.push({x:Math.random()*2400,y:900+(Math.random()-.5)*95,v:(Math.random()>.5?1:-1)*(.7+Math.random()),color:["#e5e5e5","#263b4b","#b5a58b","#b7bdc2","#a33d32"][i%5]});
-
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-
-function drawWorld(camX,camY){
- ctx.save();
- ctx.translate(-camX,-camY);
- rect(0,0,world.w,world.h,"#b7b49d");
-
- // شارع 48 باتجاهين
- rect(0,850,world.w,210,"#55585a");
- rect(0,950,world.w,8,"#e8dfb4");
- for(let x=0;x<world.w;x+=100){
-  rect(x,895,48,5,"#eee3bb");
-  rect(x,1010,48,5,"#eee3bb");
- }
-
- // شارع عمودي
- rect(1090,0,210,world.h,"#55585a");
- rect(1190,0,8,world.h,"#e8dfb4");
- for(let y=0;y<world.h;y+=100){
-  rect(1135,y,5,45,"#eee3bb");
-  rect(1250,y,5,45,"#eee3bb");
- }
-
- // الجزيرة الوسطية
- rect(0,935,world.w,28,"#b4b69c");
- for(let x=35;x<world.w;x+=115)circle(x,949,7,"#507a4c");
-
- // دوار آرين ميركان - تمثيل تقريبي
- circle(1195,955,105,"#55585a");
- circle(1195,955,77,"#b4b69c");
- circle(1195,955,52,"#668b57");
- circle(1195,955,22,"#d4c7a2");
- rect(1140,1080,110,30,"#e7e1d0");
- ctx.fillStyle="#263b32";
- ctx.font="bold 18px Arial";
- ctx.textAlign="center";
- ctx.fillText("دوار آرين ميركان",1195,1128);
- ctx.fillText("شارع 48",1450,925);
-
- // المباني
- buildings.forEach(b=>{
-  rect(b.x,b.y,b.w,b.h,"#a58f78");
-  rect(b.x+7,b.y+7,b.w-14,b.h-14,"#c4b39b");
-  rect(b.x+15,b.y+20,22,25,"#55758a");
-  rect(b.x+b.w-42,b.y+20,22,25,"#55758a");
-  rect(b.x+b.w/2-13,b.y+b.h-35,26,35,"#655344");
-  rect(b.x+10,b.y+b.h-9,b.w-20,5,"#8b7967");
- });
-
- // الأشجار
- trees.forEach(t=>{
-  circle(t.x,t.y+5,t.r,"#75543c");
-  circle(t.x,t.y,t.r*1.5,"#4f7950");
-  circle(t.x-5,t.y-4,t.r,"#658c58");
- });
-
- // سيارات شارع 48
- cars.forEach(c=>{
-  rect(c.x-22,c.y-11,44,22,c.color);
-  rect(c.x-8,c.y-9,17,18,"#7896a4");
-  circle(c.x-14,c.y+11,4,"#202020");
-  circle(c.x+14,c.y+11,4,"#202020");
-  c.x+=c.v;
-  if(c.x>world.w+40)c.x=-40;
-  if(c.x<-40)c.x=world.w+40;
- });
-
- // مشاة مدنيون
- people.forEach(p=>{
-  p.phase+=0.025;
-  circle(p.x,p.y-7,5,"#d5a77f");
-  rect(p.x-5,p.y-2,10,14,"#456d82");
-  rect(p.x-5,p.y+11,4,8,"#303b47");
-  rect(p.x+1,p.y+11,4,8,"#303b47");
- });
-
- // الشخصية المختارة
- drawPlayer(player.x,player.y);
-
- ctx.restore();
+function makeCar(x,z,color,dir){
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.BoxGeometry(4,1.2,2),mat(color));base.position.y=.9;g.add(base);
+ const top=new THREE.Mesh(new THREE.BoxGeometry(2.1,1,1.7),mat(0x7895a3));top.position.set(0,1.8,0);g.add(top);
+ g.position.set(x,0,z);scene.add(g);cars.push({group:g,dir});
+}
+for(let i=0;i<8;i++){
+ makeCar(-250+i*65,-8,[0xe3e0d7,0x263b4b,0xb4a18b,0xa53e32][i%4],1);
+ makeCar(250-i*65,8,[0xe3e0d7,0x263b4b,0xb4a18b,0xa53e32][i%4],-1);
 }
 
-function drawPlayer(x,y){
- let clothes="#345b74";
- if(chosen==="ypj")clothes="#344c42";
- if(chosen==="ypg")clothes="#485344";
- if(chosen==="kurdish")clothes="#a34e43";
- circle(x,y-17,9,"#d8aa83");
- rect(x-9,y-9,18,22,clothes);
- rect(x-8,y+12,6,12,"#30333a");
- rect(x+2,y+12,6,12,"#30333a");
- if(chosen==="kurdish"){
-  rect(x-10,y-27,20,5,"#d5b54e");
- }
- if(chosen==="ypj"||chosen==="ypg"){
-  rect(x-8,y-9,16,3,"#d6c66b");
- }
+// مشاة مدنيون
+const walkers=[];
+for(let i=0;i<18;i++){
+ const g=new THREE.Group();
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),skin);h.position.y=1.8;g.add(h);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,1,10),mat(0x526b78));torso.position.y=1;g.add(torso);
+ g.position.set(-100+Math.random()*200,0,-70+Math.random()*140);scene.add(g);
+ walkers.push({group:g,phase:Math.random()*6});
 }
 
-function update(){
- if(!started)return;
- let speed=keys.run?4.2:2.5;
- let dx=0,dy=0;
- if(keys.up)dy-=1;
- if(keys.down)dy+=1;
- if(keys.left)dx-=1;
- if(keys.right)dx+=1;
- if(dx&&dy){dx*=0.707;dy*=0.707}
- player.x=Math.max(25,Math.min(world.w-25,player.x+dx*speed));
- player.y=Math.max(25,Math.min(world.h-25,player.y+dy*speed));
-}
-
-function gameLoop(){
- update();
-
- ctx.clearRect(0,0,W,H);
-
- let camX=player.x-W/2;
- let camY=player.y-H/2;
-
- camX=Math.max(0,Math.min(world.w-W,camX));
- camY=Math.max(0,Math.min(world.h-H,camY));
-
- drawWorld(camX,camY);
-
- requestAnimationFrame(gameLoop);
-}
-
-document.getElementById("lang").addEventListener("change",e=>{
- const v=e.target.value;
- if(v==="ar"){
-  document.getElementById("info").innerHTML="🌍 كوباني – شارع 48<br>استكشاف المدينة";
-  document.getElementById("run").textContent="ركض";
- }
- if(v==="ku"){
-  document.getElementById("info").innerHTML="🌍 Kobanê – Şeqama 48<br>Gerrîna bajêr";
-  document.getElementById("run").textContent="Bez";
- }
- if(v==="en"){
-  document.getElementById("info").innerHTML="🌍 Kobani – Street 48<br>Explore the city";
-  document.getElementById("run").textContent="Run";
- }
+// تحكم الهاتف ولوحة المفاتيح
+const keys={up:false,down:false,left:false,right:false,run:false};
+document.querySelectorAll('[data-dir]').forEach(b=>{
+ const d=b.dataset.dir;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true;b.setPointerCapture(e.pointerId)});
+ b.addEventListener('pointerup',()=>keys[d]=false);
+ b.addEventListener('pointercancel',()=>keys[d]=false);
+ b.addEventListener('lostpointercapture',()=>keys[d]=false);
+});
+const runButton=document.getElementById('run');
+runButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.run=true;runButton.setPointerCapture(e.pointerId)});
+runButton.addEventListener('pointerup',()=>keys.run=false);
+runButton.addEventListener('pointercancel',()=>keys.run=false);
+runButton.addEventListener('lostpointercapture',()=>keys.run=false);
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowUp'||e.key==='w')keys.up=true;
+ if(e.key==='ArrowDown'||e.key==='s')keys.down=true;
+ if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
+ if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
+ if(e.key==='Shift')keys.run=true;
+});
+addEventListener('keyup',e=>{
+ if(e.key==='ArrowUp'||e.key==='w')keys.up=false;
+ if(e.key==='ArrowDown'||e.key==='s')keys.down=false;
+ if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
+ if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
+ if(e.key==='Shift')keys.run=false;
 });
 
-gameLoop();
+let selected='ypj',started=false;
+document.querySelectorAll('[data-person]').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('[data-person]').forEach(x=>x.classList.remove('selected'));
+ b.classList.add('selected');selected=b.dataset.person;
+}));
+document.getElementById('start').addEventListener('click',()=>{
+ setCharacter(selected);started=true;
+ document.getElementById('menu').style.display='none';
+ document.getElementById('hud').style.display='flex';
+ document.getElementById('controls').style.display='flex';
+ document.getElementById('status').textContent='استكشف شوارع كوباني';
+});
+
+// كاميرا تتبع من خلف الشخصية
+const desiredCamera=new THREE.Vector3();
+const lookTarget=new THREE.Vector3();
+let walkTime=0;
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+ if(started){
+  let forward=(keys.up?1:0)-(keys.down?1:0);
+  let side=(keys.right?1:0)-(keys.left?1:0);
+  const moving=forward!==0||side!==0;
+  if(moving){
+   const len=Math.hypot(forward,side);forward/=len;side/=len;
+   const speed=keys.run?10:5.5;
+   // اتجاه الحركة بالنسبة إلى اتجاه الشخصية
+   player.rotation.y=Math.atan2(side,forward);
+   player.position.x+=Math.sin(player.rotation.y)*speed*dt;
+   player.position.z+=Math.cos(player.rotation.y)*speed*dt;
+   player.position.x=THREE.MathUtils.clamp(player.position.x,-285,285);
+   player.position.z=THREE.MathUtils.clamp(player.position.z,-285,285);
+   walkTime+=dt*(keys.run?12:8);
+   legL.rotation.x=Math.sin(walkTime)*.55;
+   legR.rotation.x=-Math.sin(walkTime)*.55;
+  }else{legL.rotation.x*=.8;legR.rotation.x*=.8}
+  // الكاميرا خلف اللاعب
+  const back=new THREE.Vector3(0,5,10).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+  desiredCamera.copy(player.position).add(back);
+  camera.position.lerp(desiredCamera,.09);
+  lookTarget.copy(player.position);lookTarget.y+=1.5;
+  camera.lookAt(lookTarget);
+ }
+ cars.forEach(c=>{
+  c.group.position.x+=c.dir*dt*9;
+  if(c.group.position.x>310)c.group.position.x=-310;
+  if(c.group.position.x<-310)c.group.position.x=310;
+ });
+ walkers.forEach(w=>{
+  w.phase+=dt;
+  w.group.position.x+=Math.sin(w.phase)*dt*.6;
+  w.group.position.z+=Math.cos(w.phase)*dt*.6;
+ });
+ renderer.render(scene,camera);
+}
+const clock=new THREE.Clock();
+camera.position.set(0,7,42);camera.lookAt(player.position);
+animate();
+
+document.getElementById('lang').addEventListener('change',e=>{
+ const v=e.target.value,info=document.getElementById('info'),run=document.getElementById('run');
+ if(v==='ar'){info.innerHTML='🌍 كوباني – شارع 48<br>استكشاف المدينة';run.textContent='ركض'}
+ if(v==='ku'){info.innerHTML='🌍 Kobanê – Şeqama 48<br>Gerrîna bajêr';run.textContent='Bez'}
+ if(v==='en'){info.innerHTML='🌍 Kobani – Street 48<br>Explore the city';run.textContent='Run'}
+});
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+});
 </script>
-</body>
-</html>
-```
-
-**انتبه:** لا تضف `</script>` أو `</body>` مرتين. هذه النهايات موجودة في الجزء الأول، لذا استبدل نهايته القديمة بالنهاية أعلاه.
-
-بعدها اضغط **Commit changes**.
-
-قل لي: هل حفظت الملف؟</script>
 </body>
 </html>
