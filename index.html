@@ -288,7 +288,6 @@ let lines=[
 document.getElementById("talk").textContent=lines[Math.floor(Math.random()*lines.length)];
 }
 
-/* أصوات تجريبية هادئة */
 function tone(freq,duration,volume,type="sine"){
 if(!audio||!soundOn)return;
 let osc=audio.createOscillator();
@@ -331,6 +330,9 @@ if(!soundOn)return;
 if(Math.random()<.65)birdSound();
 else carSound();
 },4500);
+}catch(e){
+say("الصوت غير متاح على هذا الجهاز.");
+}
 }else{
 soundOn=false;
 if(soundTimer)clearInterval(soundTimer);
