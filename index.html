@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WORLD ALIVE - KOBANI V72</title>
+<title>WORLD ALIVE - KOBANI V73</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial;overflow:hidden}
@@ -16,14 +16,14 @@ button{border:1px solid #ffffff55;background:#172b49;color:white;border-radius:1
 #up{left:51px;top:0}#down{left:51px;bottom:0}
 #left{left:0;top:51px}#right{right:0;top:51px}
 .panel{position:fixed;bottom:15px;right:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:62%}
-#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#111c;padding:10px 15px;border-radius:12px;display:none}
+#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#111e;padding:10px 15px;border-radius:12px;display:none}
 #lang{position:fixed;top:62px;right:10px}
 </style>
 </head>
 <body>
 <header>
 <span>WORLD ALIVE</span>
-<span>KOBANI V72</span>
+<span>KOBANI V73</span>
 <span>💰 <b id="money">500</b></span>
 </header>
 <canvas id="scene"></canvas>
@@ -43,13 +43,15 @@ button{border:1px solid #ffffff55;background:#172b49;color:white;border-radius:1
 <button onclick="visit('market')">🛒 السوق</button>
 <button onclick="visit('home')">🏠 البيت</button>
 <button onclick="visit('restaurant')">🍽 المطعم</button>
-<button onclick="visit('car')">🚗 السيارة</button>
+<button onclick="toggleCar()">🚙 ركوب / نزول</button>
 </div>
 <script>
 const canvas=document.getElementById('scene');
 const ctx=canvas.getContext('2d');
 let W,H,S;
 let player={x:0,y:180};
+let truck={x:0,y:180};
+let driving=false;
 let money=500,lang='ar';
 let people=[],cars=[];
 
@@ -95,12 +97,28 @@ function visit(where){
   }else msg('الرصيد غير كافٍ');
  }
  if(where==='home')msg('أهلاً بك في بيتك في كوباني');
- if(where==='car')msg('السيارة جاهزة للتجربة قريباً');
  document.getElementById('money').textContent=money;
 }
+function toggleCar(){
+ if(!driving){
+  let distance=Math.hypot(player.x-truck.x,player.y-truck.y);
+  if(distance>100){
+   msg('اقترب من سيارة الهايلوكس أولاً');
+   return;
+  }
+  driving=true;
+  msg('ركبت سيارة Toyota Hilux 2010');
+ }else{
+  player.x=truck.x+45;
+  player.y=truck.y+25;
+  driving=false;
+  msg('نزلت من السيارة');
+ }
+}
 function move(dx,dy){
- player.x=Math.max(-800,Math.min(800,player.x+dx));
- player.y=Math.max(-650,Math.min(650,player.y+dy));
+ let obj=driving?truck:player;
+ obj.x=Math.max(-800,Math.min(800,obj.x+dx));
+ obj.y=Math.max(-650,Math.min(650,obj.y+dy));
 }
 function hold(id,dx,dy){
  const b=document.getElementById(id);
@@ -180,19 +198,39 @@ function car(x,y,color){
  ctx.arc(x-13,y+11,5,0,Math.PI*2);
  ctx.arc(x+14,y+11,5,0,Math.PI*2);ctx.fill();
 }
+function hilux(x,y){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.fillStyle='#202020';
+ ctx.fillRect(-31,-12,62,27);
+ ctx.fillStyle='#c8c8c8';
+ ctx.fillRect(-28,-15,38,19);
+ ctx.fillStyle='#94bdcc';
+ ctx.fillRect(-20,-13,13,12);
+ ctx.fillRect(-4,-13,11,12);
+ ctx.fillStyle='#999';
+ ctx.fillRect(12,-10,16,19);
+ ctx.fillStyle='#222';
+ ctx.beginPath();
+ ctx.arc(-19,15,7,0,Math.PI*2);
+ ctx.arc(20,15,7,0,Math.PI*2);
+ ctx.fill();
+ ctx.fillStyle='#fff4c2';
+ ctx.fillRect(-30,-9,4,6);
+ ctx.fillRect(27,-9,4,6);
+ ctx.restore();
+}
 function drawCity(){
  ctx.fillStyle='#c2bda5';ctx.fillRect(-1200,-1200,2400,2400);
  road(-1000,100,2000,150);
  road(-100,-1000,150,2000);
 
- // دوار آرين ميركان
  ctx.fillStyle='#777b7b';ctx.beginPath();
  ctx.arc(0,175,105,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#d3c9a7';ctx.beginPath();
  ctx.arc(0,175,64,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#397344';ctx.beginPath();
  ctx.arc(0,175,48,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#e8e1c8';ctx.fillRect(-8,125,16,75);
 
  ctx.fillStyle='#333';ctx.font='bold 17px Arial';
  ctx.textAlign='center';
@@ -209,13 +247,20 @@ function drawCity(){
  for(let x=-480;x<500;x+=100)tree(x,285);
  cars.forEach(c=>car(c.x,c.y,c.color));
  people.forEach(p=>person(p.x,p.y,p.color));
- person(player.x,player.y,'#235b91');
+
+ if(driving){
+  hilux(truck.x,truck.y);
+ }else{
+  hilux(truck.x,truck.y);
+  person(player.x,player.y,'#235b91');
+ }
 }
 function draw(){
  ctx.setTransform(S,0,0,S,0,0);
  ctx.clearRect(0,0,W,H);
+ let focus=driving?truck:player;
  ctx.save();
- ctx.translate(W/2-player.x,H/2-player.y);
+ ctx.translate(W/2-focus.x,H/2-focus.y);
  drawCity();
  ctx.restore();
  requestAnimationFrame(draw);
@@ -228,7 +273,7 @@ setInterval(()=>{
  });
 },100);
 draw();
-msg('أهلاً بك في كوباني! تحرك بالأسهم');
+msg('أهلاً بك في كوباني! اقترب من الهايلوكس واركبها');
 </script>
 </body>
 </html>
